@@ -46,7 +46,8 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 
 - Repo: `emilianorobles/orbita` (privado). Project: **"Órbita"**, número **3** del usuario `emilianorobles`, vistas **Tabla**, **Kanban** y **Roadmap**.
 - Columnas (campo **Status**): **Backlog** (sin preparar) · **Ready** (dependencias resueltas) · **In Progress** (con rama) · **In Review** (PR abierto o pendiente de probar en device) · **Done** (mergeado y verificado).
-- Campos de fecha: **Start date** y **End date** (los usa el Roadmap).
+- Campos de fecha: **Start date** y **End date**. El Roadmap los usa y agrupa por milestone.
+- **Workflows automáticos del Project:** un item agregado entra a **Backlog**; un PR ligado a un issue lo pasa a **In Review**; un PR mergeado o un issue cerrado lo pasa a **Done**. Como `Closes #N` cierra el issue al mergear, **no se mergea un PR hasta que el usuario confirme la prueba en device**.
 - Un **milestone por hito** (M0 a M8). Labels de tipo (`feature`, `bug`, `design`, `tech-debt`, `research`) y de área (`core`, `watch`, `live-activity`, `widgets`, `healthkit`, `gamification`, `nutrition`, `exercise`, `body-metrics`).
 
 Comandos útiles:
@@ -79,13 +80,13 @@ IDs de las opciones de Status: Backlog `4b585497` · Ready `2c20715c` · In Prog
 - **Una rama por issue:** `issue-<N>-<slug-corto>` desde `main` actualizado. Mueve la tarjeta a **In Progress** y pon su **Start date** si no la tiene.
 - **Commits chicos** con mensaje en español que diga qué y por qué. Sin atribución a IA.
 - Compila (BUILD SUCCEEDED) y corre `scripts/test.sh` antes de cada PR.
-- **PR** con `Closes #N`, resumen del cambio, decisiones tomadas y la **lista numerada de pruebas manuales**. Mueve la tarjeta a **In Review**.
+- **PR** con `Closes #N`, resumen del cambio, decisiones tomadas y la **lista numerada de pruebas manuales**. Al ligarse al issue, la tarjeta pasa sola a **In Review** (si no, muévela). El usuario mergea, o pide que mergees, después de probar en device.
 - Si una API no está verificada, márcala y dilo; si una decisión cambia, regístrala.
 - **No avances a otro issue** sin confirmación del usuario.
 
 **Al cerrar**
 1. Comenta en el issue qué se hizo, qué quedó pendiente y qué probar en device.
-2. Actualiza el tablero (Status y **End date**). Pasa a **Done** solo cuando el PR esté mergeado y el usuario confirme la prueba en device.
+2. Actualiza el tablero: pon la **End date** y revisa que el Status sea el correcto (al mergear, el workflow lo pasa a **Done**). Revisa qué issues de Backlog quedaron sin dependencias pendientes y pásalos a **Ready**.
 3. Registra cada decisión nueva o cambiada en `docs/DECISIONS.md` (formato de ese archivo; una decisión reemplazada no se borra, se marca).
 4. Convierte las tareas nuevas que salieron en **issues** (Backlog, con milestone y labels) en lugar de dejarlas en el chat.
 5. Si cambia la arquitectura, actualiza `docs/PLAN.md` y este archivo.
@@ -93,5 +94,5 @@ IDs de las opciones de Status: Backlog `4b585497` · Ready `2c20715c` · In Prog
 ## Estado
 
 - Fases 1 a 4 del relanzamiento (auditoría, preguntas, diseño, arquitectura) completas; su historia vive en `docs/AUDIT.md`, `docs/QUESTIONS.md` y `docs/HANDOFF.md`.
-- Fase 5 (repo, tablero, milestones, labels, issues, este archivo) en curso.
-- Siguiente: **M0 · Fundaciones y spikes**.
+- Fase 5 (repo, tablero, milestones, labels, 63 issues y este archivo) completa el 2026-11-11.
+- Siguiente: **M0 · Fundaciones y spikes**, empezando por #1 (los issues #1 a #4 están en Ready).
