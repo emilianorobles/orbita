@@ -1,0 +1,377 @@
+# Órbita · Registro de decisiones
+
+Cada decisión con su contexto, lo que se decidió, **por qué**, las **alternativas descartadas** y sus consecuencias. Se citan desde `docs/PLAN.md` como `D-0xx`. Cuando una decisión cambie, no se borra: se marca **Reemplazada por D-0yy** y se agrega la nueva.
+
+Estados: **Aceptada** · **Propuesta** (pendiente de aprobación) · **Pendiente de spike** (depende de una prueba en device) · **Reemplazada**.
+
+Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Brief` = `docs/DESIGN_BRIEF.md`; `Fase 4` = revisión del plan del 2026-11-09.
+
+## Índice
+
+| ID | Decisión | Estado |
+|---|---|---|
+| D-001 | Repo nuevo y reescritura | Aceptada |
+| D-002 | Nombre e identidad: Órbita / Orbit | Aceptada |
+| D-003 | Plataformas y firma | Aceptada |
+| D-004 | Ayuno solo por horario fijo | Aceptada |
+| D-005 | Arranque automático | Aceptada |
+| D-006 | Día de crédito, medianoche local y tiempo real | Aceptada |
+| D-007 | Ajustes del día | Aceptada |
+| D-008 | Empezar tarde cuenta si completas la duración | Aceptada |
+| D-009 | Nada resta puntos | Aceptada |
+| D-010 | Varios pesos el mismo día | Aceptada |
+| D-011 | Gamificación híbrida, sin anillos | Aceptada |
+| D-012 | Control total: informar, no bloquear | Aceptada |
+| D-013 | La comida pesa poco en los puntos | Aceptada |
+| D-014 | Indicador de déficit calórico | Aceptada |
+| D-015 | Ejercicio: minutos, entrenamientos y Fitness+ | Aceptada |
+| D-016 | Español e inglés con String Catalog; tono | Aceptada |
+| D-017 | Empezar de cero | Aceptada |
+| D-018 | Ayuno extendido: en el modelo, pantalla en backlog | Aceptada |
+| D-019 | Dirección de diseño | Aceptada |
+| D-020 | Paquete local `OrbitaKit` con módulos | Aceptada |
+| D-021 | Swift 6 y aislamiento por target | Aceptada |
+| D-022 | Esquema versionado desde V1 | Aceptada |
+| D-023 | El plan se calcula, la historia se asienta | Aceptada |
+| D-024 | Horarios en hora flotante | Aceptada |
+| D-025 | `LocalDay` para el día de crédito | Aceptada |
+| D-026 | Una sola `phase(at:)`; superficies sin estado | Aceptada |
+| D-027 | Varios horarios: uno por día y recorte | Aceptada |
+| D-028 | Un solo publicador y un solo `SurfaceSnapshot` | Aceptada |
+| D-029 | App Intents compartidos y store en el App Group | Aceptada |
+| D-030 | Espejo con Salud por anclas | Aceptada |
+| D-031 | Live Activity programada | Pendiente de spike |
+| D-032 | Notificaciones en ventana móvil, sin duplicar | Aceptada |
+| D-033 | Metas versionadas por fecha | Aceptada |
+| D-034 | Libro de XP reconciliable | Aceptada (Fase 4) |
+| D-035 | Registro de comida en 3 toques | Aceptada |
+| D-036 | Modelo de Claude configurable, Sonnet 5.5 por defecto | Aceptada (Fase 4) |
+| D-037 | Espejo local de entrenamientos y acumulados | Aceptada |
+| D-038 | Sistema de movimiento y háptica con tokens | Aceptada |
+| D-039 | Punto de conexión del gym | Aceptada |
+| D-040 | Racha y comodines | Aceptada |
+| D-041 | Horas extra solo si las marcas | Aceptada |
+| D-042 | Peso de tendencia exponencial | Aceptada |
+| D-043 | Estrategia de pruebas | Aceptada |
+| D-044 | Watch: fase local y cola de comandos | Pendiente de spike |
+| D-045 | Orden de hitos: gamificación antes que agua y comida | Aceptada (Fase 4) |
+| D-046 | Medidas, frecuencias y guía | Aceptada |
+| D-047 | Privacidad: Keychain, Face ID, nada sensible en bloqueo | Aceptada |
+| D-048 | `Shape` siempre `nonisolated` | Aceptada |
+| D-049 | En `Canvas`, un `drawLayer` por elemento con filtro | Aceptada |
+| D-050 | Capturas del simulador con apertura de calentamiento | Aceptada |
+| D-051 | Profundidad y luz como tokens; avisos neutros | Aceptada |
+
+---
+
+## Parte 1 · Heredadas de las fases 1 a 3
+
+### D-001 · Repo nuevo y reescritura
+- **Fuente:** AUDIT §11 y §12.1 (2026-11-08).
+- **Decisión:** la app nueva vive en un repo nuevo. Se reescribe todo; el repo viejo queda como **referencia de lógica y casos borde**, no como fuente de código copiado. Del dial se conservan el concepto y la interacción.
+- **Por qué:** cambiar el modelo central bajo 12 mil líneas sin tests era de alto riesgo; más del 70% de las vistas se reescribirían de todos modos por la identidad nueva; así no se cuelan la filosofía ni el diseño anteriores.
+- **Descartado:** refactor en el repo viejo (arrastra Swift 5, aislamiento inconsistente, 3 DTOs copiados, nombres "Marea"); portar a mano piezas del código viejo (se cambió por reescribir).
+- **Consecuencias:** semanas antes de tener algo usable; se compensa con hitos pequeños (D-045). El repo viejo no se toca ni se borra.
+
+### D-002 · Nombre e identidad: Órbita / Orbit
+- **Fuente:** Brief II.1.
+- **Decisión:** "Órbita" en español, "Orbit" en inglés. Dirección: cielo que indica la fase + precisión de instrumento.
+- **Por qué:** cada día es una vuelta del dial de 24 h; la metáfora da la racha (estrellas), el nivel (luna en órbita) y la respiración (fases de la luna).
+- **Descartado:** Kairos, Meridiano, Brasa, Umbral, Fase, Tempo (Brief III.3). Existe una app "Orbit Fast" en la App Store; no importa para uso personal.
+
+### D-003 · Plataformas y firma
+- **Fuente:** AUDIT §12.2; P7.
+- **Decisión:** iOS **27.2** mínimo; watchOS **26.0** mínimo (Apple Watch Ultra 1 atorado en watchOS 26.6); iPhone 17; Xcode 27.2; firma con Apple ID gratuito (Personal Team), sin push remoto ni CloudKit.
+- **Por qué:** usar lo más nuevo de iOS; el watch no puede subir a watchOS 27.
+- **Descartado:** watchOS 27.2 (no instalaría en tu watch).
+- **Consecuencias:** en el watch solo APIs de watchOS 26; sin push, todas las superficies deben funcionar con actualizaciones locales (D-026, D-031). Certificado de 7 días: se reinstala desde Xcode.
+
+### D-004 · Ayuno solo por horario fijo
+- **Fuente:** P1 (opción B).
+- **Decisión:** siempre hay un horario; no existe "empezar un ayuno desde cero". El onboarding obliga a crear uno.
+- **Por qué:** un solo camino de estado (la app vieja tenía siete) y cada ayuno queda ligado a un plan contra el cual medir cumplimiento.
+- **Descartado:** horario rígido sin ajustes (el registro mentiría); horario + inicio manual (dos caminos, sin plan para medir puntos).
+
+### D-005 · Arranque automático
+- **Fuente:** P1.1.
+- **Decisión:** el ayuno empieza solo a la hora programada.
+- **Descartado:** confirmar "Ya terminé de comer" (si se olvida, el día queda en un estado raro: el flujo "reconcile" viejo).
+
+### D-006 · Día de crédito, medianoche local y tiempo real
+- **Fuente:** P2.
+- **Decisión:** el ayuno cuenta para el día en que **termina**; el día corta a la medianoche local; la duración es tiempo real transcurrido.
+- **Por qué:** la recompensa llega el mismo día en que completas el ayuno; coincide con Apple Salud; el horario de verano no altera la duración real.
+- **Descartado:** contar para el día en que empieza (las rachas se calculan con retraso); corte personalizado a las 4:00 (complejidad sin necesidad).
+
+### D-007 · Ajustes del día
+- **Fuente:** P1, P3.2.
+- **Decisión:** "Empecé más tarde", "Terminé antes" (crédito proporcional; ayuno perfecto = 100% del plan) y "Hoy no ayuno" (no rompe la racha).
+- **Por qué:** registro honesto sin perder la disciplina del horario.
+
+### D-008 · Empezar tarde cuenta si completas la duración
+- **Fuente:** P3.3.
+- **Decisión:** "Empecé más tarde" corre el inicio y el fin, conservando la duración. Si la completas, es ayuno cumplido.
+- **Descartado:** medir contra la hora original del plan (castigaría un registro honesto).
+
+### D-009 · Nada resta puntos
+- **Fuente:** P3.1; Brief I.1.5.
+- **Decisión:** no hay eventos negativos. Lo que se pierde es un bono.
+- **Por qué:** si registrar algo quita puntos, aprendes a no registrarlo y los datos se vuelven falsos.
+
+### D-010 · Varios pesos el mismo día
+- **Fuente:** P5.1.
+- **Decisión:** se guardan todos; se muestra el primero de la mañana. La báscula Omron no está conectada a Salud: registro manual.
+
+### D-011 · Gamificación híbrida, sin anillos
+- **Fuente:** P3; Brief III.1.1 (HIG Activity rings).
+- **Decisión:** pilares del día (Ayuno, Agua, Movimiento) como **indicadores lineales con marcas**; XP, niveles y logros para el largo plazo; racha principal de ayuno con comodines; la comida es un rango aparte.
+- **Por qué:** la HIG dice "Never show Move, Exercise, and Stand progress in another ring-like element"; el pilar de Movimiento usa los minutos de Apple.
+- **Descartado:** anillos tipo Apple (prohibido); puntaje compuesto 0 a 100 (esconde qué fallaste); solo XP estilo Duolingo (premia cantidad sobre calidad).
+
+### D-012 · Control total: informar, no bloquear
+- **Fuente:** P20.
+- **Decisión:** todas las metas, horarios, recordatorios y medidas son editables. La app acepta cualquier valor salvo límites técnicos (un horario no puede durar 0 minutos). Sin advertencias de salud ni sermones.
+
+### D-013 · La comida pesa poco en los puntos
+- **Fuente:** P13.2, P13.3.
+- **Decisión:** puntos por registrar y por quedar en rango, nunca por la calidad estimada; tope diario bajo.
+- **Por qué:** la estimación por foto tiene error de ~40%; y no todas las comidas se registran.
+
+### D-014 · Indicador de déficit calórico
+- **Fuente:** P3.1; implicación 2 de QUESTIONS.
+- **Decisión:** déficit = (`basalEnergyBurned` + `activeEnergyBurned`) − kcal consumidas; diario ("hasta ahora" hoy, calificado con ayer) y semanal. Sin penalizaciones.
+- **Por qué:** comparar solo con el ejercicio ignora el gasto basal, que es la mayor parte del gasto diario.
+- **Verificado [Docs Apple]:** `basalEnergyBurned` y `activeEnergyBurned` existen y son acumulativos.
+
+### D-015 · Ejercicio: minutos, entrenamientos y Fitness+
+- **Fuente:** P4, P17.
+- **Decisión:** pilar = minutos de ejercicio (`appleExerciseTime`); los entrenamientos (`HKWorkout`) dan XP y logros; Fitness+ entra en el plan inicial con su insignia; calorías activas solo como dato.
+- **Por qué:** los minutos los calcula el watch con criterios consistentes (minutos completos a intensidad de caminata rápida [Docs Apple]); premiar calorías quemadas empuja a "pagar" comida.
+- **Verificado [Docs Apple]:** `HKMetadataKeyAppleFitnessPlusCatalogIdentifier` (iOS 18.2) solo existe si el entrenamiento se hizo en Fitness+.
+
+### D-016 · Español e inglés con String Catalog; tono
+- **Fuente:** P12; Brief I.6.
+- **Decisión:** idioma según el dispositivo; textos en String Catalog desde el primer día; tono híbrido coach amigable + juguetón; nunca culpa ni "es malo para tu salud".
+
+### D-017 · Empezar de cero
+- **Fuente:** P11.
+- **Decisión:** sin importar el backup v4 de la app vieja. Lo que la app vieja escribió en Salud sigue ahí y se lee como datos de otra fuente.
+
+### D-018 · Ayuno extendido: en el modelo, pantalla en backlog
+- **Fuente:** P19; implicación 5.
+- **Decisión:** `OneOffFastPlan` existe desde V1 y `FastingTimeline` lo entiende; la pantalla de creación queda en el backlog. El dial sigue representando el ciclo diario de 24 h.
+
+### D-019 · Dirección de diseño
+- **Fuente:** Brief Parte I y II.
+- **Decisión:** el cielo es información (fase); contenido en superficies sólidas; **Liquid Glass solo en controles**; dial de precisión con cifras tabulares; racha = estrellas, nivel = luna en órbita; respiración "Respira con la luna" con fases que menguan por el lado contrario; sin referencias a olas ni a la temática "Marea".
+- **Por qué:** la HIG pide no usar Liquid Glass en la capa de contenido; un fondo que significa algo (la fase) no es decoración.
+
+---
+
+## Parte 2 · Arquitectura (Fase 4)
+
+### D-020 · Paquete local `OrbitaKit` con módulos
+- **Contexto:** la app vieja compartía archivos entre targets marcándolos en dos lugares y mezclaba lógica con vistas; la lógica de fechas no tenía tests.
+- **Decisión:** un paquete Swift local con librerías `OrbitaCore`, `OrbitaSurface`, `OrbitaData`, `OrbitaHealth`, `OrbitaAI`, `OrbitaIntents`, `OrbitaDesign` (PLAN §1).
+- **Por qué:** el compilador impide que `OrbitaCore` importe SwiftUI o SwiftData; los tests del núcleo corren con `swift test` en segundos sin simulador; compartir entre app, widgets y watch es declarar una dependencia.
+- **Descartado:** un solo target con carpetas (nada impide el acoplamiento); frameworks dinámicos en el `.xcodeproj` (más configuración, mismo resultado); paquetes en repos separados (versionado innecesario para un proyecto personal).
+- **Consecuencias:** hay que declarar `public` lo que se exporta; se gana disciplina de fronteras.
+
+### D-021 · Swift 6 y aislamiento por target
+- **Contexto:** la app vieja usaba Swift 5 con aislamiento distinto por target; eso causó warnings que en Swift 6 son errores (AUDIT RC7, RW3).
+- **Decisión:** modo de lenguaje Swift 6 y concurrencia estricta completa en todo. Aislamiento por defecto `MainActor` solo en targets de app y extensiones; librerías sin aislamiento por defecto. DTOs compartidos, `Shape` y delegados de sistema `nonisolated`.
+- **Por qué:** el compilador detecta las carreras de datos antes de que pasen; la lógica pura queda `Sendable` y usable desde cualquier hilo (intents, delegados de WatchConnectivity y HealthKit).
+- **Descartado:** Swift 5 con "approachable concurrency" (los errores llegan tarde, en el device).
+
+### D-022 · Esquema versionado desde V1
+- **Contexto:** la app vieja dependía de migraciones ligeras automáticas, sin plan de versiones (AUDIT §6.1).
+- **Decisión:** `VersionedSchema` V1 + `SchemaMigrationPlan` desde el primer modelo; cada cambio de esquema es una versión nueva con su migración y su test.
+- **Por qué:** "que cambiar o agregar algo a medio camino sea fácil" (P20) exige migraciones explícitas y probadas.
+- **Descartado:** migración automática (funciona hasta que no, y falla en silencio).
+
+### D-023 · El plan se calcula, la historia se asienta
+- **Decisión:** los horarios no generan filas futuras; `FastingTimeline` calcula ocurrencias. Una ocurrencia se guarda (`FastRecord`) solo al ajustarla o al terminar, con llave única `slotKey`, de forma idempotente.
+- **Por qué:** cambiar un horario se refleja al instante sin borrar y regenerar el futuro; asentar dos veces no duplica.
+- **Descartado:** materializar sesiones por adelantado (la app vieja programaba 14 días de notificaciones y nada las reprogramaba); guardar solo un "estado actual" (fue la raíz de las 7 derivaciones).
+
+### D-024 · Horarios en hora flotante
+- **Decisión:** un horario guarda "minuto del día" (20:00 = 1200) y se interpreta en la zona horaria donde estés. Al empezar, la ocurrencia se fija en instantes absolutos; un ayuno en curso conserva su fin aunque viajes.
+- **Por qué:** "ayuno a las 8 de la noche" es una intención local; pero un ayuno ya empezado es tiempo real que no debe estirarse ni encogerse por un vuelo.
+- **Descartado:** horarios en instantes absolutos (al viajar empezarías a las 4 de la mañana); recalcular el ayuno en curso con la zona nueva (cambiaría su duración real).
+
+### D-025 · `LocalDay` para el día de crédito
+- **Decisión:** el día al que cuenta un registro se guarda como `(año, mes, día)`, no como `Date`.
+- **Por qué:** un `Date` es un instante; "medianoche del 9" en otra zona horaria cae el 8 o el 10. Las rachas dependen de días, no de instantes.
+- **Descartado:** guardar `Date` de inicio del día (error clásico de rachas que se rompen al viajar).
+
+### D-026 · Una sola `phase(at:)`; superficies sin estado
+- **Contexto:** AUDIT §5: siete derivaciones de "ayunando / ventana / idle" y dos significados de "ventana".
+- **Decisión:** `FastingTimeline.phase(at:)` en `OrbitaCore` es la única función que decide la fase. "Ventana" = del fin efectivo del ayuno al inicio de la siguiente ocurrencia. Todas las superficies calculan la fase con esta función a partir de fechas; ninguna guarda "estado".
+- **Por qué:** sin push (D-003), un widget o el watch deben cambiar de fase solos a la hora correcta; con fechas y una función pura, lo hacen aunque la app esté cerrada.
+- **Descartado:** que el iPhone empuje el estado ya calculado (el watch viejo se quedaba en "En ayuno 0:00", RW1).
+
+### D-027 · Varios horarios: uno por día y recorte
+- **Fuente:** P1.2.
+- **Decisión:** como máximo un horario activo por día de la semana; el editor no deja guardar un conflicto. Si el ayuno de un día y el siguiente se enciman en el tiempo, gana el que empezó y el siguiente se recorta.
+- **Descartado:** prioridades entre horarios (complejidad sin caso real).
+
+### D-028 · Un solo publicador y un solo `SurfaceSnapshot`
+- **Contexto:** AUDIT RC3, RC5, RC6: rutas que no publicaban, llamadas sueltas desde vistas y tres DTOs con lógica copiada.
+- **Decisión:** todo cambio pasa por un comando que termina en `StatePublisher.publish()`. Este arma un `SurfaceSnapshot` (versionado, `nonisolated`, `Codable`, `Sendable`) y lo reparte a widgets, Live Activity, notificaciones y watch. Se publica también al abrir, al volver a primer plano y tras cada importación de Salud.
+- **Por qué:** es imposible olvidar una superficie, porque ninguna se actualiza por su cuenta.
+- **Descartado:** un manager por superficie llamado desde cada vista (el diseño viejo); observar SwiftData desde cada extensión (lecturas concurrentes del store y cuatro lugares de lógica).
+- **Consecuencias:** el snapshot debe probarse por tamaño (límite de 4 KB del `ContentState`) y por compatibilidad de versiones.
+
+### D-029 · App Intents compartidos y store en el App Group
+- **Decisión:** las acciones fuera de la app (widgets, controles, Live Activity, Atajos, notificaciones) son App Intents en `OrbitaIntents`, que llaman a los mismos comandos. El store de SwiftData vive en el contenedor del App Group.
+- **Por qué:** `LiveActivityIntent` permite iniciar una Live Activity sin abrir la app ("launches your app process without opening the app" [Docs Apple]); con el store en el App Group, el intent puede escribir corra donde corra.
+- **Descartado:** acciones que abren la app (fricción); store en el contenedor privado de la app (las extensiones no podrían escribir).
+- **Por verificar (M2):** en qué proceso corre cada intent según desde dónde se dispare.
+
+### D-030 · Espejo con Salud por anclas
+- **Fuente:** P5 (opción B).
+- **Decisión:** base local como fuente de verdad; escritura a Salud guardando el UUID; lectura con `HKAnchoredObjectQueryDescriptor` y ancla guardada: altas ajenas se importan, altas propias se saltan, bajas se borran local. `#Unique` en los UUID.
+- **Por qué:** rápido, funciona sin permiso y con el iPhone bloqueado (Salud está cifrado en ese momento), y los puntos salen de una sola base.
+- **Descartado:** Salud como única fuente (no se lee con el iPhone bloqueado; afecta widgets y watch); `max(local, Salud)` de la app vieja (cinco fórmulas para el agua).
+- **Verificado [Docs Apple]:** anclas desde iOS 15.4 / watchOS 8.5, `results(for:)` como `AsyncSequence`, ancla guardable. `#Unique` desde iOS 18. La entrega en segundo plano exige el entitlement `com.apple.developer.healthkit.background-delivery` (spike S5).
+
+### D-031 · Live Activity programada
+- **Fuente:** AUDIT §12.3; P10.
+- **Decisión:** se programa con `Activity.request(... start:)` 30 min antes de cada cambio de fase (configurable), con `staleDate` 15 min después del cambio y vista alterna al quedar desactualizada. Muestra cuenta regresiva, fase y racha. Su aviso de inicio es el recordatorio de los 30 min.
+- **Por qué:** una actividad todo el día es intrusiva; la HIG recomienda actividades cortas y cerrarlas de 15 a 30 min después del evento.
+- **Verificado [Docs Apple]:** `start:` desde iOS 26.0; "starts the Live Activity at the specified date, even if the app is in the background"; exige `alertConfiguration`; estado `pending`; las programadas cuentan para el límite de simultáneas.
+- **Descartado:** siempre visible durante el ayuno (intrusiva, choca con el límite de 8 h); solo notificación con botón (requiere un toque cada vez; queda como respaldo).
+- **Pendiente del spike S1:** comportamiento en device con cuenta gratuita, duplicados reportados en foros, y cómo cerrarla sin abrir la app.
+
+### D-032 · Notificaciones en ventana móvil, sin duplicar
+- **Fuente:** P14.
+- **Decisión:** en cada `publish()` se borran y reprograman las notificaciones propias dentro del límite de pendientes. Si la Live Activity ya avisa un cambio, no hay notificación de ese mismo cambio (mapa en PLAN §7.4).
+- **Descartado:** programar 14 días al guardar un horario sin reprogramar nunca (app vieja).
+
+### D-033 · Metas versionadas por fecha
+- **Decisión:** las metas viven en `GoalSet` con `effectiveFrom`; un día se califica con la meta vigente ese día.
+- **Por qué:** si subes tu meta de agua hoy, ayer no debería dejar de estar cumplido.
+- **Descartado:** metas en `@AppStorage` (cambiarlas reescribe la historia).
+
+### D-034 · Libro de XP reconciliable
+- **Fuente:** Fase 4, punto E.2 (aprobado).
+- **Decisión:** el XP se deriva de los hechos con una función pura; el libro se reconcilia por llave única. Corregir un dato pasado recalcula el XP de ese hecho (puede bajar). Nunca existen eventos negativos.
+- **Por qué:** el registro se mantiene honesto y el motor es testeable.
+- **Descartado:** congelar el XP de días cerrados (los números dejarían de corresponder a tu historia).
+
+### D-035 · Registro de comida en 3 toques
+- **Fuente:** P13.3; Brief III.2.4.
+- **Decisión:** repetir (1 a 2 toques), describir con texto o voz, foto, a mano. "Repetir" y "Lo mismo que ayer" se derivan del historial; sin tabla de plantillas en V1.
+- **Por qué:** MacroFactor mide velocidad en número de acciones; se adopta esa métrica.
+- **Descartado:** plantillas guardadas desde V1 (se agregan si el derivado no basta).
+
+### D-036 · Modelo de Claude configurable, Sonnet 5.5 por defecto
+- **Fuente:** P13.1; Fase 4, punto E.3 (aprobado).
+- **Decisión:** `claude-sonnet-5-5` por defecto ($2 / $10 por millón de tokens, ~1.2¢ por foto); el modelo es un ajuste. Prueba en M4 con ~20 fotos contra `claude-haiku-5-5` ($0.10 / $0.50).
+- **Por qué:** más nuevo y más barato que `claude-sonnet-4-6` ($3 / $15) de la app vieja; Haiku podría bastar a una fracción del costo, pero se decide con datos.
+- **Descartado:** `claude-opus-5-5` ($4 / $20; más caro sin ganancia esperada para estimar una foto); modelos en el dispositivo (descartados en la app vieja: Foundation Models exige otro chip, Gemma inmaduro en iOS).
+- **Notas técnicas:** HTTP directo (Swift no tiene SDK oficial); Structured Outputs con `output_config.format`; API `2026-10-21` sin `temperature`; `thinking: {type: "between_tools"}` para respuestas rápidas en Sonnet 5.5; manejar `stop_reason: "refusal"`. **Por verificar:** Haiku 5.5 con imágenes.
+
+### D-037 · Espejo local de entrenamientos y acumulados
+- **Decisión:** `WorkoutRecord` y `DailyHealthSummary` guardan localmente lo leído de Salud.
+- **Por qué:** XP, logros, widgets y watch no pueden depender de que el iPhone esté desbloqueado.
+
+### D-038 · Sistema de movimiento y háptica con tokens
+- **Fuente:** HANDOFF §6; Brief I.4 y I.5.
+- **Decisión:** tokens de movimiento con nombre (`tap`, `reveal`, `stagger`, `numeric`, `phase`, `dialPreset`, `starBirth`, `levelUp`, `celebrate`, `breath`), cada uno con su versión para Reduce Motion; tokens de háptica con significado fijo; una sola API de háptica en iPhone (`sensoryFeedback`), Core Haptics solo en la respiración. Revisión en device como parte de la definición de terminado de cada historia de interfaz (PLAN §9.4).
+- **Por qué:** los prototipos se ven planos (animaciones lineales); con tokens, el acabado es consistente y se afina en un solo lugar. Mezclar UIKit y `sensoryFeedback` apagó la háptica del dial en la app vieja.
+- **Descartado:** valores sueltos en cada vista; animaciones lineales.
+
+### D-039 · Punto de conexión del gym
+- **Fuente:** P17; revisión del repo `emilianorobles/gym`.
+- **Decisión:** no se construye el módulo. Se deja `WorkoutRecord.origin` con caso `gym` y un protocolo `ExerciseSource`. Los entrenamientos de fuerza del watch ya entran por Salud. En el futuro, una entidad `StrengthSet` importada del JSON del gym.
+- **Por qué:** el gym ya corre en el Apple Watch y su rumbo es un registro atómico `{ejercicioId, fecha, serie, peso, reps}` que encaja como fuente adicional.
+
+### D-040 · Racha y comodines
+- **Decisión:** racha = noches de ayuno cumplido (100% del plan o más). "Hoy no ayuno" ni suma ni rompe. Un ayuno cortado rompe la racha salvo que haya comodín, que se usa solo. Se gana 1 comodín por semana completa; máximo 2 guardados. Se guarda el récord.
+- **Por qué:** los comodines evitan el "todo o nada", la causa principal de abandono de rachas [Fuente externa: Duolingo].
+- **Descartado:** que un ayuno parcial cuente para la racha (la racha dejaría de significar algo); comodines ilimitados.
+
+### D-041 · Horas extra solo si las marcas
+- **Decisión:** al llegar al fin del plan, el ayuno se da por completo. Las horas extra (+10 XP por hora, tope 40) se registran solo si marcas "Sigo ayunando".
+- **Por qué:** con arranque automático y sin confirmación, la app no puede saber si seguiste; inventar horas haría falso el registro.
+- **Descartado:** asumir que sigues hasta que registres una comida (inflaría los ayunos si no registras todo).
+
+### D-042 · Peso de tendencia exponencial
+- **Fuente:** P9.3.
+- **Decisión:** promedio móvil exponencial con `α = 0.1` por día, ajustado por días sin dato (`1 − (1 − α)^Δ`); ritmo = pendiente de 14 días; proyección solo si el ritmo va hacia la meta; con menos de 7 datos no se muestra tendencia.
+- **Por qué:** suaviza el ruido diario (agua, sal) y es el método estándar (The Hacker's Diet, MacroFactor [Fuente externa]).
+- **Descartado:** promedio simple de 7 días (reacciona tarde y se distorsiona con huecos).
+- **Por verificar (M6):** el factor `α`.
+
+### D-043 · Estrategia de pruebas
+- **Decisión:** Swift Testing en el paquete; reloj, calendario y zona horaria inyectados; tablas parametrizadas de duraciones, medianoche, zonas horarias y horario de verano; escenarios dorados para puntos y rachas; dobles falsos para Salud y schedulers; checklist en device para lo que el simulador no cubre (PLAN §13).
+- **Por qué:** la lógica de fechas fue la parte sin tests de la app vieja y la más frágil.
+- **Descartado:** depender de pruebas de UI (lentas y frágiles para lógica de fechas); pruebas de capturas con dependencias externas (D-020: sin dependencias).
+
+### D-044 · Watch: fase local y cola de comandos
+- **Contexto:** AUDIT RW1 a RW4.
+- **Decisión:** el watch guarda el último `SurfaceSnapshot` y calcula la fase con `OrbitaCore`. Los comandos llevan id: `sendMessage` si el iPhone está alcanzable, si no `transferUserInfo`. El iPhone los aplica una vez (`ProcessedCommand`), responde sin esperar a Salud y luego publica.
+- **Por qué:** `transferUserInfo` encola y entrega en orden aunque la app se suspenda [Docs Apple]; el watch funciona sin el iPhone cerca.
+- **Descartado:** el watch escribiendo agua directo en Salud (requiere permiso de Salud en el watch y deduplicar dos escritores; se reevalúa si la cola no basta).
+- **Pendiente de spikes S2 y S3:** App Group y complicaciones del watch con cuenta gratuita; depurar watchOS 26.6. `transferUserInfo` no funciona en el simulador.
+
+### D-045 · Orden de hitos: gamificación antes que agua y comida
+- **Fuente:** Fase 4, punto E.1 (aprobado).
+- **Decisión:** M0 fundaciones · M1 ayuno · M2 superficies · M3 gamificación del ayuno · M4 agua, comida y déficit · M5 ejercicio · M6 cuerpo · M7 watch · M8 respaldo y pulido.
+- **Por qué:** la motivación llega pronto con el pilar central; cada hito deja la app usable.
+- **Descartado:** agua y comida antes de la gamificación.
+
+### D-046 · Medidas, frecuencias y guía
+- **Fuente:** P9; Brief II.3.
+- **Decisión:** peso, % de grasa, cintura, cadera, pecho, cuello y estatura (lista configurable); peso diario en la mañana; medidas cada 2 semanas en día y hora fijos; foto de progreso opcional al medirse; sistema métrico. Guía: mapa "Órbitas del cuerpo" + acercamiento de línea + cinta deslizable con teclado alterno.
+
+### D-047 · Privacidad
+- **Fuente:** P18; HIG Live Activities.
+- **Decisión:** API key solo en Keychain; Face ID opcional al abrir; nada sensible (peso, fotos) en pantalla de bloqueo, widgets ni Live Activity.
+
+---
+
+## Parte 3 · Aprendizajes de los prototipos
+
+### D-048 · `Shape` siempre `nonisolated`
+- **Contexto:** con Swift 6 y aislamiento por defecto en `MainActor`, SwiftUI dibuja las figuras fuera del hilo principal.
+- **Decisión:** toda `Shape` se declara `nonisolated`.
+
+### D-049 · En `Canvas`, un `drawLayer` por elemento con filtro
+- **Contexto:** `addFilter` es acumulativo; aplicar una sombra por estrella en el mismo contexto colgó el prototipo.
+- **Decisión:** cada elemento con filtro se dibuja en su propia capa (`drawLayer`).
+
+### D-050 · Capturas del simulador con apertura de calentamiento
+- **Contexto:** la primera captura tras cambiar la apariencia salía negra.
+- **Decisión:** tras `xcrun simctl ui <sim> appearance`, abrir la app una vez, esperar unos 5 s y luego capturar.
+
+### D-051 · Profundidad y luz como tokens; avisos neutros
+- **Fecha:** 2026-11-10. **Fuente:** revisión del primer bloque de Claude Design.
+- **Contexto:** Claude Design siguió el brief al pie de la letra y quedó "plano": el brief daba colores como valores fijos y no fijaba los efectos que daban relieve al prototipo (arco de 22 pt con resplandor, halo del sol, rellenos con degradado, vidrio). Además usó Inter en vez de SF Pro y ámbar para advertencias.
+- **Decisión:** la Parte I del brief gana la tabla "Profundidad y luz" (`glow.arc`, `glow.sun`, `glow.star`, `glow.window`, `fill.gradient`, `glass.control`, `shadow.onSky`, `surface.flat`), la regla de fuente del sistema en mockups HTML, un componente "Aviso" neutro y las reglas de XP (I.10). Los mismos tokens se implementan en `OrbitaDesign`.
+- **Por qué:** el relieve sale de la luz en pocos elementos (cielo, dial, astros, vidrio, números grandes), no de sombras en tarjetas, que la HIG pide mantener sobrias. Fijarlo como tokens evita que cada pantalla lo interprete distinto. Ámbar ya significa ventana y comida (mismo color, mismo significado).
+- **Descartado:** sombras en todas las tarjetas (recarga la interfaz); un color nuevo de advertencia (otro significado más que aprender; el ícono y el texto bastan); dejar la profundidad "a criterio" de cada pantalla.
+
+---
+
+## Parte 4 · Registro de verificaciones (2026-11-09)
+
+| Tema | Resultado | Fuente |
+|---|---|---|
+| `Activity.request(... start:)` | iOS 26.0; arranca en la fecha aunque la app esté en background; exige `alertConfiguration`; estado `pending`; cuenta para el límite de simultáneas | [Docs Apple] |
+| `LiveActivityIntent` | iOS 17.0; lanza el proceso de la app sin abrirla e inicia la actividad | [Docs Apple] |
+| `ActivityContent.staleDate` | iOS 16.2; fecha en que el sistema la considera desactualizada | [Docs Apple] |
+| Duración de Live Activities | Mejor sin pasar de 8 h; tras terminar, hasta 4 h en pantalla de bloqueo; cierre de 15 a 30 min | [HIG] |
+| `HKAnchoredObjectQueryDescriptor` | iOS 15.4, watchOS 8.5; `results(for:)` es `AsyncSequence`; el ejemplo de lotes usa `&&` (debería ser `||`) | [Docs Apple] |
+| `basalEnergyBurned`, `appleExerciseTime` | Existen; acumulativos | [Docs Apple] |
+| Fitness+ | `HKMetadataKeyAppleFitnessPlusCatalogIdentifier`, iOS 18.2 / watchOS 11.2 | [Docs Apple] |
+| Entrega en segundo plano de Salud | Exige `com.apple.developer.healthkit.background-delivery`; en watch, 4 por hora con complicación | [Docs Apple]; cuenta gratuita por verificar |
+| `transferUserInfo` | En cola, en orden, continúa si la app se suspende; no funciona en simulador | [Docs Apple] |
+| `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
+| `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
+| Controles de WidgetKit | Existen (Centro de Control, bloqueo, botón de Acción); nombres de tipos por verificar | [Docs Apple] parcial |
+| Modelos de Claude | Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50, Sonnet 4.6 $3/$15, Opus 5.5 $4/$20 por millón de tokens; Structured Outputs en todos | Referencia de la API de Claude (tabla del 2026-10-06) |
+| Repo de gym | PWA, JSON con `id` estables, series en el Apple Watch, exporta JSON | [Leído] |
+
+**Pendientes:** ver PLAN §14.
