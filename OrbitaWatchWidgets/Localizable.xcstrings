@@ -1,0 +1,41 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "Complicación temporal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporary complication."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complicación temporal."
+          }
+        }
+      }
+    },
+    "Órbita": {
+      "comment": "Nombre de la app (D-002)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Órbita"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

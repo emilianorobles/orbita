@@ -1,0 +1,31 @@
+// Configuración común a los 4 targets de Xcode (PLAN §1, D-021, D-052).
+// Lo que es propio de un target (bundle ID, SDK, Info.plist) vive en el proyecto.
+
+// Identidad
+ORBITA_BUNDLE_PREFIX = com.emilianorobles.orbita
+ORBITA_APP_GROUP = group.com.emilianorobles.orbita
+MARKETING_VERSION = 0.1
+CURRENT_PROJECT_VERSION = 1
+
+// Plataformas mínimas (D-003)
+IPHONEOS_DEPLOYMENT_TARGET = 27.2
+WATCHOS_DEPLOYMENT_TARGET = 26.0
+
+// Swift 6 con concurrencia estricta completa (D-021)
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+// Approachable Concurrency en modo Swift 6: async nonisolated corre en el actor
+// de quien llama y las conformidades se infieren aisladas (D-052).
+SWIFT_APPROACHABLE_CONCURRENCY = YES
+// Los 4 targets son app o extensión: MainActor por defecto. El paquete no.
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+
+// Textos: String Catalog (D-016)
+SWIFT_EMIT_LOC_STRINGS = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+
+// Firma con Personal Team (D-003). El Team ID no se sube al repo:
+// va en Config/Team.xcconfig.local (ignorado por git) con una línea
+//   DEVELOPMENT_TEAM = TU_TEAM_ID
+CODE_SIGN_STYLE = Automatic
+#include? "Team.xcconfig.local"
