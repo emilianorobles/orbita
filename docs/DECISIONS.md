@@ -61,6 +61,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-049 | En `Canvas`, un `drawLayer` por elemento con filtro | Aceptada |
 | D-050 | Capturas del simulador con apertura de calentamiento | Aceptada |
 | D-051 | Profundidad y luz como tokens; avisos neutros | Aceptada |
+| D-052 | Approachable Concurrency sobre Swift 6 | Aceptada |
+| D-053 | Identidad y configuración del proyecto de Xcode | Aceptada |
 
 ---
 
@@ -176,6 +178,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** el compilador impide que `OrbitaCore` importe SwiftUI o SwiftData; los tests del núcleo corren con `swift test` en segundos sin simulador; compartir entre app, widgets y watch es declarar una dependencia.
 - **Descartado:** un solo target con carpetas (nada impide el acoplamiento); frameworks dinámicos en el `.xcodeproj` (más configuración, mismo resultado); paquetes en repos separados (versionado innecesario para un proyecto personal).
 - **Consecuencias:** hay que declarar `public` lo que se exporta; se gana disciplina de fronteras.
+- **Nota (2026-11-11, #1):** el compilador sí vigila las dependencias **entre módulos del paquete** (`OrbitaCore` no puede importar `OrbitaData` porque no la declara), pero **no** impide importar frameworks del sistema como SwiftUI o SwiftData. Esa regla de `OrbitaCore` se vigila con una revisión automática en `scripts/test.sh` (#2).
 
 ### D-021 · Swift 6 y aislamiento por target
 - **Contexto:** la app vieja usaba Swift 5 con aislamiento distinto por target; eso causó warnings que en Swift 6 son errores (AUDIT RC7, RW3).
@@ -352,6 +355,30 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Decisión:** la Parte I del brief gana la tabla "Profundidad y luz" (`glow.arc`, `glow.sun`, `glow.star`, `glow.window`, `fill.gradient`, `glass.control`, `shadow.onSky`, `surface.flat`), la regla de fuente del sistema en mockups HTML, un componente "Aviso" neutro y las reglas de XP (I.10). Los mismos tokens se implementan en `OrbitaDesign`.
 - **Por qué:** el relieve sale de la luz en pocos elementos (cielo, dial, astros, vidrio, números grandes), no de sombras en tarjetas, que la HIG pide mantener sobrias. Fijarlo como tokens evita que cada pantalla lo interprete distinto. Ámbar ya significa ventana y comida (mismo color, mismo significado).
 - **Descartado:** sombras en todas las tarjetas (recarga la interfaz); un color nuevo de advertencia (otro significado más que aprender; el ícono y el texto bastan); dejar la profundidad "a criterio" de cada pantalla.
+
+---
+
+## Parte 5 · Desarrollo (M0 en adelante)
+
+### D-052 · Approachable Concurrency sobre Swift 6
+- **Fecha:** 2026-11-11. **Fuente:** #1.
+- **Contexto:** D-021 descartó "Swift 5 con Approachable Concurrency". Al crear el proyecto quedaba por decidir si, ya en modo Swift 6, se activan las dos funciones que agrega ese ajuste de Xcode: `NonisolatedNonsendingByDefault` (una función `async` no aislada corre en el actor de quien la llama) e `InferIsolatedConformances` (un tipo `@MainActor` puede cumplir un protocolo con una conformidad aislada). El prototipo DesignLab ya las usaba.
+- **Decisión:** se activan en los 4 targets (`SWIFT_APPROACHABLE_CONCURRENCY = YES` en `Config/Base.xcconfig`) y en todas las librerías de `OrbitaKit` (`enableUpcomingFeature` en `Package.swift`), para que app y paquete se comporten igual. El modo Swift 6 y la concurrencia estricta completa (D-021) no cambian.
+- **Por qué:** es el comportamiento al que va Swift, y evita errores de "sending" que no protegen de nada: con él, llamar una función `async` del núcleo desde la interfaz no salta de hilo sin que se pida. Tenerlo igual en ambos lados evita que el mismo código signifique cosas distintas según el módulo.
+- **Descartado:** activarlo solo en los targets de Xcode (app y paquete con reglas distintas, confuso al mover código); dejarlo apagado (más anotaciones `sending` y `@concurrent` sin ganar seguridad).
+- **Consecuencias:** el trabajo pesado que deba salir del hilo principal se marca explícitamente con `@concurrent`.
+
+### D-053 · Identidad y configuración del proyecto de Xcode
+- **Fecha:** 2026-11-11. **Fuente:** #1.
+- **Decisión:**
+  - Bundle IDs: `com.emilianorobles.orbita` (app), `.widgets`, `.watchkitapp` y `.watchkitapp.widgets`. App Group: `group.com.emilianorobles.orbita`. El ID del watch empieza con el de la app de iPhone, como pide watchOS para una app con compañera.
+  - Ajustes comunes en `Config/Base.xcconfig`; lo propio de cada target (bundle ID, SDK, Info.plist) en el proyecto. El App Group se escribe una sola vez (`ORBITA_APP_GROUP`) y los 4 entitlements lo leen de ahí.
+  - El Team ID del Personal Team va en `Config/Team.xcconfig.local`, que git ignora, incluido con `#include?` (si el archivo no existe, se compila igual para simulador).
+  - Carpetas sincronizadas de Xcode (`PBXFileSystemSynchronizedRootGroup`): un archivo nuevo en `Orbita/` entra al target sin tocar el `.pbxproj`. Info.plist de extensiones y entitlements viven en `Config/`, fuera de esas carpetas, para que no se copien como recursos.
+  - Cada target lleva su propio `Localizable.xcstrings` e `InfoPlist.xcstrings` (es fuente, en traducido), porque una extensión busca sus textos en su propio bundle.
+- **Por qué:** un solo lugar para cada ajuste; el `.pbxproj` casi no cambia con el día a día (menos conflictos); el Team ID es personal y no hace falta en el repo.
+- **Descartado:** XcodeGen o Tuist (herramienta externa solo para generar el proyecto); el asistente de Xcode (requiere clics y deja ajustes repetidos en cada target); el Team ID en el `.pbxproj` (se colaría al repo cada vez que se elige en la pestaña Signing).
+- **Consecuencias:** si eliges el equipo en la pestaña Signing de Xcode, Xcode lo escribe en el `.pbxproj` y gana sobre el `.xcconfig`; hay que usar el archivo local. Las pruebas del paquete no se cuelgan del esquema de la app (Xcode no las encuentra con un paquete local); se corren con `swift test` y el #2 decide el resto.
 
 ---
 
