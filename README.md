@@ -11,7 +11,7 @@ App personal de ayuno intermitente para iPhone y Apple Watch. El cielo cambia co
 1. Abre `Orbita.xcodeproj` con Xcode 27.2.
 2. Para instalar en tus dispositivos, crea `Config/Team.xcconfig.local` con una línea `DEVELOPMENT_TEAM = TU_TEAM_ID` (Xcode › Settings › Accounts). Git lo ignora. No elijas el equipo en la pestaña Signing: eso lo escribe en el proyecto.
 3. Esquemas: `Orbita` (iPhone, incluye el watch y los widgets) y `OrbitaWatch`.
-4. Pruebas del núcleo, sin simulador: `cd OrbitaKit && swift test`.
+4. Probar todo antes de un PR: `scripts/test.sh` (o `scripts/test.sh --paquete` para solo el paquete, sin compilar los targets).
 
 ## Documentos
 

@@ -516,7 +516,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 - **Peso de tendencia:** siembra, huecos de días, varios pesos el mismo día (gana el primero de la mañana), menos de 7 datos.
 - **Déficit:** día parcial, semana, faltan datos de Salud.
 
-**Ejecución:** `scripts/test.sh` corre los tests del paquete y compila los 4 targets. GitHub Actions solo para los tests del paquete si los minutos del plan gratuito alcanzan (se decide en la Fase 5).
+**Ejecución:** `scripts/test.sh` revisa que `OrbitaCore` solo importe Foundation, que no haya rayas largas, corre los tests del paquete y compila los 4 targets. GitHub Actions corre `scripts/test.sh --paquete` en cada PR, en la imagen `xcode-27` (D-054).
 
 ---
 
