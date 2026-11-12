@@ -352,10 +352,10 @@ Reglas: nada lineal salvo un giro continuo; corto y cancelable; el movimiento nu
 | `breathPhase` | Impact suave (Core Haptics en la respiración) | Up al inhalar, Down al exhalar |
 | `levelUp` | Success | Success |
 | `error` | Error | Failure |
-| `retry` | | Retry |
+| `retry` | | Retry (pendiente, #51) |
 
 - En iPhone una sola API para la háptica general: `sensoryFeedback`. Core Haptics solo en la respiración. **No mezclar** generadores de UIKit con `sensoryFeedback` (en la app vieja eso apagó la háptica del dial).
-- En el watch, `WKInterfaceDevice.play`.
+- En el watch también `sensoryFeedback` (D-056): Click = `selection`, Up/Down = `increase`/`decrease`, Start/Stop = `start`/`stop`, Failure = `error`. `retry` se decide con la cola de comandos (#51).
 - Interruptor global en Ajustes.
 
 ### 9.3 Tokens de profundidad y luz (D-051)
