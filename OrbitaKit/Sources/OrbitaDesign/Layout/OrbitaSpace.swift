@@ -1,0 +1,30 @@
+import CoreGraphics
+
+/// Forma y espacio (brief I.2, "Forma y espacio").
+public enum OrbitaSpace {
+    /// Esquinas superiores del panel "suelo" que sube sobre el cielo.
+    public static let floorRadius: CGFloat = 34
+    /// Radio de tarjetas.
+    public static let cardRadius: CGFloat = 22
+    /// Relleno interior de tarjetas.
+    public static let cardPadding: CGFloat = 16
+    /// Separación entre tarjetas.
+    public static let cardGap: CGFloat = 14
+    /// Margen lateral normal (el brief permite 16 a 20).
+    public static let margin: CGFloat = 16
+    /// Margen lateral amplio, para encabezados sobre el cielo.
+    public static let marginWide: CGFloat = 20
+    /// Grosor del borde de tarjetas.
+    public static let hairline: CGFloat = 1
+    /// Tamaño mínimo de un control tocable (HIG).
+    public static let minControl: CGFloat = 44
+
+    /// Separaciones internas de componentes (no vienen en el brief; se fijan
+    /// aquí para no escribir números sueltos en las vistas).
+    public static let xxs: CGFloat = 2
+    public static let xs: CGFloat = 4
+    public static let s: CGFloat = 8
+    public static let m: CGFloat = 12
+    public static let l: CGFloat = 20
+    public static let xl: CGFloat = 28
+}
