@@ -53,7 +53,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-041 | Horas extra solo si las marcas | Aceptada |
 | D-042 | Peso de tendencia exponencial | Aceptada |
 | D-043 | Estrategia de pruebas | Aceptada |
-| D-044 | Watch: fase local y cola de comandos | Pendiente de spike |
+| D-044 | Watch: fase local y cola de comandos | Aceptada (spikes S2 y S3, 2026-11-12) |
 | D-045 | Orden de hitos: gamificación antes que agua y comida | Aceptada (Fase 4) |
 | D-046 | Medidas, frecuencias y guía | Aceptada |
 | D-047 | Privacidad: Keychain, Face ID, nada sensible en bloqueo | Aceptada |
@@ -334,7 +334,12 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Decisión:** el watch guarda el último `SurfaceSnapshot` y calcula la fase con `OrbitaCore`. Los comandos llevan id: `sendMessage` si el iPhone está alcanzable, si no `transferUserInfo`. El iPhone los aplica una vez (`ProcessedCommand`), responde sin esperar a Salud y luego publica.
 - **Por qué:** `transferUserInfo` encola y entrega en orden aunque la app se suspenda [Docs Apple]; el watch funciona sin el iPhone cerca.
 - **Descartado:** el watch escribiendo agua directo en Salud (requiere permiso de Salud en el watch y deduplicar dos escritores; se reevalúa si la cola no basta).
-- **Pendiente de spikes S2 y S3:** App Group y complicaciones del watch con cuenta gratuita; depurar watchOS 26.6. `transferUserInfo` no funciona en el simulador.
+- **Spikes S2 y S3 (2026-11-12):** depurar watchOS 26.6 quedó resuelto en S3 (D-058). S2 confirmó en el Ultra 1 que, con la cuenta gratuita, la app del watch y su complicación comparten archivos por el App Group:
+  - **Firma:** la app del watch y la extensión de complicaciones llevan `group.com.emilianorobles.orbita` en su firma y en su perfil gratuito. No hubo que pedir nada aparte: Xcode lo agregó al registrar los App IDs.
+  - **Lectura:** la complicación rectangular mostró el mismo contador que escribió la app, sin caer en "sin contenedor" ni "sin archivo".
+  - **Recarga:** con `WidgetCenter.shared.reloadTimelines(ofKind:)` pedido desde la app abierta, la carátula ya tenía el número nuevo al salir de la app; la hora de lectura cambió en cada recarga. Con la app en primer plano esas recargas no gastan el presupuesto diario [Docs Apple].
+  - **Persistencia:** el número siguió igual tras bloquear el watch y tras reiniciarlo.
+- **Consecuencias:** se mantiene PLAN §7.6: el watch guarda el snapshot en un archivo de su App Group y las complicaciones lo leen de ahí. El identificador y la búsqueda del contenedor viven en `OrbitaSurface.AppGroup`. El App Group del watch y el del iPhone son contenedores distintos aunque tengan el mismo nombre, así que del iPhone al watch los datos siguen viajando por WatchConnectivity. `transferUserInfo` no funciona en el simulador: se prueba en device con #50.
 
 ### D-045 · Orden de hitos: gamificación antes que agua y comida
 - **Fuente:** Fase 4, punto E.1 (aprobado).
@@ -487,6 +492,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | Live Activity programada en device | Aparece sola con la app cerrada; no se cierra sola en `staleDate`; `end` sobre `pending` la cancela; límite de 5 contando `pending` | Spike S1, 2026-11-12 [Device] |
 | Instalar y depurar en el watch con cuenta gratuita | Solo directo desde la Mac (`OrbitaWatch` o `devicectl`); desde el iPhone, error 111 por perfil gratuito; primera depuración copia 2.1 GB de símbolos | Spike S3, 2026-11-12 [Device] |
 | `SensoryFeedback` en el Ultra 1 | Todos distintos; todos menos `selection` con sonido; el interruptor apaga ambos | Spike S3, 2026-11-12 [Device] |
+| App Group y complicación del watch con cuenta gratuita | La app y la complicación comparten el archivo; la recarga pedida desde la app se ve al instante; sobrevive al reinicio | Spike S2, 2026-11-12 [Device] |
 | `HKAnchoredObjectQueryDescriptor` | iOS 15.4, watchOS 8.5; `results(for:)` es `AsyncSequence`; el ejemplo de lotes usa `&&` (debería ser `||`) | [Docs Apple] |
 | `basalEnergyBurned`, `appleExerciseTime` | Existen; acumulativos | [Docs Apple] |
 | Fitness+ | `HKMetadataKeyAppleFitnessPlusCatalogIdentifier`, iOS 18.2 / watchOS 11.2 | [Docs Apple] |
