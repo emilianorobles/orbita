@@ -1,0 +1,40 @@
+# Pruebas del paquete en cada PR (D-054).
+# Solo fronteras, rayas largas y swift test: compilar los 4 targets se queda
+# en la Mac (scripts/test.sh) porque los runners de macOS cuestan unas 10
+# veces lo que Linux y el plan gratuito incluye $12 USD al mes.
+name: Pruebas
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Un push nuevo al mismo PR cancela la corrida anterior: no se pagan minutos
+# por un commit que ya quedó viejo.
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  paquete:
+    name: Paquete (swift test)
+    # Única imagen con Xcode 27.2 al 2026-11-11 (vista previa). Cuando
+    # macos-latest lo incluya, conviene cambiarla.
+    runs-on: xcode-27
+    timeout-minutes: 10
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      # Fijado por SHA: una etiqueta como v7 puede moverse; un SHA no.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Versiones
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Pruebas
+        run: scripts/test.sh --paquete
