@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "Órbita": {
+      "comment": "Nombre de la app (D-002)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Órbita"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

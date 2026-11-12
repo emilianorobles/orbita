@@ -54,7 +54,7 @@ Repo nuevo con un proyecto de Xcode y un **paquete Swift local `OrbitaKit`** con
 - Solo iPhone (`TARGETED_DEVICE_FAMILY = 1`), sin macOS ni visionOS en los targets de app.
 - String Catalog con español e inglés desde el primer texto (D-016).
 - Sin dependencias externas: todo con frameworks de Apple.
-- Bundle IDs y App Group con prefijo nuevo; el nombre exacto se elige en la Fase 5.
+- Bundle IDs con prefijo `com.emilianorobles.orbita` y App Group `group.com.emilianorobles.orbita` (D-053). Ajustes comunes en `Config/Base.xcconfig`; el Team ID en `Config/Team.xcconfig.local`, fuera del repo.
 
 ---
 
