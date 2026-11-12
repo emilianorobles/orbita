@@ -360,7 +360,7 @@ Reglas: nada lineal salvo un giro continuo; corto y cancelable; el movimiento nu
 
 ### 9.3 Tokens de profundidad y luz (D-051)
 
-`OrbitaDesign` incluye los tokens de la tabla "Profundidad y luz" del brief (I.2): `glow.arc`, `glow.sun`, `glow.star`, `glow.window`, `fill.gradient`, `glass.control`, `shadow.onSky` y `surface.flat`. El relieve vive en el cielo, el dial, los astros, el vidrio y los números grandes; las tarjetas de contenido no llevan sombras. Los avisos y errores usan el componente neutro "Aviso" (sin ámbar). Con Reduce Transparency el vidrio se vuelve sólido; con Increase Contrast los resplandores bajan y los bordes suben.
+`OrbitaDesign` incluye los tokens de la tabla "Profundidad y luz" del brief (I.2): `glow.arc`, `glow.sun`, `glow.star`, `glow.window`, `fill.gradient`, `glass.control`, `shadow.onSky` y `surface.flat`. El relieve vive en el cielo, el dial, los astros, el vidrio y los números grandes; las tarjetas de contenido no llevan sombras. Los avisos y errores usan el componente neutro "Aviso" (sin ámbar). Con Reduce Transparency el vidrio lo adapta el sistema; con Increase Contrast los resplandores bajan a la mitad, el borde de tarjetas pasa a `inkSecondary` y el texto secundario sobre el cielo sube a 90 % (D-055). En claro, los acentos (`window`, `water`, `move`, `good`) no se usan como texto.
 
 ### 9.4 Definición de terminado de toda historia de interfaz
 
