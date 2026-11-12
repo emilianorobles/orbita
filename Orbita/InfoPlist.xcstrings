@@ -20,7 +20,6 @@
     },
     "CFBundleName" : {
       "comment" : "Nombre corto del bundle",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
