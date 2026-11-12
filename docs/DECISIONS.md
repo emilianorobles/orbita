@@ -65,6 +65,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-053 | Identidad y configuración del proyecto de Xcode | Aceptada |
 | D-054 | Script de pruebas y CI mínimo en GitHub Actions | Aceptada |
 | D-055 | Tokens de color en código, contraste y accesibilidad | Aceptada |
+| D-056 | Háptica del watch con `sensoryFeedback` | Aceptada |
+| D-057 | Texto sobre `fast` y radio de botones con texto | Aceptada |
 
 ---
 
@@ -405,6 +407,21 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** en código, los colores se prueban en segundos sin simulador (contraste, que existan claro y oscuro, el cielo); un Asset Catalog no se puede probar con `swift test`. Las reglas de contraste salen de medir, no de opinar.
 - **Descartado:** Asset Catalog con variantes de alto contraste (no se prueba fuera de Xcode y esconde los valores en JSON); respaldo propio para el vidrio (duplicaría lo que ya hace el sistema); oscurecer los acentos del brief para que sirvan como texto en claro (cambia la identidad; la regla de uso basta).
 - **Consecuencias:** quien use un acento como texto en claro rompe la regla; la revisión de contraste en device (PLAN §9.4) lo cuida. La fuente redondeada del watch se aplica con las complicaciones (#53).
+
+### D-056 · Háptica del watch con `sensoryFeedback`
+- **Fecha:** 2026-11-12. **Fuente:** #4. **Cambia:** PLAN §9.2, que decía `WKInterfaceDevice.play` en el watch.
+- **Contexto:** `sensoryFeedback` existe en watchOS 10 [Docs Apple] y `SensoryFeedback` trae `selection`, `increase`, `decrease`, `start`, `stop`, `success` y `error`, que cubren casi toda la tabla de háptica del watch.
+- **Decisión:** iPhone y watch usan solo `sensoryFeedback`, a través de `.orbitaHaptic(_:trigger:)` y `.orbitaHaptic(trigger:_:)`. Watch: Click = `selection`, Up = `increase`, Down = `decrease`, Start/Stop = `start`/`stop`, Success = `success`, Failure = `error`. `retry` no tiene equivalente y no se crea todavía: se decide con la cola de comandos del watch (#51). El interruptor global vive en `UserDefaults` (`orbita.haptics.enabled`) y se aplica con la `condition` de `sensoryFeedback`.
+- **Por qué:** una sola API y un solo interruptor en las dos plataformas (la regla de CLAUDE.md); la háptica queda atada al cambio de estado que la provoca, igual que la animación.
+- **Descartado:** `WKInterfaceDevice.play` en el watch (segunda API, segundo lugar para respetar el interruptor, imperativa).
+- **Por verificar:** qué vibración exacta produce cada `SensoryFeedback` en el Ultra 1. Se prueba cuando el spike S3 (#7) resuelva la instalación del watch.
+
+### D-057 · Texto sobre `fast` y radio de botones con texto
+- **Fecha:** 2026-11-12. **Fuente:** #4, capturas del catálogo de movimiento.
+- **Contexto:** (1) en oscuro `fast` es `#8F94FF`, claro, y el texto blanco del botón principal queda en 2.68:1; (2) con Dynamic Type AX el texto de un botón ocupa varias líneas y una `Capsule` (radio = media altura) recorta sus esquinas.
+- **Decisión:** token `onFast` (blanco en claro, `#0B0D1A` en oscuro; 6.33:1 y 7.22:1, probado) para texto e íconos sobre relleno `fast`. Los botones con texto usan `RoundedRectangle` con `OrbitaSpace.controlRadius` (22 pt): a 44 pt de alto se ve igual que una cápsula y con texto alto no recorta. La cápsula queda para controles de una sola línea que no crecen (íconos, vidrio).
+- **Por qué:** el botón principal es el control más importante y debe leerse en ambos modos; el texto grande no debe salirse de su fondo.
+- **Descartado:** oscurecer `fast` en oscuro (pierde el brillo del arco); limitar Dynamic Type en los botones (rompe accesibilidad).
 
 ---
 

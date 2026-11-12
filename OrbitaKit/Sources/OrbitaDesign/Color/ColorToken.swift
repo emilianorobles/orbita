@@ -45,6 +45,9 @@ extension ColorToken {
 
     /// Ayuno, XP y acción principal.
     public static let fast = ColorToken("fast", light: 0x4B4FCF, dark: 0x8F94FF)
+    /// Texto e íconos sobre un relleno `fast` (botón principal). En oscuro
+    /// `fast` es claro y el blanco no se lee (2.6:1), por eso cambia (D-057).
+    public static let onFast = ColorToken("onFast", light: 0xFFFFFF, dark: 0x0B0D1A)
     /// Extremo claro del degradado del arco de ayuno.
     public static let fastGlow = ColorToken("fastGlow", light: 0x8C7CF5, dark: 0xC3B8FF)
     /// Ventana de comida y todo lo de comer (mismo color, mismo significado).
@@ -71,7 +74,7 @@ extension ColorToken {
     /// Todos los tokens, en el orden del brief (catálogo y pruebas).
     public static let all: [ColorToken] = [
         .background, .surface, .surfaceRaised, .ink, .inkSecondary, .hairline,
-        .fast, .fastGlow, .window, .water, .move, .good,
+        .fast, .onFast, .fastGlow, .window, .water, .move, .good,
         .sun, .starLight, .starDeep, .glassTint,
     ]
 }

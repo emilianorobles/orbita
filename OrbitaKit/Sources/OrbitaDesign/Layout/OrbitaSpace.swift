@@ -18,6 +18,10 @@ public enum OrbitaSpace {
     public static let hairline: CGFloat = 1
     /// Tamaño mínimo de un control tocable (HIG).
     public static let minControl: CGFloat = 44
+    /// Radio de botones con texto. Con 44 pt de alto se ve como cápsula; con
+    /// Dynamic Type AX el texto ocupa varias líneas y una `Capsule` le recortaría
+    /// las esquinas, un radio fijo no (D-057).
+    public static let controlRadius: CGFloat = minControl / 2
 
     /// Separaciones internas de componentes (no vienen en el brief; se fijan
     /// aquí para no escribir números sueltos en las vistas).
