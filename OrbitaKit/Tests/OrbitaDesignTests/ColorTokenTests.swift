@@ -60,6 +60,13 @@ struct PaletteTests {
         }
     }
 
+    /// El botón principal se lee en ambos modos, sobre el color y su degradado.
+    @Test("onFast sobre fast cumple 4.5:1", arguments: Appearance.allCases)
+    func onFastContrast(appearance: Appearance) {
+        let ratio = ColorToken.onFast.value(in: appearance).contrast(with: ColorToken.fast.value(in: appearance))
+        #expect(ratio >= 4.5, "\(appearance): \(ratio)")
+    }
+
     /// En oscuro los acentos pueden ser texto; en claro no (D-055).
     @Test("En oscuro los acentos cumplen 4.5:1 sobre surface")
     func darkAccentsAsText() {
