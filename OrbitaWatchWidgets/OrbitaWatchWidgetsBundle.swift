@@ -1,12 +1,16 @@
 import SwiftUI
 import WidgetKit
 
-/// Punto de entrada de las complicaciones. Las reales llegan en #53; este
-/// marcador existe porque una extensión de WidgetKit necesita al menos un widget.
+/// Punto de entrada de las complicaciones. Las reales llegan en #53; el
+/// marcador existe porque una extensión de WidgetKit necesita al menos un
+/// widget. En Debug también va la complicación del spike S2 (#6).
 @main
 struct OrbitaWatchWidgetsBundle: WidgetBundle {
     var body: some Widget {
         PlaceholderComplication()
+        #if DEBUG
+        SpikeAppGroupComplication()
+        #endif
     }
 }
 
