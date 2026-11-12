@@ -36,6 +36,7 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 ## Diseño (detalle en `docs/DESIGN_BRIEF.md`)
 
 - Tokens con nombre para color, tipo, espacio, **movimiento**, **háptica** y **profundidad y luz** (`OrbitaDesign`). **Prohibido** escribir números de animación, colores o sombras sueltos en una vista.
+- Uso en código: colores con `.orbita(.ink)` y `.orbitaGradient(.water)`, texto con `.orbitaText(.eyebrow)`, medidas con `OrbitaSpace`, luz con `.glow(...)`, `.surfaceFlat()`, `.glassControl(onSky:)` y `.shadowOnSky()`. En modo claro los acentos no van como texto (D-055). El catálogo `TokenCatalog` muestra todo.
 - Háptica solo con `sensoryFeedback` (Core Haptics solo en la respiración). Nunca mezclar con generadores de UIKit.
 - `docs/design/orbita-pantallas.html` es la referencia visual. Si choca con el brief o con `DECISIONS.md`, mandan esos dos; sus desviaciones conocidas están en `docs/design/README.md`.
 - **Definición de terminado de toda historia con interfaz:** PLAN §9.4 (device real, animaciones lentas, Reduce Motion, Reduce Transparency, Dynamic Type AX, VoiceOver, claro y oscuro).

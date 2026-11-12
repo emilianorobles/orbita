@@ -64,6 +64,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-052 | Approachable Concurrency sobre Swift 6 | Aceptada |
 | D-053 | Identidad y configuración del proyecto de Xcode | Aceptada |
 | D-054 | Script de pruebas y CI mínimo en GitHub Actions | Aceptada |
+| D-055 | Tokens de color en código, contraste y accesibilidad | Aceptada |
 
 ---
 
@@ -390,6 +391,20 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** una sola orden que es la misma en la Mac y en CI, así que no pueden divergir. Las pruebas del paquete tardan segundos y caben de sobra en lo incluido; compilar los 4 targets en CI gastaría el saldo en pocas corridas y ya se hace en la Mac antes de cada PR.
 - **Descartado:** sin CI (pierde el aviso automático si algo se rompe); compilar los targets en CI (costo); correr el paquete en Linux, 10 veces más barato (el paquete importará SwiftData y HealthKit, que no existen en Linux); `macos-latest` (no tiene Xcode 27.2).
 - **Consecuencias:** la imagen en vista previa puede fallar por causas ajenas al código; si pasa seguido, se apaga el workflow. Cuando `macos-latest` traiga Xcode 27.2, se cambia `runs-on`. El script se escribe para el bash 3.2 de macOS (sin `\u` ni `case` dentro de `$( )`).
+
+### D-055 · Tokens de color en código, contraste y accesibilidad
+- **Fecha:** 2026-11-12. **Fuente:** #3.
+- **Contexto:** al implementar los tokens del brief I.2 en `OrbitaDesign` había que decidir dónde viven los colores, qué pasa con Increase Contrast y Reduce Transparency (PLAN §9.3 lo pedía sin números) y cómo se comprueba que la paleta se lee.
+- **Decisión:**
+  - **Colores en código:** cada `ColorToken` guarda su hex de claro y oscuro (`RGB`, sin SwiftUI) y se convierte a `Color` con `UIColor(dynamicProvider:)` en iOS [Docs Apple]. En watchOS esa API no existe [Docs Apple] y el watch siempre es oscuro: usa el valor oscuro. En macOS (solo para `swift test` y previews), `NSColor(name:dynamicProvider:)`. Se usan como `.orbita(.ink)` y `.orbitaGradient(.water)`.
+  - **Increase Contrast:** resplandores a la mitad de opacidad, borde de tarjetas de `hairline` a `inkSecondary`, texto secundario sobre el cielo de 75 % a 90 %.
+  - **Reduce Transparency:** Liquid Glass se adapta solo a Reduce Transparency e Increase Contrast [HIG Materials; Adopting Liquid Glass]; no se agrega un respaldo propio. Se revisa en device.
+  - **Contraste (WCAG 2.x, probado en `OrbitaDesignTests`):** `ink`, `inkSecondary` y `fast` pasan 4.5:1 sobre `background` y `surface` en ambos modos. Dos reglas salen de los números: (1) `inkSecondary` sobre `surfaceRaised` en claro da 4.45:1, así que el Aviso usa `ink` también en el detalle; (2) en claro, `window`, `water`, `move` y `good` no sirven como texto (2.1 a 3.9:1); en oscuro sí (más de 7:1). `window` en claro tampoco llega a 3:1 como gráfico; se acepta porque sus barras siempre van con valor y etiqueta en texto.
+  - **Display** (64 pt) y **número grande** crecen con `@ScaledMetric` relativo a Large Title y se encogen hasta 50 % antes de cortarse en tamaños AX.
+  - **Catálogo** (`TokenCatalog`) es herramienta de desarrollo: textos con `verbatim`, sin traducir, y la app lo muestra solo en Debug hasta que llegue Hoy (#17).
+- **Por qué:** en código, los colores se prueban en segundos sin simulador (contraste, que existan claro y oscuro, el cielo); un Asset Catalog no se puede probar con `swift test`. Las reglas de contraste salen de medir, no de opinar.
+- **Descartado:** Asset Catalog con variantes de alto contraste (no se prueba fuera de Xcode y esconde los valores en JSON); respaldo propio para el vidrio (duplicaría lo que ya hace el sistema); oscurecer los acentos del brief para que sirvan como texto en claro (cambia la identidad; la regla de uso basta).
+- **Consecuencias:** quien use un acento como texto en claro rompe la regla; la revisión de contraste en device (PLAN §9.4) lo cuida. La fuente redondeada del watch se aplica con las complicaciones (#53).
 
 ---
 
