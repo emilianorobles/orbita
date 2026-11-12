@@ -1,24 +1,41 @@
 {
-  "sourceLanguage": "es",
-  "strings": {
-    "CFBundleDisplayName": {
-      "comment": "Nombre de la app bajo el ícono",
-      "extractionState": "extracted_with_value",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Orbit"
+  "sourceLanguage" : "es",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Nombre de la app bajo el ícono",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Órbita"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Nombre corto del bundle",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OrbitaWidgets"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
