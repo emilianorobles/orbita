@@ -269,7 +269,10 @@ Diseño:
 - Contenido: cuenta regresiva (`Text(timerInterval:)`), fase y racha (P10.2).
 - El aviso de inicio (`alertConfiguration`) **es** el recordatorio de los 30 minutos: no hay notificación duplicada de ese cambio (P14).
 - `reconcile` termina las actividades que ya no correspondan (por un ajuste del día) y nunca programa más de las que permite el límite.
-- **Por verificar en el spike S1:** cómo se comporta en device con cuenta gratuita, si aparecen duplicados (reportados en foros) y cómo cerrarla 15 minutos después del cambio sin abrir la app. Respaldo si falla: notificación con botón que ejecuta `ShowFastLiveActivity` (`LiveActivityIntent`, que "launches your app process without opening the app" [Docs Apple]).
+- **Resultado del spike S1 (D-031):** funciona con la cuenta gratuita aunque la app esté cerrada. El sistema **no** la cierra en `staleDate` y un `end` sobre una actividad `pending` la cancela, así que:
+  - `reconcile` pide solo con la app en primer plano, una actividad por transición, **4 como máximo** entre `pending` y activas (el límite es 5).
+  - La cuenta regresiva usa `Text(timerInterval:countsDown:)`, que se detiene en cero.
+  - Al desactualizarse, la vista muestra el estado nuevo con un botón "Listo" (`LiveActivityIntent`) que la termina sin abrir la app; `reconcile` termina las desactualizadas; S4 prueba terminarlas desde el refresco en segundo plano.
 
 ### 7.4 Notificaciones locales (D-032)
 
@@ -524,7 +527,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 
 | Tema | Cuándo |
 |---|---|
-| Live Activity programada en device, duplicados y cierre sin abrir la app | Spike S1 (M0) |
+| ~~Live Activity programada en device, duplicados y cierre sin abrir la app~~ | Resuelto en S1 (D-031) |
 | App Group y complicaciones del watch con cuenta gratuita | Spike S2 (M0) |
 | Xcode 27.2 depurando watchOS 26.6 | Spike S3 (M0) |
 | `BGTaskScheduler` con cuenta gratuita | Spike S4 (M0) |

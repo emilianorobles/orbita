@@ -40,7 +40,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-028 | Un solo publicador y un solo `SurfaceSnapshot` | Aceptada |
 | D-029 | App Intents compartidos y store en el App Group | Aceptada |
 | D-030 | Espejo con Salud por anclas | Aceptada |
-| D-031 | Live Activity programada | Pendiente de spike |
+| D-031 | Live Activity programada | Aceptada (spike S1, 2026-11-12) |
 | D-032 | Notificaciones en ventana móvil, sin duplicar | Aceptada |
 | D-033 | Metas versionadas por fecha | Aceptada |
 | D-034 | Libro de XP reconciliable | Aceptada (Fase 4) |
@@ -248,7 +248,19 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** una actividad todo el día es intrusiva; la HIG recomienda actividades cortas y cerrarlas de 15 a 30 min después del evento.
 - **Verificado [Docs Apple]:** `start:` desde iOS 26.0; "starts the Live Activity at the specified date, even if the app is in the background"; exige `alertConfiguration`; estado `pending`; las programadas cuentan para el límite de simultáneas.
 - **Descartado:** siempre visible durante el ayuno (intrusiva, choca con el límite de 8 h); solo notificación con botón (requiere un toque cada vez; queda como respaldo).
-- **Pendiente del spike S1:** comportamiento en device con cuenta gratuita, duplicados reportados en foros, y cómo cerrarla sin abrir la app.
+- **Resultado del spike S1 (2026-11-12, iPhone 17, iOS 27.2, cuenta gratuita; #5, PR #69):**
+  - **Funciona con la cuenta gratuita:** la actividad programada aparece sola a la hora (a los 4 s del `start:`) con aviso y sonido, con la app en segundo plano **y con la app cerrada a la fuerza**. Pasa de `pending` a `active` y, al llegar a `staleDate`, a `stale`; la vista desactualizada se muestra sola. Se ve en la isla dinámica (compacta y expandida) y **también en el Apple Watch**, con sonido.
+  - **Sin cierre automático:** después de desactualizarse siguió en la pantalla de bloqueo más de 3.5 h, hasta que se terminó a mano. El sistema no la quita en `staleDate`.
+  - **No se puede fijar el cierre al programar:** `end(_:dismissalPolicy: .after(fecha))` sobre una actividad `pending` la cancela (pasa a `dismissed` y nunca aparece).
+  - **Sin duplicación propia del sistema:** una sola petición da una sola actividad; dos peticiones iguales dan dos. Evitar duplicados es trabajo de `reconcile`.
+  - **Límite: 5 a la vez** contando las `pending`; la sexta falla con `targetMaximumExceeded`.
+  - `Text(fecha, style: .timer)` cuenta hacia arriba después del cambio; no sirve para "faltan".
+- **Ajustes al diseño (Aceptada):**
+  - `reconcile` revisa `Activity.activities` antes de pedir: una sola actividad por transición (identificada por su fecha) y nunca más de **4** entre `pending` y activas, para dejar un lugar libre. Con dos cambios al día, eso cubre unos dos días sin abrir la app; más allá avisan las notificaciones (D-032).
+  - Cuenta regresiva con `Text(timerInterval: inicio...cambio, countsDown: true)` (iOS 16) [Docs Apple], que se detiene en cero.
+  - **Cierre:** al desactualizarse muestra el estado nuevo y un botón "Listo" (`LiveActivityIntent`) que la termina sin abrir la app; `reconcile` termina las desactualizadas cada vez que corre; el spike S4 (#8) prueba si el refresco en segundo plano también puede terminarlas. Si nada de eso ocurre, el sistema la termina al cumplir su duración máxima.
+  - El respaldo con notificación y `LiveActivityIntent` para **iniciarla** ya no hace falta.
+  - El watch también la muestra: #24 revisa cómo se ve ahí.
 
 ### D-032 · Notificaciones en ventana móvil, sin duplicar
 - **Fuente:** P14.
@@ -433,6 +445,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | `LiveActivityIntent` | iOS 17.0; lanza el proceso de la app sin abrirla e inicia la actividad | [Docs Apple] |
 | `ActivityContent.staleDate` | iOS 16.2; fecha en que el sistema la considera desactualizada | [Docs Apple] |
 | Duración de Live Activities | Mejor sin pasar de 8 h; tras terminar, hasta 4 h en pantalla de bloqueo; cierre de 15 a 30 min | [HIG] |
+| Live Activity programada en device | Aparece sola con la app cerrada; no se cierra sola en `staleDate`; `end` sobre `pending` la cancela; límite de 5 contando `pending` | Spike S1, 2026-11-12 [Device] |
 | `HKAnchoredObjectQueryDescriptor` | iOS 15.4, watchOS 8.5; `results(for:)` es `AsyncSequence`; el ejemplo de lotes usa `&&` (debería ser `||`) | [Docs Apple] |
 | `basalEnergyBurned`, `appleExerciseTime` | Existen; acumulativos | [Docs Apple] |
 | Fitness+ | `HKMetadataKeyAppleFitnessPlusCatalogIdentifier`, iOS 18.2 / watchOS 11.2 | [Docs Apple] |
