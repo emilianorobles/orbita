@@ -301,7 +301,7 @@ Diseño:
 - Recibe el `SurfaceSnapshot` por `updateApplicationContext`, lo guarda en un archivo y **calcula la fase localmente** con `OrbitaCore`. Nunca se queda en "En ayuno 0:00".
 - **Comandos** con id único: `sendMessage` si el iPhone está alcanzable; si no, `transferUserInfo`, que "queued on the other device and delivered in the order in which they were sent" [Docs Apple]. El watch muestra el cambio de forma optimista mientras tanto.
 - El iPhone aplica cada comando una sola vez (`ProcessedCommand`), **responde de inmediato sin esperar a Salud** y después publica.
-- Las complicaciones leen el snapshot desde el App Group del watch (**por verificar con cuenta gratuita, spike S2**).
+- Las complicaciones leen el snapshot desde el App Group del watch. Probado con cuenta gratuita en el Ultra 1 (spike S2, D-044): la app pide `WidgetCenter.reloadTimelines(ofKind:)` al guardar y la carátula se actualiza al instante.
 - `transferUserInfo` **no funciona en el simulador** [Docs Apple]: se prueba con tus dispositivos.
 
 ### 7.7 Concurrencia (D-021)
@@ -528,7 +528,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | Tema | Cuándo |
 |---|---|
 | ~~Live Activity programada en device, duplicados y cierre sin abrir la app~~ | Resuelto en S1 (D-031) |
-| App Group y complicaciones del watch con cuenta gratuita | Spike S2 (M0) |
+| ~~App Group y complicaciones del watch con cuenta gratuita~~ | Resuelto en S2 (D-044) |
 | ~~Xcode 27.2 depurando watchOS 26.6~~ | Resuelto en S3 (D-058) |
 | `BGTaskScheduler` con cuenta gratuita | Spike S4 (M0) |
 | Entrega en segundo plano de Salud con cuenta gratuita | Spike S5 (M0) |
