@@ -372,7 +372,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Fecha:** 2026-11-11. **Fuente:** #1.
 - **Decisión:**
   - Bundle IDs: `com.emilianorobles.orbita` (app), `.widgets`, `.watchkitapp` y `.watchkitapp.widgets`. App Group: `group.com.emilianorobles.orbita`. El ID del watch empieza con el de la app de iPhone, como pide watchOS para una app con compañera.
-  - Ajustes comunes en `Config/Base.xcconfig`; lo propio de cada target (bundle ID, SDK, Info.plist) en el proyecto. El App Group se escribe una sola vez (`ORBITA_APP_GROUP`) y los 4 entitlements lo leen de ahí.
+  - Ajustes comunes en `Config/Base.xcconfig`; lo propio de cada target (bundle ID, SDK, Info.plist) en el proyecto. El App Group va escrito tal cual en los 4 entitlements, sin variable: la pestaña Signing & Capabilities muestra la variable sin resolver y no está verificado que la firma automática la sustituya al registrar el grupo con Apple.
   - El Team ID del Personal Team va en `Config/Team.xcconfig.local`, que git ignora, incluido con `#include?` (si el archivo no existe, se compila igual para simulador).
   - Carpetas sincronizadas de Xcode (`PBXFileSystemSynchronizedRootGroup`): un archivo nuevo en `Orbita/` entra al target sin tocar el `.pbxproj`. Info.plist de extensiones y entitlements viven en `Config/`, fuera de esas carpetas, para que no se copien como recursos.
   - Cada target lleva su propio `Localizable.xcstrings` e `InfoPlist.xcstrings` (es fuente, en traducido), porque una extensión busca sus textos en su propio bundle.

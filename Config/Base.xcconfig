@@ -3,7 +3,7 @@
 
 // Identidad
 ORBITA_BUNDLE_PREFIX = com.emilianorobles.orbita
-ORBITA_APP_GROUP = group.com.emilianorobles.orbita
+// El App Group va escrito tal cual en Config/*.entitlements (D-053).
 MARKETING_VERSION = 0.1
 CURRENT_PROJECT_VERSION = 1
 
