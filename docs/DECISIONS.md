@@ -67,6 +67,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-055 | Tokens de color en código, contraste y accesibilidad | Aceptada |
 | D-056 | Háptica del watch con `sensoryFeedback` | Aceptada |
 | D-057 | Texto sobre `fast` y radio de botones con texto | Aceptada |
+| D-058 | Instalar y depurar en el Apple Watch con cuenta gratuita | Pendiente de spike |
 
 ---
 
@@ -434,6 +435,24 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Decisión:** token `onFast` (blanco en claro, `#0B0D1A` en oscuro; 6.33:1 y 7.22:1, probado) para texto e íconos sobre relleno `fast`. Los botones con texto usan `RoundedRectangle` con `OrbitaSpace.controlRadius` (22 pt): a 44 pt de alto se ve igual que una cápsula y con texto alto no recorta. La cápsula queda para controles de una sola línea que no crecen (íconos, vidrio).
 - **Por qué:** el botón principal es el control más importante y debe leerse en ambos modos; el texto grande no debe salirse de su fondo.
 - **Descartado:** oscurecer `fast` en oscuro (pierde el brillo del arco); limitar Dynamic Type en los botones (rompe accesibilidad).
+
+### D-058 · Instalar y depurar en el Apple Watch con cuenta gratuita
+- **Fecha:** 2026-11-12. **Fuente:** #7 (spike S3).
+- **Contexto:** al correr el esquema `Orbita` en el iPhone, la app de iPhone se instalaba pero la del watch no. En la app Watch del iPhone, Órbita salía en "Apps disponibles"; el botón Instalar mostraba progreso, terminaba sin error y la app nunca aparecía en el Ultra 1.
+- **Causa:** con el Personal Team, Xcode registra en la cuenta **solo el dispositivo que es destino de la compilación**. Como siempre se compiló para el iPhone, los perfiles de `.watchkitapp` y `.watchkitapp.widgets` solo traían el UDID del iPhone en `ProvisionedDevices`. El watch rechaza una app firmada con un perfil que no lo incluye, y la app Watch no muestra el error.
+- **Decisión (procedimiento):**
+  1. Con cada watch nuevo, o si cambia el Personal Team, se compila una vez el esquema `OrbitaWatch` con el watch como destino. Xcode registra el watch y regenera los perfiles. Por línea de comandos: `xcodebuild -scheme OrbitaWatch -destination 'id=<UDID del watch>' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build`.
+  2. Para comprobarlo: `security cms -D -i <ruta>/OrbitaWatch.app/embedded.mobileprovision` debe listar el UDID del watch en `ProvisionedDevices`.
+  3. Desde ahí, el esquema `Orbita` en el iPhone ya lleva dentro la app del watch con el perfil correcto, y el esquema `OrbitaWatch` instala y depura directo en el watch.
+- **Hallazgos [Device]:**
+  - Ultra 1 (Watch6,18) con watchOS 26.6.1 y modo de desarrollador encendido. Xcode 27.2 lo lista como destino `arm64_32`. El error del 2026-11-11 (versión de watchOS vacía) desapareció solo, cuando Xcode terminó de preparar el watch; el proyecto no cambió.
+  - El binario del watch ya traía `arm64` y `arm64_32` (`ARCHS_STANDARD`); la arquitectura no era el problema.
+  - `xcrun devicectl device install app` puede fallar con "Connection invalid" (`CoreDeviceError` 3002) si el watch se bloquea durante la instalación. Con el watch desbloqueado, el reintento funciona.
+  - No hizo falta confiar en el certificado desde el watch: la app abrió con la confianza que ya tenía el iPhone.
+  - El perfil del watch trae el App Group `group.com.emilianorobles.orbita`. Falta probar que el watch y su complicación lo lean (S2, #6).
+  - Se usan 4 App IDs de los 10 que permite la cuenta gratuita cada 7 días.
+- **Descartado:** cambiar `ARCHS` (ya incluía `arm64_32`); reinstalar desde la app Watch (no cambia el perfil); elegir el equipo en la pestaña Signing (lo escribe en el `.pbxproj`, D-053).
+- **Pendiente de la prueba en device:** breakpoint en la app del watch desde Xcode, instalación por el camino del iPhone y la vibración de cada `SensoryFeedback` (D-056).
 
 ---
 
