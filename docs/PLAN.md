@@ -358,7 +358,7 @@ Reglas: nada lineal salvo un giro continuo; corto y cancelable; el movimiento nu
 | `retry` | | Retry (pendiente, #51) |
 
 - En iPhone una sola API para la háptica general: `sensoryFeedback`. Core Haptics solo en la respiración. **No mezclar** generadores de UIKit con `sensoryFeedback` (en la app vieja eso apagó la háptica del dial).
-- En el watch también `sensoryFeedback` (D-056): Click = `selection`, Up/Down = `increase`/`decrease`, Start/Stop = `start`/`stop`, Failure = `error`. `retry` se decide con la cola de comandos (#51).
+- En el watch también `sensoryFeedback` (D-056): Click = `selection`, Up/Down = `increase`/`decrease`, Start/Stop = `start`/`stop`, Failure = `error`. `retry` se decide con la cola de comandos (#51). Probado en el Ultra 1: todos se distinguen y todos menos `selection` llevan sonido (D-056).
 - Interruptor global en Ajustes.
 
 ### 9.3 Tokens de profundidad y luz (D-051)
@@ -529,7 +529,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 |---|---|
 | ~~Live Activity programada en device, duplicados y cierre sin abrir la app~~ | Resuelto en S1 (D-031) |
 | App Group y complicaciones del watch con cuenta gratuita | Spike S2 (M0) |
-| Xcode 27.2 depurando watchOS 26.6 | Spike S3 (M0) |
+| ~~Xcode 27.2 depurando watchOS 26.6~~ | Resuelto en S3 (D-058) |
 | `BGTaskScheduler` con cuenta gratuita | Spike S4 (M0) |
 | Entrega en segundo plano de Salud con cuenta gratuita | Spike S5 (M0) |
 | Metadatos reales de Fitness+ | Spike S6 (M0) |
