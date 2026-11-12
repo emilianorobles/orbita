@@ -340,26 +340,6 @@ public struct MotionCatalog: View {
     }
 }
 
-/// Pestañas de los catálogos de diseño para la app en Debug.
-public struct DesignCatalogs: View {
-    public init() {}
-
-    public var body: some View {
-        TabView {
-            Tab {
-                TokenCatalog()
-            } label: {
-                Label { Text(verbatim: "Tokens") } icon: { Image(systemName: "paintpalette") }
-            }
-            Tab {
-                MotionCatalog()
-            } label: {
-                Label { Text(verbatim: "Movimiento") } icon: { Image(systemName: "waveform.path") }
-            }
-        }
-    }
-}
-
 #Preview("Movimiento") {
     MotionCatalog()
 }
