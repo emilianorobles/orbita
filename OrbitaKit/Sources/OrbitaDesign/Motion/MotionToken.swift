@@ -79,6 +79,8 @@ public enum MotionMetrics {
     public static let pressedScale: Double = 0.97
     /// `tap` con Reduce Motion: opacidad al presionar.
     public static let pressedOpacity: Double = 0.6
+    /// `tap`: lo que tarda en hundirse al activarse, antes de regresar con resorte.
+    public static let pressDipDuration: Double = 0.08
     /// `celebrate`: el XP empieza a rodar a los 0.9 s.
     public static let celebrateXPDelay: Double = 0.9
     /// `levelUp`: la órbita brilla durante 0.8 s.

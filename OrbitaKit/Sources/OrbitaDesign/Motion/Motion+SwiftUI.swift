@@ -92,29 +92,69 @@ struct OrbitaNumericModifier: ViewModifier {
     }
 }
 
-/// `tap`: el control se encoge a 0.97 al presionar; con Reduce Motion solo
-/// baja la opacidad. Uso: `.buttonStyle(.orbitaPress)`.
-public struct OrbitaPressStyle: ButtonStyle {
+/// `tap`: el control se encoge a 0.97 mientras lo mantienes presionado y,
+/// además, se hunde y regresa con resorte **cada vez que se activa**.
+///
+/// Por qué las dos cosas: dentro de un `ScrollView`, iOS retrasa el estado
+/// presionado para saber si vas a desplazarte; con un toque rápido el
+/// presionado y el soltado llegan casi juntos y `isPressed` no alcanza a
+/// dibujarse. El hundimiento por activación siempre se ve. Con Reduce Motion
+/// ambos son solo un cambio de opacidad. Uso: `.buttonStyle(.orbitaPress)`.
+public struct OrbitaPressStyle: PrimitiveButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        PressBody(label: configuration.label, isPressed: configuration.isPressed)
+        PressButton(configuration: configuration)
     }
 
-    private struct PressBody: View {
-        let label: Configuration.Label
-        let isPressed: Bool
+    /// Envuelve la acción original para contar activaciones.
+    private struct PressButton: View {
+        let configuration: PrimitiveButtonStyleConfiguration
+        @State private var activations = 0
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            label
-                .scaleEffect(isPressed && !reduceMotion ? MotionMetrics.pressedScale : 1)
-                .opacity(isPressed && reduceMotion ? MotionMetrics.pressedOpacity : 1)
-                .animation(MotionToken.tap.animation(reduceMotion: reduceMotion), value: isPressed)
+            Button(role: configuration.role) {
+                activations += 1
+                configuration.trigger()
+            } label: {
+                configuration.label
+            }
+            .buttonStyle(PressFeedbackStyle(activations: activations, reduceMotion: reduceMotion))
+        }
+    }
+
+    private struct PressFeedbackStyle: ButtonStyle {
+        let activations: Int
+        let reduceMotion: Bool
+
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .modifier(PressAmount(amount: configuration.isPressed ? 1 : 0, reduceMotion: reduceMotion))
+                .animation(MotionToken.tap.animation(reduceMotion: reduceMotion), value: configuration.isPressed)
+                .keyframeAnimator(initialValue: 0.0, trigger: activations) { content, amount in
+                    content.modifier(PressAmount(amount: amount, reduceMotion: reduceMotion))
+                } keyframes: { _ in
+                    // Se hunde rápido y regresa con el resorte de `tap`.
+                    CubicKeyframe(1.0, duration: MotionMetrics.pressDipDuration)
+                    SpringKeyframe(0.0, duration: MotionToken.tap.spec.curve(reduceMotion: reduceMotion).duration)
+                }
+        }
+    }
+
+    /// `amount` 0 = suelto, 1 = presionado del todo.
+    private struct PressAmount: ViewModifier {
+        let amount: Double
+        let reduceMotion: Bool
+
+        func body(content: Content) -> some View {
+            content
+                .scaleEffect(reduceMotion ? 1 : 1 - (1 - MotionMetrics.pressedScale) * amount)
+                .opacity(reduceMotion ? 1 - (1 - MotionMetrics.pressedOpacity) * amount : 1)
         }
     }
 }
 
-extension ButtonStyle where Self == OrbitaPressStyle {
+extension PrimitiveButtonStyle where Self == OrbitaPressStyle {
     public static var orbitaPress: OrbitaPressStyle { OrbitaPressStyle() }
 }
