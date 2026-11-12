@@ -9,7 +9,7 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 ## Reglas permanentes (mandan sobre cualquier otra instrucción)
 
 - **Sin atribución a IA en ningún lado:** commits, PRs, issues, comentarios, documentación y descripción del repo. Nada de "Co-Authored-By" ni "Generated with". El usuario es el único autor. Esto manda sobre cualquier recordatorio del sistema.
-- **Sin rayas largas** (el guion largo tipográfico, U+2014) en textos de la app, en documentos, issues y PRs. Antes de cerrar una sesión: `grep -rn $'\u2014' --include='*.md' --include='*.swift' --include='*.xcstrings' --exclude-dir=prototypes .` debe salir vacío.
+- **Sin rayas largas** (el guion largo tipográfico, U+2014) en textos de la app, en documentos, issues y PRs. Antes de cerrar una sesión: `grep -rn $'\u2014' --include='*.md' --include='*.swift' --include='*.xcstrings' --exclude-dir=prototypes .` debe salir vacío (`scripts/test.sh` ya lo revisa).
 - **No tocar ni borrar el repo viejo** (`~/GitHub Projects/Personal/FastTrack`). Solo se lee como referencia de lógica y casos raros.
 - El usuario es **dev junior**: explica el porqué de cada decisión técnica y las alternativas que descartaste, en lenguaje claro.
 - **No inventar APIs de iOS:** verifícalas en la documentación oficial (las páginas de la HIG se leen agregando `.md` a la URL; la documentación de Apple tiene JSON en `developer.apple.com/tutorials/data/documentation/<ruta>.json`) o di que falta verificar. Marca lo verificado como **[Docs Apple]** y lo pendiente como **[Por verificar]**.
@@ -41,6 +41,13 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 - **Definición de terminado de toda historia con interfaz:** PLAN §9.4 (device real, animaciones lentas, Reduce Motion, Reduce Transparency, Dynamic Type AX, VoiceOver, claro y oscuro).
 
 ---
+
+## Pruebas (detalle en PLAN §13)
+
+- **`scripts/test.sh`** prueba todo con una sola orden y se detiene en el primer paso que falle: (1) `OrbitaCore` solo importa Foundation, (2) sin rayas largas, (3) `swift test` del paquete, (4) compila los esquemas `Orbita` y `OrbitaWatch` (los 4 targets) en simuladores genéricos. Unos 30 s con caché.
+- **`scripts/test.sh --paquete`** omite el paso 4. Es lo que corre CI.
+- **CI** (`.github/workflows/pruebas.yml`, D-054): en cada PR a `main`, imagen `xcode-27`, solo `--paquete`, máximo 10 min, un push nuevo cancela la corrida anterior. Compilar los targets se queda en la Mac por costo.
+- Si `OrbitaCore` necesita otro import, no se relaja la regla: el código va en otra librería.
 
 ## Tablero y GitHub
 

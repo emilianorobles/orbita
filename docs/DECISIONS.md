@@ -63,6 +63,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-051 | Profundidad y luz como tokens; avisos neutros | Aceptada |
 | D-052 | Approachable Concurrency sobre Swift 6 | Aceptada |
 | D-053 | Identidad y configuración del proyecto de Xcode | Aceptada |
+| D-054 | Script de pruebas y CI mínimo en GitHub Actions | Aceptada |
 
 ---
 
@@ -379,6 +380,16 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** un solo lugar para cada ajuste; el `.pbxproj` casi no cambia con el día a día (menos conflictos); el Team ID es personal y no hace falta en el repo.
 - **Descartado:** XcodeGen o Tuist (herramienta externa solo para generar el proyecto); el asistente de Xcode (requiere clics y deja ajustes repetidos en cada target); el Team ID en el `.pbxproj` (se colaría al repo cada vez que se elige en la pestaña Signing).
 - **Consecuencias:** si eliges el equipo en la pestaña Signing de Xcode, Xcode lo escribe en el `.pbxproj` y gana sobre el `.xcconfig`; hay que usar el archivo local. Las pruebas del paquete no se cuelgan del esquema de la app (Xcode no las encuentra con un paquete local); se corren con `swift test` y el #2 decide el resto.
+
+### D-054 · Script de pruebas y CI mínimo en GitHub Actions
+- **Fecha:** 2026-11-11. **Fuente:** #2.
+- **Contexto:** PLAN §13 pedía una sola orden para probar todo y dejaba abierto si usar GitHub Actions. Verificado hoy en la documentación de GitHub: el plan gratuito incluye **$12 USD al mes** de cómputo (ya no se cuenta en minutos ni hay multiplicador); Linux cuesta $0.006 por minuto y macOS $0.062, unos 190 minutos de macOS al mes. Xcode 27.2 solo está en la imagen `xcode-27`, en vista previa; `macos-latest` llega a Xcode 26.6.
+- **Decisión:**
+  - `scripts/test.sh` corre en orden: fronteras de `OrbitaCore` (solo Foundation, D-020), rayas largas, `swift test` y la compilación de los esquemas `Orbita` y `OrbitaWatch` en simuladores genéricos. Con `--paquete` omite la compilación.
+  - CI en GitHub Actions: en cada PR a `main`, imagen `xcode-27`, solo `scripts/test.sh --paquete`, `timeout-minutes: 10`, cancelación de la corrida anterior y `actions/checkout` fijado por SHA. El límite de gasto de Actions de la cuenta se deja en $0 para que se detenga al acabarse lo incluido.
+- **Por qué:** una sola orden que es la misma en la Mac y en CI, así que no pueden divergir. Las pruebas del paquete tardan segundos y caben de sobra en lo incluido; compilar los 4 targets en CI gastaría el saldo en pocas corridas y ya se hace en la Mac antes de cada PR.
+- **Descartado:** sin CI (pierde el aviso automático si algo se rompe); compilar los targets en CI (costo); correr el paquete en Linux, 10 veces más barato (el paquete importará SwiftData y HealthKit, que no existen en Linux); `macos-latest` (no tiene Xcode 27.2).
+- **Consecuencias:** la imagen en vista previa puede fallar por causas ajenas al código; si pasa seguido, se apaga el workflow. Cuando `macos-latest` traiga Xcode 27.2, se cambia `runs-on`. El script se escribe para el bash 3.2 de macOS (sin `\u` ni `case` dentro de `$( )`).
 
 ---
 
