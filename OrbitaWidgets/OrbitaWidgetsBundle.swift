@@ -8,6 +8,7 @@ import WidgetKit
 struct OrbitaWidgetsBundle: WidgetBundle {
     var body: some Widget {
         PlaceholderWidget()
+        FastLiveActivity()
     }
 }
 
