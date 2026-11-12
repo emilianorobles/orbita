@@ -42,5 +42,6 @@ let package = Package(
         ),
         .target(name: "OrbitaDesign", dependencies: ["OrbitaCore"], swiftSettings: concurrency),
         .testTarget(name: "OrbitaCoreTests", dependencies: ["OrbitaCore"], swiftSettings: concurrency),
+        .testTarget(name: "OrbitaDesignTests", dependencies: ["OrbitaDesign"], swiftSettings: concurrency),
     ]
 )
