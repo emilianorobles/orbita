@@ -439,20 +439,27 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 ### D-058 · Instalar y depurar en el Apple Watch con cuenta gratuita
 - **Fecha:** 2026-11-12. **Fuente:** #7 (spike S3).
 - **Contexto:** al correr el esquema `Orbita` en el iPhone, la app de iPhone se instalaba pero la del watch no. En la app Watch del iPhone, Órbita salía en "Apps disponibles"; el botón Instalar mostraba progreso, terminaba sin error y la app nunca aparecía en el Ultra 1.
-- **Causa:** con el Personal Team, Xcode registra en la cuenta **solo el dispositivo que es destino de la compilación**. Como siempre se compiló para el iPhone, los perfiles de `.watchkitapp` y `.watchkitapp.widgets` solo traían el UDID del iPhone en `ProvisionedDevices`. El watch rechaza una app firmada con un perfil que no lo incluye, y la app Watch no muestra el error.
+- **Causas (dos, encontradas en este orden):**
+  1. **El perfil no incluía el watch.** Con el Personal Team, Xcode registra en la cuenta **solo el dispositivo que es destino de la compilación**. Como siempre se compiló para el iPhone, los perfiles de `.watchkitapp` y `.watchkitapp.widgets` solo traían el UDID del iPhone en `ProvisionedDevices`. Esto impedía también la instalación directa.
+  2. **watchOS no acepta apps con perfil gratuito que lleguen desde el iPhone.** Ya con el perfil correcto, la instalación desde la app Watch siguió fallando. El log del iPhone (`appconduitd`) trae la respuesta del watch: `MIInstallerErrorDomain` código 111, "is authorized by a free provisioning profile, but apps validated by those are not allowed to be installed from this source" (`ApplicationVerificationFailed`). El iPhone transfiere la app completa y el watch la rechaza al validarla; la app Watch no muestra el error y en el watch queda un ícono que al tocarlo dice "No se pudo instalar". Es una regla del sistema, no del proyecto. [Device, log del iPhone]
 - **Decisión (procedimiento):**
-  1. Con cada watch nuevo, o si cambia el Personal Team, se compila una vez el esquema `OrbitaWatch` con el watch como destino. Xcode registra el watch y regenera los perfiles. Por línea de comandos: `xcodebuild -scheme OrbitaWatch -destination 'id=<UDID del watch>' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build`.
-  2. Para comprobarlo: `security cms -D -i <ruta>/OrbitaWatch.app/embedded.mobileprovision` debe listar el UDID del watch en `ProvisionedDevices`.
-  3. Desde ahí, el esquema `Orbita` en el iPhone ya lleva dentro la app del watch con el perfil correcto, y el esquema `OrbitaWatch` instala y depura directo en el watch.
+  1. Con la cuenta gratuita, la app del watch **solo se instala directo desde la Mac**: esquema `OrbitaWatch` con el watch como destino, o `xcrun devicectl device install app --device <UDID del watch> <ruta>/Debug-watchos/OrbitaWatch.app`. El esquema `Orbita` instala solo la app de iPhone.
+  2. Con cada watch nuevo, o si cambia el Personal Team, la primera compilación para el watch debe registrarlo: `xcodebuild -scheme OrbitaWatch -destination 'id=<UDID del watch>' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build` (o Cmd+R con el watch elegido en Xcode). Se comprueba con `security cms -D -i <ruta>/OrbitaWatch.app/embedded.mobileprovision`: debe listar el UDID del watch en `ProvisionedDevices`.
+  3. Cada 7 días, al vencer el certificado, se reinstalan **las dos**: `Orbita` en el iPhone y `OrbitaWatch` en el watch.
 - **Hallazgos [Device]:**
   - Ultra 1 (Watch6,18) con watchOS 26.6.1 y modo de desarrollador encendido. Xcode 27.2 lo lista como destino `arm64_32`. El error del 2026-11-11 (versión de watchOS vacía) desapareció solo, cuando Xcode terminó de preparar el watch; el proyecto no cambió.
+  - **Primera depuración:** Xcode intenta descargar de Apple los símbolos de watchOS 26.6.1 y falla con un HTTP 403 (`DataGatheringNSURLSessionDelegate`). Después los copia del watch por Wi-Fi: unos 2.1 GB en unos 15 min, en `~/Library/Developer/Xcode/watchOS DeviceSupport/Watch6,18 26.6.1 (23U95)`. El 403 no impide nada; hay que dejar el watch desbloqueado hasta que termine. Se repite solo si cambia la versión de watchOS.
+  - Con breakpoints, Xcode se detiene y continúa bien en el watch.
+  - Si se borra la app del watch, el iPhone la marca para no reinstalarla ("marked to skip watch install"). Con la cuenta gratuita no cambia nada, porque ese camino tampoco funciona.
   - El binario del watch ya traía `arm64` y `arm64_32` (`ARCHS_STANDARD`); la arquitectura no era el problema.
   - `xcrun devicectl device install app` puede fallar con "Connection invalid" (`CoreDeviceError` 3002) si el watch se bloquea durante la instalación. Con el watch desbloqueado, el reintento funciona.
   - No hizo falta confiar en el certificado desde el watch: la app abrió con la confianza que ya tenía el iPhone.
+  - Los logs de un dispositivo (`sudo log collect --device-udid`, `devicectl device sysdiagnose`) **necesitan cable**; por Wi-Fi fallan con "Device not configured" o `DiagnoseError`.
   - El perfil del watch trae el App Group `group.com.emilianorobles.orbita`. Falta probar que el watch y su complicación lo lean (S2, #6).
   - Se usan 4 App IDs de los 10 que permite la cuenta gratuita cada 7 días.
-- **Descartado:** cambiar `ARCHS` (ya incluía `arm64_32`); reinstalar desde la app Watch (no cambia el perfil); elegir el equipo en la pestaña Signing (lo escribe en el `.pbxproj`, D-053).
-- **Pendiente de la prueba en device:** breakpoint en la app del watch desde Xcode, instalación por el camino del iPhone y la vibración de cada `SensoryFeedback` (D-056).
+- **Descartado:** cambiar `ARCHS` (ya incluía `arm64_32`); instalar desde la app Watch (el watch rechaza perfiles gratuitos por ese camino); elegir el equipo en la pestaña Signing (lo escribe en el `.pbxproj`, D-053); pagar el Apple Developer Program solo por esto (la instalación directa basta para una app personal).
+- **Consecuencias:** la app del watch no llega sola al reloj; cualquier guía de instalación (README, notas de M7) debe pedir los dos esquemas. Si algún día se paga la cuenta, se revisa esta decisión.
+- **Pendiente de la prueba en device:** la vibración de cada `SensoryFeedback` (D-056).
 
 ---
 
