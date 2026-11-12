@@ -171,8 +171,9 @@ public struct TokenCatalog: View {
                 .padding(OrbitaSpace.s)
                 .padding(.horizontal, OrbitaSpace.s)
                 // Cielo de noche fijo: las estrellas solo existen de noche.
-                .background(SkyView(phase: .fasting(progress: 0)))
-                .clipShape(.capsule)
+                .background {
+                    SkyView(phase: .fasting(progress: 0)).clipShape(.capsule)
+                }
             }
 
             label("glow.window") {

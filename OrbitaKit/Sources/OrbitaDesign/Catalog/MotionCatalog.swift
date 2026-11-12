@@ -157,8 +157,12 @@ public struct MotionCatalog: View {
                 }
             }
             .frame(width: 56, height: 56)
-            .background(SkyView(phase: .fasting(progress: 0)))
-            .clipShape(.circle)
+            // Se recorta el fondo mismo y no el contenedor: al insertar la
+            // estrella con transición, el recorte del contenedor se perdía un
+            // instante y asomaba el cielo cuadrado.
+            .background {
+                SkyView(phase: .fasting(progress: 0)).clipShape(.circle)
+            }
             Spacer()
             actionButton(starShown ? "Apagar" : "Encender estrella") {
                 withOrbitaAnimation(.starBirth, reduceMotion: reduceMotion) { starShown.toggle() }
