@@ -6,6 +6,10 @@
 	<array>
 		<string>$(ORBITA_BUNDLE_PREFIX).refresh</string>
 	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Órbita lee de Salud tu agua, comida, peso, medidas, energía y entrenamientos para mostrarlos junto a tus ayunos y sumar tus puntos.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Órbita guarda en Salud el agua, la comida, el peso y las medidas que registras, para que tus otras apps también los vean.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
