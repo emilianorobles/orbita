@@ -40,7 +40,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-028 | Un solo publicador y un solo `SurfaceSnapshot` | Aceptada |
 | D-029 | App Intents compartidos y store en el App Group | Aceptada |
 | D-030 | Espejo con Salud por anclas | Aceptada |
-| D-031 | Live Activity programada | Aceptada (spike S1, 2026-11-12) |
+| D-031 | Live Activity programada | Aceptada (spikes S1 y S4, 2026-11-13) |
 | D-032 | Notificaciones en ventana móvil, sin duplicar | Aceptada |
 | D-033 | Metas versionadas por fecha | Aceptada |
 | D-034 | Libro de XP reconciliable | Aceptada (Fase 4) |
@@ -70,6 +70,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-058 | Instalar y depurar en el Apple Watch con cuenta gratuita | Aceptada (spike S3, 2026-11-12) |
 | D-059 | Fijar el ayuno en curso para que sobreviva a un viaje | Aceptada |
 | D-060 | Reglas finas del motor del ayuno | Aceptada |
+| D-061 | Refresco en segundo plano: oportunista, nunca puntual | Aceptada (spike S4, 2026-11-13) |
 
 ---
 
@@ -263,7 +264,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Ajustes al diseño (Aceptada):**
   - `reconcile` revisa `Activity.activities` antes de pedir: una sola actividad por transición (identificada por su fecha) y nunca más de **4** entre `pending` y activas, para dejar un lugar libre. Con dos cambios al día, eso cubre unos dos días sin abrir la app; más allá avisan las notificaciones (D-032).
   - Cuenta regresiva con `Text(timerInterval: inicio...cambio, countsDown: true)` (iOS 16) [Docs Apple], que se detiene en cero.
-  - **Cierre:** al desactualizarse muestra el estado nuevo y un botón "Listo" (`LiveActivityIntent`) que la termina sin abrir la app; `reconcile` termina las desactualizadas cada vez que corre; el spike S4 (#8) prueba si el refresco en segundo plano también puede terminarlas. Si nada de eso ocurre, el sistema la termina al cumplir su duración máxima.
+  - **Cierre:** al desactualizarse muestra el estado nuevo y un botón "Listo" (`LiveActivityIntent`) que la termina sin abrir la app; `reconcile` termina las desactualizadas cada vez que corre, también desde el refresco en segundo plano (confirmado en S4, D-061), pero ese refresco llega cuando el sistema quiere, así que el botón "Listo" se queda. Si nada de eso ocurre, el sistema la termina al cumplir su duración máxima.
   - El respaldo con notificación y `LiveActivityIntent` para **iniciarla** ya no hace falta.
   - El watch también la muestra: #24 revisa cómo se ve ahí.
 
@@ -490,6 +491,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** el motor no sabe dónde estabas cuando empezó el ayuno, solo recibe el calendario de ahora. Guardar ese dato es justo el trabajo de un registro, y fijarlo es idempotente gracias a `slotKey`.
 - **Descartado:** que el motor recuerde la zona de cada día (necesitaría un historial de zonas que nadie le da); calcular todo en una zona fija (rompe el horario flotante de D-024); fijar todos los ayunos al crear el horario (es materializar el futuro, lo que D-023 evita).
 - **Consecuencias:** queda un hueco: si el ayuno empieza con la app cerrada y viajas antes de que corra cualquier camino que lo fije, el fin se mueve. Con el refresco en segundo plano y la apertura de la app el hueco es pequeño; se revisa con el resultado de S4. `FastRecord` suma el campo `continuesPastPlan` (D-060).
+- **Revisado con S4 (D-061):** el refresco sí corre con la app cerrada, pero puede pasar más de 7 h sin correr (toda la noche). El hueco existe sobre todo en un vuelo nocturno. Se cierra en #13 si OrbitaData guarda la última zona horaria vista: al correr en otra zona, fija con la zona anterior la ocurrencia que ya había empezado.
 
 ### D-060 · Reglas finas del motor del ayuno
 - **Fecha:** 2026-11-12. **Fuente:** #12. Detalla PLAN §3.1 donde no decía qué hacer.
@@ -506,6 +508,23 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
   10. **Calendario gregoriano siempre.** El motor usa solo la zona horaria del calendario que recibe; así `LocalDay` y `slotKey` son iguales en cualquier aparato, aunque el teléfono use otro calendario.
 - **Descartado:** fin en tiempo real para horarios (un 20:00 a 12:00 terminaría a las 11:00 o a las 13:00 la noche del cambio, y el plan dice "a las 12"); recortar también lo asentado (reescribiría historia); `window(until: nil)` (una ventana sin fin no le sirve a ninguna superficie y es lo mismo que "sin horario").
 
+### D-061 · Refresco en segundo plano: oportunista, nunca puntual
+- **Fecha:** 2026-11-13. **Fuente:** spike S4 (#8, PR #72). Cierra lo que D-031 dejó pendiente y responde la duda de PLAN §7.1.
+- **Contexto:** ¿iOS despierta la app con un `BGAppRefreshTask` si está firmada con la cuenta gratuita? Y si la despierta, ¿alcanza para terminar las Live Activities desactualizadas y para publicar el estado sin abrir la app?
+- **Resultado del spike (2026-11-12 y 13, iPhone 17, iOS 27.2, cuenta gratuita) [Device]:**
+  - **Funciona con la cuenta gratuita.** Solo hacen falta dos llaves en el Info.plist (`BGTaskSchedulerPermittedIdentifiers` y `UIBackgroundModes` con `fetch`); no es un entitlement.
+  - **Termina Live Activities sin abrir la app:** con el refresco forzado desde Xcode, terminó la actividad desactualizada ("1 desactualizadas terminadas de 1").
+  - **Corrió solo, sin abrir la app en toda la noche:** 4 veces en unas 10 h, y cada corrida pidió la siguiente.
+  - **Cuándo corre lo decide iOS.** Con 15 min como piso, la demora sobre la fecha mínima fue de 15 s, 38 s, 1 h 9 min y **7 h 33 min**. Entre las 00:54 y las 08:27 no corrió nada; volvió a correr en la mañana.
+  - **Reprogramar empuja la fecha.** Como solo puede haber un refresco pendiente y pedir otro lo reemplaza, cada vez que la app pasaba a segundo plano la fecha mínima se movía 15 min más tarde. Con un uso normal (abrir y cerrar varias veces), el refresco nunca llegaría.
+- **Decisión:**
+  1. La app registra **un** `BGAppRefreshTask` (`<prefijo>.refresh`, con `.backgroundTask(.appRefresh(_:))` de SwiftUI, iOS 16 [Docs Apple]). Al correr hace lo mismo que al abrir la app: fija el ayuno en curso (D-059) y llama a `StatePublisher.publish(reason: .backgroundRefresh)`. Así `reconcile` termina las Live Activities desactualizadas, recarga widgets y reprograma notificaciones.
+  2. **Es una oportunidad, no una cita.** Nada que tenga hora depende de él: la Live Activity se programa con `start:` y `staleDate` (D-031), las notificaciones quedan programadas de antemano (D-032) y los widgets llevan en su timeline una entrada por cada transición próxima (PLAN §7.2).
+  3. **Cómo se pide:** desde el propio refresco siempre se pide el siguiente. Al pasar a segundo plano, solo si no hay uno pendiente (`pendingTaskRequests()`), para no empujar la fecha. Piso de 15 min.
+  4. Se pide con `try await submitTaskRequest(_:)`: `submit(_:)` sale como deprecado con el SDK de iOS 27.2 (aviso del compilador).
+- **Descartado:** pedir el refresco cada vez que la app pasa a segundo plano (lo que hacía el spike: empuja la fecha y el refresco no llega); poner la fecha mínima en la próxima transición (con demoras de horas no gana nada y pierde oportunidades); `BGProcessingTask` (es para trabajo largo, se suele dar con el iPhone cargando y no aporta aquí).
+- **Consecuencias:** el botón "Listo" de la Live Activity se queda (D-031). La mañana se pone al día cuando el sistema vuelve a correr el refresco o cuando abres la app, no a una hora fija. El hueco del viaje de D-059 queda pequeño de día y grande de noche. El código del spike sigue en Debug como herramienta; la versión real va con `StatePublisher` (#23).
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -519,6 +538,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | Live Activity programada en device | Aparece sola con la app cerrada; no se cierra sola en `staleDate`; `end` sobre `pending` la cancela; límite de 5 contando `pending` | Spike S1, 2026-11-12 [Device] |
 | Instalar y depurar en el watch con cuenta gratuita | Solo directo desde la Mac (`OrbitaWatch` o `devicectl`); desde el iPhone, error 111 por perfil gratuito; primera depuración copia 2.1 GB de símbolos | Spike S3, 2026-11-12 [Device] |
 | `SensoryFeedback` en el Ultra 1 | Todos distintos; todos menos `selection` con sonido; el interruptor apaga ambos | Spike S3, 2026-11-12 [Device] |
+| `BGAppRefreshTask` con cuenta gratuita | Corre solo con la app cerrada (4 veces en 10 h); demora de 15 s a 7.5 h sobre la fecha mínima; termina Live Activities desactualizadas; pedir otro reemplaza al pendiente | Spike S4, 2026-11-13 [Device] |
 | App Group y complicación del watch con cuenta gratuita | La app y la complicación comparten el archivo; la recarga pedida desde la app se ve al instante; sobrevive al reinicio | Spike S2, 2026-11-12 [Device] |
 | `HKAnchoredObjectQueryDescriptor` | iOS 15.4, watchOS 8.5; `results(for:)` es `AsyncSequence`; el ejemplo de lotes usa `&&` (debería ser `||`) | [Docs Apple] |
 | `basalEnergyBurned`, `appleExerciseTime` | Existen; acumulativos | [Docs Apple] |

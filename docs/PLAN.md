@@ -247,7 +247,7 @@ Vista / App Intent / acción de notificación / comando del watch
 ```
 
 - **Ninguna vista publica directamente** ni llama a la Live Activity o al widget.
-- Además de tras cada comando, se publica al abrir la app, al volver a primer plano, después de cada importación de Salud y, si el spike S4 lo permite, en un `BGAppRefreshTask`.
+- Además de tras cada comando, se publica al abrir la app, al volver a primer plano, después de cada importación de Salud y en un `BGAppRefreshTask` cuando iOS lo corre (S4, D-061). Ese refresco es una oportunidad, no una cita: nada que tenga hora depende de él. Desde el refresco se pide el siguiente; al pasar a segundo plano, solo si no hay uno pendiente.
 
 ### 7.2 `SurfaceSnapshot` (D-028)
 
@@ -273,7 +273,7 @@ Diseño:
 - **Resultado del spike S1 (D-031):** funciona con la cuenta gratuita aunque la app esté cerrada. El sistema **no** la cierra en `staleDate` y un `end` sobre una actividad `pending` la cancela, así que:
   - `reconcile` pide solo con la app en primer plano, una actividad por transición, **4 como máximo** entre `pending` y activas (el límite es 5).
   - La cuenta regresiva usa `Text(timerInterval:countsDown:)`, que se detiene en cero.
-  - Al desactualizarse, la vista muestra el estado nuevo con un botón "Listo" (`LiveActivityIntent`) que la termina sin abrir la app; `reconcile` termina las desactualizadas; S4 prueba terminarlas desde el refresco en segundo plano.
+  - Al desactualizarse, la vista muestra el estado nuevo con un botón "Listo" (`LiveActivityIntent`) que la termina sin abrir la app; `reconcile` termina las desactualizadas, también desde el refresco en segundo plano, que llega cuando iOS quiere (S4, D-061).
 
 ### 7.4 Notificaciones locales (D-032)
 
@@ -531,7 +531,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | ~~Live Activity programada en device, duplicados y cierre sin abrir la app~~ | Resuelto en S1 (D-031) |
 | ~~App Group y complicaciones del watch con cuenta gratuita~~ | Resuelto en S2 (D-044) |
 | ~~Xcode 27.2 depurando watchOS 26.6~~ | Resuelto en S3 (D-058) |
-| `BGTaskScheduler` con cuenta gratuita | Spike S4 (M0) |
+| ~~`BGTaskScheduler` con cuenta gratuita~~ | Resuelto en S4 (D-061) |
 | Entrega en segundo plano de Salud con cuenta gratuita | Spike S5 (M0) |
 | Metadatos reales de Fitness+ | Spike S6 (M0) |
 | Límite de notificaciones locales pendientes | Spike S7 (M0) |
