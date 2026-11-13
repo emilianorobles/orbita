@@ -4,6 +4,12 @@ import SwiftUI
 struct OrbitaApp: App {
     #if DEBUG
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        // Spike S5 (#9): la consulta que vigila Salud debe existir en cuanto
+        // arranca la app, antes de que Salud entregue el dato [Docs Apple].
+        HealthSpike.start()
+    }
     #endif
 
     var body: some Scene {
