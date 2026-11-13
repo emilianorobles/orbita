@@ -68,6 +68,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-056 | Háptica del watch con `sensoryFeedback` | Aceptada |
 | D-057 | Texto sobre `fast` y radio de botones con texto | Aceptada |
 | D-058 | Instalar y depurar en el Apple Watch con cuenta gratuita | Aceptada (spike S3, 2026-11-12) |
+| D-059 | Fijar el ayuno en curso para que sobreviva a un viaje | Aceptada |
+| D-060 | Reglas finas del motor del ayuno | Aceptada |
 
 ---
 
@@ -201,11 +203,13 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Decisión:** los horarios no generan filas futuras; `FastingTimeline` calcula ocurrencias. Una ocurrencia se guarda (`FastRecord`) solo al ajustarla o al terminar, con llave única `slotKey`, de forma idempotente.
 - **Por qué:** cambiar un horario se refleja al instante sin borrar y regenerar el futuro; asentar dos veces no duplica.
 - **Descartado:** materializar sesiones por adelantado (la app vieja programaba 14 días de notificaciones y nada las reprogramaba); guardar solo un "estado actual" (fue la raíz de las 7 derivaciones).
+- **Aclarada por D-059:** el ayuno en curso también se asienta (fijado) para que sobreviva a un viaje.
 
 ### D-024 · Horarios en hora flotante
 - **Decisión:** un horario guarda "minuto del día" (20:00 = 1200) y se interpreta en la zona horaria donde estés. Al empezar, la ocurrencia se fija en instantes absolutos; un ayuno en curso conserva su fin aunque viajes.
 - **Por qué:** "ayuno a las 8 de la noche" es una intención local; pero un ayuno ya empezado es tiempo real que no debe estirarse ni encogerse por un vuelo.
 - **Descartado:** horarios en instantes absolutos (al viajar empezarías a las 4 de la mañana); recalcular el ayuno en curso con la zona nueva (cambiaría su duración real).
+- **Aclarada por D-059:** quién y cuándo fija el ayuno en curso.
 
 ### D-025 · `LocalDay` para el día de crédito
 - **Decisión:** el día al que cuenta un registro se guarda como `(año, mes, día)`, no como `Date`.
@@ -478,6 +482,29 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** cambiar `ARCHS` (ya incluía `arm64_32`); instalar desde la app Watch (el watch rechaza perfiles gratuitos por ese camino); elegir el equipo en la pestaña Signing (lo escribe en el `.pbxproj`, D-053); pagar el Apple Developer Program solo por esto (la instalación directa basta para una app personal).
 - **Consecuencias:** la app del watch no llega sola al reloj; cualquier guía de instalación (README, notas de M7) debe pedir los dos esquemas. Si algún día se paga la cuenta, se revisa esta decisión.
 - **Prueba en device (2026-11-12):** instalación directa, breakpoint (se detiene, `po` muestra el valor, continúa y vuelve a detenerse) y háptica, todo correcto. El error 111 se reprodujo desde la app Watch. Resultados de háptica en D-056.
+
+### D-059 · Fijar el ayuno en curso para que sobreviva a un viaje
+- **Fecha:** 2026-11-12. **Fuente:** #12. Aclara D-023 y D-024.
+- **Contexto:** D-024 dice que un ayuno que ya empezó conserva su fin absoluto aunque viajes. Pero D-023 solo guarda una ocurrencia al ajustarla o al terminar. Si empiezas a las 20:00 en Ciudad de México, vuelas a Madrid y no tocas la app, nada fijó ese ayuno: el motor lo recalcula con el horario flotante como "20:00 de Madrid" y el fin se mueve 7 horas.
+- **Decisión:** la ocurrencia en curso se **fija** como un registro `active` con su zona horaria (`FastOccurrence.pinnedAsActive()`). El motor solo ofrece la función; quien la llama es OrbitaData, cada vez que la app corre: al abrir, en el refresco en segundo plano (S4, #8) y al cambiar la zona horaria del sistema. El `SurfaceSnapshot` de widgets y watch lleva la ocurrencia en curso ya fijada (#23).
+- **Por qué:** el motor no sabe dónde estabas cuando empezó el ayuno, solo recibe el calendario de ahora. Guardar ese dato es justo el trabajo de un registro, y fijarlo es idempotente gracias a `slotKey`.
+- **Descartado:** que el motor recuerde la zona de cada día (necesitaría un historial de zonas que nadie le da); calcular todo en una zona fija (rompe el horario flotante de D-024); fijar todos los ayunos al crear el horario (es materializar el futuro, lo que D-023 evita).
+- **Consecuencias:** queda un hueco: si el ayuno empieza con la app cerrada y viajas antes de que corra cualquier camino que lo fije, el fin se mueve. Con el refresco en segundo plano y la apertura de la app el hueco es pequeño; se revisa con el resultado de S4. `FastRecord` suma el campo `continuesPastPlan` (D-060).
+
+### D-060 · Reglas finas del motor del ayuno
+- **Fecha:** 2026-11-12. **Fuente:** #12. Detalla PLAN §3.1 donde no decía qué hacer.
+- **Decisiones:**
+  1. **Fin en hora de reloj.** El fin de un horario es la hora local del reloj (20:00 + 16 h = 12:00 del día siguiente), no el inicio más 16 h reales; la duración sí se cuenta en segundos reales (D-006). Un plan de una vez, en cambio, dura tiempo real: 36 h son 36 h.
+  2. **Horas que no existen o se repiten.** Si el inicio o el fin cae en la hora que se salta en primavera, se recorre lo que dura el salto (02:30 pasa a 03:30); si cae en la hora repetida de otoño, se usa la primera. Es lo que hace `Calendar.date(from:)`, probado en los tests.
+  3. **"Sigo ayunando" es un campo.** `RecordSpec.continuesPastPlan` distingue un ayuno abierto por horas extra de uno solo fijado (D-059): un registro `active` sin ese campo se da por completo al llegar al fin del plan (D-041).
+  4. **Un ayuno abierto absorbe al siguiente.** Mientras sigues ayunando, la ocurrencia calculada que empezaría encima no aparece. Al registrar el fin, la siguiente se recorta a ese fin (D-027).
+  5. **Lo asentado no se recorta.** El recorte de D-027 solo mueve ocurrencias calculadas; dos registros que se enciman se quedan como están, y `phase(at:)` elige el que empezó primero. Al recortar se mueve también el inicio del plan, así su crédito se mide contra el plan recortado.
+  6. **Sin ventana infinita.** Si no hay ningún ayuno por delante, la fase es `noSchedule`; `window(until:after:)` siempre tiene fin. `after` es `nil` si todavía no hubo ningún ayuno.
+  7. **Un horario no inventa el pasado.** `ScheduleSpec.createdAt` (ya en el modelo de PLAN §2.2): no se calculan ocurrencias que empiecen antes de crear el horario.
+  8. **La historia se queda.** Un registro cuyo horario cambió o se borró sigue apareciendo tal cual.
+  9. **Transiciones.** Solo inicio y fin de ayunos, dentro de 60 días; "Hoy no ayuno" no genera ninguna y un ayuno abierto no tiene fin. A la misma hora va primero el fin y luego el inicio del recortado.
+  10. **Calendario gregoriano siempre.** El motor usa solo la zona horaria del calendario que recibe; así `LocalDay` y `slotKey` son iguales en cualquier aparato, aunque el teléfono use otro calendario.
+- **Descartado:** fin en tiempo real para horarios (un 20:00 a 12:00 terminaría a las 11:00 o a las 13:00 la noche del cambio, y el plan dice "a las 12"); recortar también lo asentado (reescribiría historia); `window(until: nil)` (una ventana sin fin no le sirve a ninguna superficie y es lo mismo que "sin horario").
 
 ---
 

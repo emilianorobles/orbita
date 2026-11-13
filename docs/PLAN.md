@@ -66,6 +66,7 @@ SwiftData local, con **`VersionedSchema` V1 y `SchemaMigrationPlan` desde el dí
 
 Los horarios **no** generan filas por adelantado. `FastingTimeline` calcula las ocurrencias de cualquier día a partir de los horarios. Una ocurrencia se guarda como `FastRecord` solo cuando:
 - la ajustas ("Empecé más tarde", "Terminé antes", "Hoy no ayuno", una nota), o
+- está en curso y la app la ve (se **fija** con su zona horaria para que sobreviva a un viaje, D-059), o
 - termina (se **asienta** al abrir la app, en un intent o en una tarea de fondo).
 
 Asentar es **idempotente**: cada ocurrencia tiene una llave única (`slotKey`, por ejemplo `sched-<id>-2026-11-09`), así que asentar dos veces no duplica nada.
@@ -78,7 +79,7 @@ Asentar es **idempotente**: cada ocurrencia tiene una llave única (`slotKey`, p
 |---|---|---|
 | `FastingSchedule` | `id: UUID`, `name: String`, `startMinuteOfDay: Int` (0 a 1439), `fastingMinutes: Int`, `weekdays: Int` (máscara de 7 bits), `isActive: Bool`, `createdAt: Date` | Hora **flotante** (D-024): "20:00" significa las 20:00 de donde estés. Un día de la semana tiene como máximo un horario activo; el editor avisa si se enciman y no deja guardar el conflicto. `fastingMinutes` entre 60 y 1435 (límite técnico, no de salud: D-012). |
 | `OneOffFastPlan` | `id`, `start: Date` (instante), `durationMinutes: Int`, `note: String?` | Ayuno extendido de una vez. El modelo lo soporta desde V1; la pantalla está en el backlog (D-018). Las ocurrencias de horario que se enciman quedan suprimidas. |
-| `FastRecord` | `id`, `slotKey: String` (`#Unique`), `originKind` (`schedule` / `oneOff`), `originID: UUID`, `plannedStart: Date`, `plannedEnd: Date`, `actualStart: Date?`, `actualEnd: Date?`, `status` (`active`, `completed`, `endedEarly`, `skipped`), `creditDay: LocalDay`, `timeZoneID: String`, `note: String?` | Ver reglas del ayuno (sección 3). |
+| `FastRecord` | `id`, `slotKey: String` (`#Unique`), `originKind` (`schedule` / `oneOff`), `originID: UUID`, `plannedStart: Date`, `plannedEnd: Date`, `actualStart: Date?`, `actualEnd: Date?`, `status` (`active`, `completed`, `endedEarly`, `skipped`), `continuesPastPlan: Bool` ("Sigo ayunando", D-060), `creditDay: LocalDay`, `timeZoneID: String`, `note: String?` | Ver reglas del ayuno (sección 3). |
 | `DrinkLog` | `id`, `date`, `kind` (agua, café, refresco, jugo, cerveza), `milliliters: Double`, `kcal: Double?`, `source` (`app` / `health(bundleID)`), `healthKitUUID: UUID?` (`#Unique`), `energySampleUUID: UUID?`, `creditDay` | Solo el agua llena el pilar de agua; lo demás suma kcal estimadas. |
 | `MealLog` | `id`, `date`, `name`, `kcal: Double`, `protein/carbs/fat/fiber/sugar: Double?`, `method` (`repeat`, `text`, `voice`, `photo`, `manual`), `photoPath: String?` (ruta relativa), `aiModel: String?`, `confidence: String?`, `ingredients: [Ingredient]` (nombre + emoji), `userEdited: Bool`, `healthKitEnergyUUID: UUID?`, `creditDay` | "Repetir" y "Lo mismo que ayer" se derivan del historial agrupando por nombre normalizado (D-035). |
 | `BodyMeasurement` | `id`, `date`, `kind: String` (`weight`, `bodyFat`, `waist`, `hip`, `chest`, `neck`, `height`; ampliable sin migración), `value: Double` en unidad canónica (kg, fracción 0 a 1, cm), `source`, `healthKitUUID: UUID?` (`#Unique`), `sessionID: UUID?` | Varios pesos el mismo día: se guardan todos; se muestra el primero de la mañana (D-010). |
@@ -105,19 +106,19 @@ struct FastingTimeline: Sendable {
     init(schedules: [ScheduleSpec], oneOffs: [OneOffSpec], records: [RecordSpec], calendar: Calendar)
     func occurrences(in interval: DateInterval) -> [FastOccurrence]
     func phase(at date: Date) -> Phase
-    func transitions(after date: Date, limit: Int) -> [Transition]
+    func transitions(after date: Date, limit: Int) -> [FastTransition]   // .fastStarts / .fastEnds
 }
 
-enum Phase: Sendable, Equatable {
-    case noSchedule
-    case fasting(FastOccurrence)            // incluye inicio y fin efectivos
-    case window(until: Date?, after: FastOccurrence)
-    case restDay(FastOccurrence)            // "Hoy no ayuno"
-    case fastingExtended(FastOccurrence)    // plan de una vez de más de 24 h
+enum Phase: Sendable, Hashable {
+    case noSchedule                                   // ningún ayuno por delante
+    case fasting(FastOccurrence)                      // incluye inicio y fin efectivos (fin nil = "Sigo ayunando")
+    case fastingExtended(FastOccurrence)              // plan de una vez de más de 24 h
+    case window(until: Date, after: FastOccurrence?)  // after nil si aún no hubo ayuno
+    case restDay(FastOccurrence)                      // "Hoy no ayuno"
 }
 ```
 
-(Firmas ilustrativas; los nombres finales se fijan al implementar M1.) `ScheduleSpec`, `OneOffSpec` y `RecordSpec` son copias `Sendable` de los modelos, así el núcleo no conoce SwiftData.
+Implementado en #12 (`OrbitaCore/Fasting/`). `ScheduleSpec`, `OneOffSpec` y `RecordSpec` son copias `Sendable` de los modelos, así el núcleo no conoce SwiftData. `FastOccurrence` trae `completion` (fracción del plan cumplida), `creditDay` y `pinnedAsActive()` para fijar el ayuno en curso (D-059). Los detalles que §3.1 no cubría están en D-060.
 
 ### 3.1 Reglas
 
@@ -131,7 +132,7 @@ enum Phase: Sendable, Equatable {
 | Ventana | **Una sola definición**: desde el fin efectivo del ayuno hasta el inicio de la siguiente ocurrencia. | D-026 |
 | Día de crédito | El día local en que el ayuno **termina** (con su zona horaria de ese momento). | D-006 |
 | Duración | Siempre segundos reales transcurridos (`end.timeIntervalSince(start)`), nunca horas de reloj. La noche del cambio de horario un 20:00 a 12:00 dura 15 o 17 h reales y así se cuenta. | D-006 |
-| Zona horaria | El horario es flotante; al empezar, la ocurrencia se fija en instantes absolutos. Un ayuno en curso conserva su fin absoluto aunque viajes. | D-024 |
+| Zona horaria | El horario es flotante; al empezar, la ocurrencia se fija en instantes absolutos. Un ayuno en curso conserva su fin absoluto aunque viajes: la app lo fija como registro `active` al abrir, en el refresco de fondo y al cambiar de zona. | D-024, D-059 |
 | Varios horarios | Uno por día de la semana como máximo; si el de hoy y el de mañana se enciman en el tiempo (por ejemplo 20:00 a 16:00 y el siguiente empieza 14:00), gana el que empezó y el siguiente se recorta al fin del anterior. | D-027 |
 
 ### 3.2 Todas las superficies usan esta función
