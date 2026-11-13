@@ -11,7 +11,7 @@ import UIKit
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct RefreshSpikeView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var entries: [RefreshLogEntry] = []
+    @State private var entries: [SpikeLogEntry] = []
     @State private var pending = "?"
     @State private var activities = 0
     @State private var status = "?"
@@ -65,7 +65,7 @@ struct RefreshSpikeView: View {
                         Text(verbatim: "Compartir bitácora")
                     }
                     Button(role: .destructive) {
-                        if let container = AppGroup.containerURL() { try? RefreshLogStore.clear(in: container) }
+                        if let container = AppGroup.containerURL() { try? SpikeLog.refresh.clear(in: container) }
                         Task { await reload() }
                     } label: {
                         Text(verbatim: "Borrar bitácora")
@@ -84,7 +84,7 @@ struct RefreshSpikeView: View {
     }
 
     private func reload() async {
-        entries = RefreshLogStore.read(in: AppGroup.containerURL())
+        entries = SpikeLog.refresh.read(in: AppGroup.containerURL())
         activities = Activity<FastActivityAttributes>.activities.count
         status = switch UIApplication.shared.backgroundRefreshStatus {
         case .available: "activada"
@@ -115,21 +115,22 @@ struct RefreshSpikeView: View {
                 pushType: nil,
                 style: .standard
             )
-            RefreshSpike.log(.scheduled, "actividad \(activity.id.prefix(4)) creada; desactualizada a las \(RefreshSpike.time(now.addingTimeInterval(60)))")
+            RefreshSpike.log(.note, "actividad \(activity.id.prefix(4)) creada; desactualizada a las \(RefreshSpike.time(now.addingTimeInterval(60)))")
         } catch {
             RefreshSpike.log(.failed, "no se pudo crear la actividad: \(error)")
         }
     }
 
-    private static func label(_ kind: RefreshLogEntry.Kind) -> String {
+    static func label(_ kind: SpikeLogEntry.Kind) -> String {
         switch kind {
         case .scheduled: "Programado"
         case .ran: "Corrió"
         case .failed: "Falló"
+        case .note: "Nota"
         }
     }
 
-    private static func dayTime(_ date: Date) -> String {
+    static func dayTime(_ date: Date) -> String {
         date.formatted(.dateTime.day().month(.abbreviated).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).second(.twoDigits))
     }
 }

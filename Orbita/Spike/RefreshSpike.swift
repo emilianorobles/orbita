@@ -9,7 +9,7 @@ import WidgetKit
 /// la cuenta gratuita? Y si la despierta, ¿puede terminar las Live Activities
 /// desactualizadas sin abrir la app? (lo que dejó pendiente S1, D-031).
 ///
-/// Cada paso se anota en la bitácora del App Group (`RefreshLogStore`) para
+/// Cada paso se anota en la bitácora del App Group (`SpikeLog.refresh`) para
 /// revisarla al día siguiente en la pantalla del spike o en su widget.
 /// Herramienta de desarrollo: solo existe en Debug.
 enum RefreshSpike {
@@ -44,7 +44,7 @@ enum RefreshSpike {
     static func handle(now: Date = .now) async {
         let (ended, total) = await endStaleActivities()
         log(.ran, "\(ended) desactualizadas terminadas de \(total) actividades", now: now)
-        WidgetCenter.shared.reloadTimelines(ofKind: RefreshLogStore.widgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: SpikeLog.refreshWidgetKind)
         // Un refresco solo corre una vez: hay que pedir el siguiente.
         await schedule(reason: "desde el refresco")
     }
@@ -63,9 +63,9 @@ enum RefreshSpike {
         return (ended, all.count)
     }
 
-    static func log(_ kind: RefreshLogEntry.Kind, _ detail: String, now: Date = .now) {
+    static func log(_ kind: SpikeLogEntry.Kind, _ detail: String, now: Date = .now) {
         guard let container = AppGroup.containerURL() else { return }
-        try? RefreshLogStore.append(RefreshLogEntry(date: now, kind: kind, detail: detail), in: container)
+        try? SpikeLog.refresh.append(SpikeLogEntry(date: now, kind: kind, detail: detail), in: container)
     }
 
     static func time(_ date: Date) -> String {

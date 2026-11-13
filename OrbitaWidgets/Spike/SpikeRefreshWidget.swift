@@ -11,7 +11,7 @@ import OrbitaSurface
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct SpikeRefreshWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: RefreshLogStore.widgetKind, provider: SpikeRefreshProvider()) { entry in
+        StaticConfiguration(kind: SpikeLog.refreshWidgetKind, provider: SpikeRefreshProvider()) { entry in
             SpikeRefreshView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
@@ -46,7 +46,7 @@ nonisolated struct SpikeRefreshProvider: TimelineProvider {
     }
 
     private func readNow() -> SpikeRefreshEntry {
-        let runs = RefreshLogStore.read(in: AppGroup.containerURL()).filter { $0.kind == .ran }
+        let runs = SpikeLog.refresh.read(in: AppGroup.containerURL()).filter { $0.kind == .ran }
         return SpikeRefreshEntry(date: .now, lastRun: runs.last?.date, runs: runs.count)
     }
 }
