@@ -3,12 +3,16 @@ import WidgetKit
 
 /// Punto de entrada de la extensión. Los widgets reales llegan en #23 y la
 /// Live Activity en #24; este marcador existe porque una extensión de
-/// WidgetKit necesita al menos un widget para compilar.
+/// WidgetKit necesita al menos un widget para compilar. En Debug también va
+/// el widget del spike S4 (#8).
 @main
 struct OrbitaWidgetsBundle: WidgetBundle {
     var body: some Widget {
         PlaceholderWidget()
         FastLiveActivity()
+        #if DEBUG
+        SpikeRefreshWidget()
+        #endif
     }
 }
 
