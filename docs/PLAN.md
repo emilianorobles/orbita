@@ -92,6 +92,9 @@ Asentar es **idempotente**: cada ocurrencia tiene una llave única (`slotKey`, p
 | `AchievementUnlock` | `key: String` (`#Unique`), `unlockedAt: Date` | El catálogo de logros vive en código. |
 | `HealthSyncState` | `typeKey: String` (`#Unique`), `anchor: Data`, `lastSync: Date` | Una ancla por tipo de Salud. |
 | `ProcessedCommand` | `id: UUID` (`#Unique`), `receivedAt: Date` | Evita aplicar dos veces un comando del watch o de un intent. |
+| `StoreMarker` | `key: String` (`#Unique`), `text: String?`, `date: Date?` | Datos sueltos de la base: última zona horaria vista y última vez que se asentó (D-059, D-065). |
+
+**Cómo se guarda (D-065):** cada `LocalDay` como entero `20261109` (campos `...Key`) y cada estado o tipo como texto (`...Raw`), porque los filtros de SwiftData trabajan bien con números y textos. Implementado en `OrbitaData/Schema/OrbitaSchemaV1.swift`; los comandos del ayuno (asentar, fijar y ajustes del día) están en `FastingCommands`, un `@ModelActor`.
 
 **`LocalDay`** es un valor `(año, mes, día)` y no un `Date` (D-025). Un `Date` es un instante: si guardas "medianoche del 9" y luego cambias de zona horaria, ese instante cae el 8 o el 10. Un `LocalDay` siempre es "el 9".
 
