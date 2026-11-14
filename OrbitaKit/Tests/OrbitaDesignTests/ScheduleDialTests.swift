@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import OrbitaDesign
 
@@ -25,6 +26,24 @@ struct ScheduleDialTests {
         let text = DialFormat.time(minute: 20 * 60)
         #expect(text.contains("20") || text.contains("8"))
         #expect(DialFormat.time(minute: 20 * 60) == DialFormat.time(minute: 20 * 60 + 1440))
+    }
+
+    @Test("La lectura del centro mide lo mismo con o sin minutos")
+    func readoutKeepsWidth() {
+        let widths = [960, 965, 990, 1435].map { DialFormat.readout(minutes: $0).count }
+        #expect(Set(widths).count == 1, "\(widths)")
+        #expect(DialFormat.readout(minutes: 960).contains("00"))
+    }
+
+    @Test("El tramo del aro cruza medianoche y termina donde debe")
+    func arcAcrossMidnight() {
+        // De la 01:00 del día siguiente (1500) a las 06:00 (1800), con radio 100.
+        let rect = CGRect(x: 0, y: 0, width: 300, height: 300)
+        let path = DialArc(fromMinute: 1500, toMinute: 1800, radius: 100).path(in: rect)
+        let end = path.currentPoint ?? .zero
+        #expect(abs(end.x - 250) < 0.001 && abs(end.y - 150) < 0.001)
+        // Sin vuelta completa: todo el tramo queda en la mitad derecha.
+        #expect(path.boundingRect.minX >= 150 - 0.001)
     }
 
     @Test("Medidas del dial: el blanco de la luna y el sol supera los 44 pt de la HIG")

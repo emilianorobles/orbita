@@ -134,17 +134,19 @@ public struct ScheduleDial<Center: View>: View {
             .accessibilityHidden(true)
     }
 
-    /// La ventana empieza donde acaba el ayuno. El giro usa `inicio + duración`
-    /// sin llevarlo a 0..<1440: si el fin cruza medianoche durante un preset,
-    /// el giro sigue de corrido en vez de dar la vuelta completa (antes la
-    /// línea se vaciaba y se volvía a llenar).
+    /// La ventana va del fin del ayuno al siguiente inicio. Es una forma
+    /// propia (`DialArc`) y no un `Circle` recortado y girado: el giro y el
+    /// recorte se animaban por separado y el borde junto a la luna temblaba un
+    /// poco con los presets. El fin va sin llevar a 0..<1440 para que cruce
+    /// medianoche de corrido.
     private func windowLine(radius: Double) -> some View {
-        let fraction = Double(selection.windowMinutes) / Double(DialGeometry.minutesPerDay)
-        return Circle()
-            .trim(from: 0, to: fraction)
+        let start = selection.startMinute
+        return DialArc(
+            fromMinute: Double(start + selection.durationMinutes),
+            toMinute: Double(start + DialGeometry.minutesPerDay),
+            radius: radius
+        )
             .stroke(.orbita(.window), style: StrokeStyle(lineWidth: ArcMetrics.thickness * DialMetrics.windowLineRatio, lineCap: .round))
-            .frame(width: radius * 2, height: radius * 2)
-            .rotationEffect(Self.rotation(forMinute: selection.startMinute + selection.durationMinutes))
             .glow(Glow.window, color: .orbita(.window))
             .accessibilityHidden(true)
     }
@@ -194,9 +196,7 @@ public struct ScheduleDial<Center: View>: View {
             .modifier(KnobAccessibility(handle: handle, selection: $selection))
     }
 
-    /// `Circle` empieza a las 3 en punto; el minuto 0 está arriba. No se lleva
-    /// a 0..<1440 a propósito: 1500 es 25 h, una vuelta más allá de la 01:00,
-    /// y así el giro animado no retrocede un día entero.
+    /// `Circle` empieza a las 3 en punto; el minuto 0 está arriba.
     private static func rotation(forMinute minute: Int) -> Angle {
         .degrees(Double(minute) / Double(DialGeometry.minutesPerDay) * 360 - 90)
     }
@@ -255,6 +255,37 @@ struct OrbitPosition: ViewModifier, Animatable {
     func body(content: Content) -> some View {
         let p = DialGeometry.point(forMinute: minute, radius: radius)
         return content.offset(x: p.x, y: p.y)
+    }
+}
+
+/// Un tramo del aro de `fromMinute` a `toMinute`, en sentido horario.
+///
+/// Los dos minutos se animan juntos (`animatableData`), así un extremo que no
+/// cambia se queda quieto durante la animación. Pueden pasar de 1440: 1500 es
+/// la 01:00 del día siguiente, y el tramo cruza medianoche sin dar la vuelta.
+/// `nonisolated` porque SwiftUI pide la forma fuera del hilo principal (D-048).
+nonisolated struct DialArc: Shape {
+    var fromMinute: Double
+    var toMinute: Double
+    let radius: Double
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(fromMinute, toMinute) }
+        set { (fromMinute, toMinute) = (newValue.first, newValue.second) }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        // Un punto cada minuto del dial: a 150 pt de radio son 0.65 pt, se ve curvo.
+        let sweep = max(0, toMinute - fromMinute)
+        let steps = max(1, Int(sweep.rounded(.up)))
+        var path = Path()
+        for i in 0...steps {
+            let minute = fromMinute + sweep * Double(i) / Double(steps)
+            let p = DialGeometry.point(forMinute: minute, radius: radius)
+            let point = CGPoint(x: rect.midX + p.x, y: rect.midY + p.y)
+            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        return path
     }
 }
 
@@ -323,6 +354,18 @@ public enum DialFormat {
     public static func time(minute: Int) -> String {
         let date = Date(timeIntervalSinceReferenceDate: Double(DialGeometry.normalized(minute) * 60))
         return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: .gmt))
+    }
+
+    /// Lectura para el centro del dial: "16 h 05 min". Siempre lleva los
+    /// minutos con dos cifras, así el texto mide lo mismo de 10 h a 23 h 55 min
+    /// y no se recentra mientras los números ruedan (con "16 h" a secas, el
+    /// "min" que se iba alcanzaba a salirse del aro).
+    public static func readout(minutes: Int) -> String {
+        let hours = Duration.seconds(minutes / 60 * 3600)
+            .formatted(.units(allowed: [.hours], width: .abbreviated))
+        let rest = Duration.seconds(minutes % 60 * 60)
+            .formatted(.units(allowed: [.minutes], width: .abbreviated, zeroValueUnits: .show(length: 2), valueLength: 2))
+        return "\(hours) \(rest)"
     }
 
     /// "16 horas, 30 minutos" (o "16 h 30 min" con `width: .abbreviated`).

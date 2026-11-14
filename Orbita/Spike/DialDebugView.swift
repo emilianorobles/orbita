@@ -43,7 +43,7 @@ struct DialDebugView: View {
 
     private var readout: some View {
         VStack(spacing: OrbitaSpace.xs) {
-            Text(verbatim: DialFormat.duration(minutes: selection.durationMinutes, width: .abbreviated))
+            Text(verbatim: DialFormat.readout(minutes: selection.durationMinutes))
                 .font(.largeTitle.weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -56,7 +56,7 @@ struct DialDebugView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .onSkySecondary()
-            Text(verbatim: "ventana \(DialFormat.duration(minutes: selection.windowMinutes, width: .abbreviated))")
+            Text(verbatim: "ventana \(DialFormat.readout(minutes: selection.windowMinutes))")
                 .orbitaText(.footnote)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
