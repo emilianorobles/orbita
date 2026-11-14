@@ -37,9 +37,10 @@ public enum DialMetrics {
 ///
 /// - Arrastrar el arco mueve todo el ayuno; arrastrar un extremo cambia la
 ///   duración. Todo se ajusta a 5 min y cada paso vibra con `dialStep`.
-/// - El arrastre no se anima (el arco va pegado al dedo). Para animar un
-///   cambio que no viene del dedo, como un preset, quien llama usa
-///   `withOrbitaAnimation(.dialPreset, ...)`.
+/// - El arrastre no mueve el dibujo con animación (el arco va pegado al dedo),
+///   pero lo que va en el centro sí recibe sus animaciones (los números ruedan).
+///   Para animar un cambio que no viene del dedo, como un preset, quien llama
+///   usa `withOrbitaAnimation(.dialPreset, ...)`.
 /// - VoiceOver lo lee como dos controles ajustables: inicio y duración, de 15 en 15 min.
 /// - `center` es lo que va dentro del aro (la lectura de horas del editor).
 ///   Solo se ve: los toques en el centro pasan a lo de atrás.
@@ -65,15 +66,24 @@ public struct ScheduleDial<Center: View>: View {
             let side = min(geo.size.width, geo.size.height)
             let thickness = ArcMetrics.thickness
             let radius = side / 2 - thickness / 2 - DialMetrics.edgeInset
+            let dragging = drag != nil
             ZStack {
                 ticks(radius: radius)
                 track(radius: radius)
-                windowLine(radius: radius)
-                fastArc(radius: radius)
+                Group {
+                    windowLine(radius: radius)
+                    fastArc(radius: radius)
+                }
+                // Mientras arrastras, el dibujo no se anima aunque quien llama
+                // tenga una animación puesta: el arco va pegado al dedo.
+                .transaction { if dragging { $0.animation = nil } }
                 center
                     .frame(width: max(0, (radius - thickness) * 2 * DialMetrics.centerRatio))
-                knob(.start, radius: radius)
-                knob(.end, radius: radius)
+                Group {
+                    knob(.start, radius: radius)
+                    knob(.end, radius: radius)
+                }
+                .transaction { if dragging { $0.animation = nil } }
             }
             .frame(width: side, height: side)
             .contentShape(DialRing(radius: radius, halfWidth: DialMetrics.knobReach), eoFill: true)
@@ -124,13 +134,17 @@ public struct ScheduleDial<Center: View>: View {
             .accessibilityHidden(true)
     }
 
+    /// La ventana empieza donde acaba el ayuno. El giro usa `inicio + duración`
+    /// sin llevarlo a 0..<1440: si el fin cruza medianoche durante un preset,
+    /// el giro sigue de corrido en vez de dar la vuelta completa (antes la
+    /// línea se vaciaba y se volvía a llenar).
     private func windowLine(radius: Double) -> some View {
         let fraction = Double(selection.windowMinutes) / Double(DialGeometry.minutesPerDay)
         return Circle()
             .trim(from: 0, to: fraction)
             .stroke(.orbita(.window), style: StrokeStyle(lineWidth: ArcMetrics.thickness * DialMetrics.windowLineRatio, lineCap: .round))
             .frame(width: radius * 2, height: radius * 2)
-            .rotationEffect(Self.rotation(forMinute: selection.endMinute))
+            .rotationEffect(Self.rotation(forMinute: selection.startMinute + selection.durationMinutes))
             .glow(Glow.window, color: .orbita(.window))
             .accessibilityHidden(true)
     }
@@ -157,8 +171,8 @@ public struct ScheduleDial<Center: View>: View {
 
     private func knob(_ handle: DialHandle, radius: Double) -> some View {
         let isStart = handle == .start
-        let minute = isStart ? selection.startMinute : selection.endMinute
-        let p = DialGeometry.point(forMinute: Double(minute), radius: radius)
+        // El fin sin llevar a 0..<1440, por la misma razón que la ventana.
+        let minute = isStart ? selection.startMinute : selection.startMinute + selection.durationMinutes
         let grabbed = drag == .active(handle)
         let diameter = ArcMetrics.thickness * DialMetrics.knobRatio
         return Circle()
@@ -176,13 +190,15 @@ public struct ScheduleDial<Center: View>: View {
             // Un blanco de toque visible para VoiceOver del tamaño del alcance.
             .frame(width: DialMetrics.knobReach * 2, height: DialMetrics.knobReach * 2)
             .contentShape(Circle())
-            .offset(x: p.x, y: p.y)
+            .modifier(OrbitPosition(minute: Double(minute), radius: radius))
             .modifier(KnobAccessibility(handle: handle, selection: $selection))
     }
 
-    /// `Circle` empieza a las 3 en punto; el minuto 0 está arriba.
+    /// `Circle` empieza a las 3 en punto; el minuto 0 está arriba. No se lleva
+    /// a 0..<1440 a propósito: 1500 es 25 h, una vuelta más allá de la 01:00,
+    /// y así el giro animado no retrocede un día entero.
     private static func rotation(forMinute minute: Int) -> Angle {
-        .radians(DialGeometry.angle(forMinute: Double(minute))) - .degrees(90)
+        .degrees(Double(minute) / Double(DialGeometry.minutesPerDay) * 360 - 90)
     }
 
     // MARK: - Arrastre
@@ -206,10 +222,10 @@ public struct ScheduleDial<Center: View>: View {
                 let minute = DialGeometry.minute(dx: value.location.x - c, dy: value.location.y - c)
                 let next = DialGeometry.dragging(handle, to: minute, from: selection)
                 if next != selection {
-                    // Sin animación: el arco sigue al dedo (brief I.4).
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { selection = next }
+                    // Sin `withAnimation`: el arco sigue al dedo (brief I.4). No
+                    // se apagan todas las animaciones (`disablesAnimations`)
+                    // para que los números del centro sigan rodando.
+                    selection = next
                 }
             }
             .onEnded { _ in drag = nil }
@@ -219,6 +235,26 @@ public struct ScheduleDial<Center: View>: View {
 extension ScheduleDial where Center == EmptyView {
     public init(selection: Binding<DialSelection>) {
         self.init(selection: selection) { EmptyView() }
+    }
+}
+
+/// Pone la luna o el sol sobre el aro en el minuto dado.
+///
+/// Es `Animatable`: con un preset, SwiftUI interpola el minuto y el extremo
+/// recorre el aro junto con la punta del arco. Con un `offset` directo,
+/// SwiftUI interpolaría x e y por separado y el extremo cruzaría por el centro.
+struct OrbitPosition: ViewModifier, Animatable {
+    var minute: Double
+    let radius: Double
+
+    nonisolated var animatableData: Double {
+        get { minute }
+        set { minute = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let p = DialGeometry.point(forMinute: minute, radius: radius)
+        return content.offset(x: p.x, y: p.y)
     }
 }
 
