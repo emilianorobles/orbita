@@ -38,13 +38,14 @@ struct DataDebugView: View {
 
                 Section {
                     button("Crear horario 20:00 · 16 h") { _ in try Self.createSchedule() }
+                    button("Crear horario rápido: en 2 min · 1 h") { _ in try Self.createQuickSchedule() }
                     button("Asentar ahora") { commands in
                         let report = try await commands.settle(now: .current())
                         return "asentar: \(report.completed) completos, \(report.pinned) fijados (\(report.pinnedInPreviousZone) con la zona anterior)"
                     }
-                    button("Empecé hace 30 min") { commands in
+                    button("Empecé hace 1 min") { commands in
                         let slot = try requireTarget()
-                        return "empecé más tarde: \(try await commands.startedLate(slotKey: slot, at: .now.addingTimeInterval(-1800), now: .current()))"
+                        return "empecé más tarde: \(try await commands.startedLate(slotKey: slot, at: .now.addingTimeInterval(-60), now: .current()))"
                     }
                     button("Terminé ahora") { commands in
                         let slot = try requireTarget()
@@ -123,12 +124,27 @@ struct DataDebugView: View {
     }
 
     private static func createSchedule() throws -> String {
+        try insertSchedule(name: "Diario", startMinuteOfDay: 20 * 60, fastingMinutes: 16 * 60)
+    }
+
+    /// Para probar a cualquier hora: empieza en el siguiente minuto exacto
+    /// más 2 y dura 1 h (lo mínimo, D-012). Se repite cada día a esa hora.
+    private static func createQuickSchedule() throws -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let parts = calendar.dateComponents([.hour, .minute], from: .now.addingTimeInterval(180))
+        let start = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        return try insertSchedule(name: "Rápido", startMinuteOfDay: start, fastingMinutes: 60)
+    }
+
+    private static func insertSchedule(name: String, startMinuteOfDay: Int, fastingMinutes: Int) throws -> String {
         guard let container else { return "sin base" }
         let context = ModelContext(container)
-        guard try context.fetchCount(FetchDescriptor<FastingSchedule>()) == 0 else { return "ya hay un horario" }
-        context.insert(FastingSchedule(name: "Diario", startMinuteOfDay: 20 * 60, fastingMinutes: 16 * 60, createdAt: .now))
+        guard try context.fetchCount(FetchDescriptor<FastingSchedule>()) == 0 else { return "ya hay un horario; borra la base primero" }
+        context.insert(FastingSchedule(name: name, startMinuteOfDay: startMinuteOfDay, fastingMinutes: fastingMinutes, createdAt: .now))
         try context.save()
-        return "horario creado"
+        let hour = startMinuteOfDay / 60, minute = startMinuteOfDay % 60
+        return "horario creado: \(String(format: "%02d:%02d", hour, minute)), \(fastingMinutes / 60) h"
     }
 
     // MARK: - Detalle
