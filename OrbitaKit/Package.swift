@@ -40,7 +40,13 @@ let package = Package(
             dependencies: ["OrbitaCore", "OrbitaData", "OrbitaSurface"],
             swiftSettings: concurrency
         ),
-        .target(name: "OrbitaDesign", dependencies: ["OrbitaCore"], swiftSettings: concurrency),
+        .target(
+            name: "OrbitaDesign",
+            dependencies: ["OrbitaCore"],
+            // Textos propios de los componentes (VoiceOver del dial), en es y en.
+            resources: [.process("Resources")],
+            swiftSettings: concurrency
+        ),
         .testTarget(name: "OrbitaCoreTests", dependencies: ["OrbitaCore"], swiftSettings: concurrency),
         .testTarget(name: "OrbitaDesignTests", dependencies: ["OrbitaDesign"], swiftSettings: concurrency),
         .testTarget(name: "OrbitaSurfaceTests", dependencies: ["OrbitaSurface"], swiftSettings: concurrency),

@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "%@, termina a las %@" : {
+      "comment" : "VoiceOver del dial: valor del inicio o de la duración, seguido de la hora en que termina el ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ends at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, termina a las %2$@"
+          }
+        }
+      }
+    },
+    "Duración del ayuno" : {
+      "comment" : "VoiceOver del dial: el sol, que cambia cuánto dura el ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast length"
+          }
+        }
+      }
+    },
+    "Inicio del ayuno" : {
+      "comment" : "VoiceOver del dial: la luna, que mueve la hora en que empieza el ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast starts"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
