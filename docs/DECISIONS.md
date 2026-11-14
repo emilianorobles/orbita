@@ -72,6 +72,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-060 | Reglas finas del motor del ayuno | Aceptada |
 | D-061 | Refresco en segundo plano: oportunista, nunca puntual | Aceptada (spike S4, 2026-11-13) |
 | D-062 | Salud despierta la app con cada cambio | Aceptada (spike S5, 2026-11-13) |
+| D-063 | Fitness+ se reconoce por su clave; el historial puede venir recortado | Aceptada (spike S6, 2026-11-13) |
 
 ---
 
@@ -159,6 +160,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Decisión:** pilar = minutos de ejercicio (`appleExerciseTime`); los entrenamientos (`HKWorkout`) dan XP y logros; Fitness+ entra en el plan inicial con su insignia; calorías activas solo como dato.
 - **Por qué:** los minutos los calcula el watch con criterios consistentes (minutos completos a intensidad de caminata rápida [Docs Apple]); premiar calorías quemadas empuja a "pagar" comida.
 - **Verificado [Docs Apple]:** `HKMetadataKeyAppleFitnessPlusCatalogIdentifier` (iOS 18.2) solo existe si el entrenamiento se hizo en Fitness+.
+- **Confirmado con S6 (D-063):** los 4 entrenamientos de Fitness+ del usuario traen la clave y los 62 manuales no; la app de origen no sirve para distinguirlos.
 
 ### D-016 · Español e inglés con String Catalog; tono
 - **Fuente:** P12; Brief I.6.
@@ -546,6 +548,26 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** solo leer al abrir y al volver (plan B; deja los widgets atrasados cuando registras desde otra app); `.immediate` para todo (la energía activa cambia cada pocos minutos y despertaría la app sin necesidad); depender del refresco del S4 para Salud (llega cuando iOS quiere).
 - **Consecuencias:** la app arranca en segundo plano con más frecuencia, así que todo lo que corre al arrancar debe ser ligero (sin interfaz ni trabajo pesado antes de que lo pida una escena). Al registrar desde el iPhone bloqueado (Atajos, Siri) el aviso llega al desbloquear. En el watch la entrega comparte presupuesto con su refresco (unas 4 por hora con complicación [Docs Apple]); se revisa en M7. El código del spike sigue en Debug como herramienta.
 
+### D-063 · Fitness+ se reconoce por su clave; el historial puede venir recortado
+- **Fecha:** 2026-11-13. **Fuente:** spike S6 (#10, PR #75). Confirma D-015 y completa PLAN §6.
+- **Contexto:** D-015 da insignia y logros a Fitness+ y PLAN §6 supone que un entrenamiento es de Fitness+ si trae `HKMetadataKeyAppleFitnessPlusCatalogIdentifier`. Faltaba verlo con datos reales y saber qué más trae un entrenamiento. Al preparar el spike salió algo nuevo de iOS 27: la persona puede compartir solo una parte de su historial [Docs Apple: `earliestAuthorizedSampleDate(for:)`, iOS 27.0].
+- **Resultado del spike (iPhone 17, iOS 27.2, Apple Watch Ultra 1, 66 entrenamientos del 6 de mayo al 19 de agosto de 2026) [Device]:**
+  - **La clave distingue bien:** los 4 entrenamientos de Fitness+ (core, yoga, kickboxing y enfriamiento) la traen, con el número del catálogo como texto (por ejemplo `"1891157026"`); los 62 manuales no. Los de Fitness+ traen además `HKMetadataKeyAppleFitnessPlusSession = 1` (iOS 17, sin descripción en la documentación).
+  - **La app de origen no sirve para distinguir:** los 66 vienen de la misma fuente, el watch, con bundle `com.apple.health.<UUID del aparato>`. Fitness+ no aparece como una app aparte.
+  - **Sin duplicados:** solo el watch guarda entrenamientos; ninguno se encima con otro de otra fuente.
+  - **Un entrenamiento puede traer muchas actividades:** los de fuerza traen hasta 35 `workoutActivities` de 1 min (parecen las series y descansos); los demás, una.
+  - **Las máquinas del gimnasio se registran solas:** las corridas en caminadora (GymKit) dicen el aparato que midió (`fitnessmachinemodel.treadmill`) y traen `HKFitnessMachineDuration` y a veces `HKElevationAscended`. Un calentamiento de 6 min quedó como entrenamiento aparte.
+  - **Todos traen** `HKTimeZone`, `HKIndoorWorkout`, `HKAverageMETs` y el clima. Con permiso de energía activa, los 66 dieron calorías con `statistics(for:)`.
+  - **Historial:** en el iPhone, `earliestPermittedSampleDate()` es el año 1, así que el sistema no limita nada. La hoja de Salud deja elegir **"últimos 30 días" o "todo"**. Con 30 días, la consulta devolvió **cero** entrenamientos (todos tenían más de 30 días) y sin error. Al volver a "todo", reaparecieron. No se anotó qué fecha dio `earliestAuthorizedSampleDate` en ese momento [Por verificar].
+- **Decisión:**
+  1. Un entrenamiento es de Fitness+ **solo** si trae `HKMetadataKeyAppleFitnessPlusCatalogIdentifier`; su valor se guarda en `WorkoutRecord.fitnessPlusCatalogID`. No se usa `HKMetadataKeyAppleFitnessPlusSession` (no está documentada) ni el bundle de origen.
+  2. `sourceBundle` se guarda solo como dato: el del watch cambia con cada aparato, así que **nunca** se compara contra un bundle fijo.
+  3. **Un `HKWorkout` es un entrenamiento,** aunque traiga muchas actividades. XP y logros cuentan entrenamientos y minutos, nunca actividades.
+  4. **Historial recortado (iOS 27):** después de pedir permiso, `OrbitaHealth` consulta `earliestAuthorizedSampleDate(for:)` por tipo y guarda las fechas. Lo anterior a esa fecha es **desconocido, no vacío** (lo pide Apple): la tendencia de peso, los promedios y los logros acumulados trabajan con lo que se ve. Si hay recorte, Ajustes muestra una nota tranquila: "Compartir todo tu historial de Salud mejora tus tendencias". Nada más; no se insiste.
+  5. Lo que ya se importó y ya dio puntos **se queda** aunque después la persona recorte el historial: el espejo local manda (D-037) y nada resta puntos.
+- **Descartado:** reconocer Fitness+ por el bundle (todos comparten el del watch); usar `HKMetadataKeyAppleFitnessPlusSession` como respaldo (sin documentar; la clave del catálogo basta desde iOS 18.2); pedir solo entrenamientos sin energía activa (las calorías del entrenamiento salen de esas muestras; no se probó sin el permiso [Por verificar]); borrar lo importado al recortar el historial (castigaría por una decisión de privacidad).
+- **Consecuencias:** #33 agrega la consulta del historial recortado y lo trata como desconocido. #43 usa la clave para la insignia y debe decidir si un calentamiento corto cuenta para el logro "10 entrenamientos" (los XP van por minuto, así que ahí no cambia nada). `HKTimeZone` permite mostrar cada entrenamiento en la hora del lugar donde se hizo, si hace falta con los viajes (D-059). El código del spike sigue en Debug como herramienta.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -566,6 +588,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | Fitness+ | `HKMetadataKeyAppleFitnessPlusCatalogIdentifier`, iOS 18.2 / watchOS 11.2 | [Docs Apple] |
 | Entrega en segundo plano de Salud | Exige `com.apple.developer.healthkit.background-delivery`; en watch, 4 por hora con complicación | [Docs Apple] |
 | Entrega en segundo plano de Salud con cuenta gratuita | Firma e instala; avisa de 9 a 25 s después de cada registro de agua, sin límite por hora; despierta la app cerrada a la fuerza; con el iPhone bloqueado avisa al desbloquear | Spike S5, 2026-11-13 [Device] |
+| Fitness+ en datos reales | La clave del catálogo está en los 4 de Fitness+ y en ninguno de los 62 manuales; todos vienen del watch (`com.apple.health.<UUID>`); los de fuerza traen muchas `workoutActivities` | Spike S6, 2026-11-13 [Device] |
+| Historial recortado | `earliestAuthorizedSampleDate(for:)`, iOS 27.0: fecha por tipo si la persona limita el historial; sin entrada si es completo o sin acceso. La hoja ofrece "últimos 30 días" o "todo"; con 30 días la consulta no devuelve lo anterior | [Docs Apple] y spike S6 [Device] |
 | `transferUserInfo` | En cola, en orden, continúa si la app se suspende; no funciona en simulador | [Docs Apple] |
 | `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
 | `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
