@@ -55,8 +55,10 @@ struct SpikeLogTests {
     func separateFiles() throws {
         try SpikeLog.refresh.append(SpikeLogEntry(date: start, kind: .ran, detail: "S4"), in: container)
         try SpikeLog.health.append(SpikeLogEntry(date: start, kind: .note, detail: "S5"), in: container)
+        try SpikeLog.notifications.append(SpikeLogEntry(date: start, kind: .note, detail: "S7"), in: container)
         #expect(SpikeLog.refresh.read(in: container).map(\.detail) == ["S4"])
         #expect(SpikeLog.health.read(in: container).map(\.detail) == ["S5"])
+        #expect(SpikeLog.notifications.read(in: container).map(\.detail) == ["S7"])
     }
 
     @Test("La bitácora del S4 sigue en el mismo archivo")

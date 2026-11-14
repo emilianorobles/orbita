@@ -36,6 +36,8 @@ public struct SpikeLog: Sendable {
     public static let refresh = SpikeLog(fileName: "spike-s4.json")
     /// S5 (#9): entrega en segundo plano de Salud.
     public static let health = SpikeLog(fileName: "spike-s5.json")
+    /// S7 (#11): límite de notificaciones pendientes.
+    public static let notifications = SpikeLog(fileName: "spike-s7.json")
 
     /// `kind` del widget del S4; la tarea de refresco lo recarga al correr.
     public static let refreshWidgetKind = "SpikeRefresh"
