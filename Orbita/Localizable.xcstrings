@@ -19,6 +19,18 @@
         }
       }
     },
+    "Activa un horario para volver a ayunar." : {
+      "comment" : "Hoy sin horario activo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on a schedule to start fasting again."
+          }
+        }
+      }
+    },
     "Activar avisos" : {
       "comment" : "Onboarding, paso de avisos: botón que pide el permiso",
       "extractionState" : "manual",
@@ -67,6 +79,54 @@
         }
       }
     },
+    "Ayunando" : {
+      "comment" : "Hoy: título mientras ayunas",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting"
+          }
+        }
+      }
+    },
+    "Ayunar hoy de todos modos" : {
+      "comment" : "Hoy en día de descanso: deshace Hoy no ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast Today Anyway"
+          }
+        }
+      }
+    },
+    "Ayunaste" : {
+      "comment" : "Hoy, meta cumplida: encima de cuánto ayunaste",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You fasted"
+          }
+        }
+      }
+    },
+    "Cada hora extra cuenta. Terminar no quita nada." : {
+      "comment" : "Hoy, horas extra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every extra hour counts. Ending takes nothing away."
+          }
+        }
+      }
+    },
     "Continuar" : {
       "comment" : "Botón para pasar al siguiente paso",
       "extractionState" : "manual",
@@ -75,6 +135,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Cuando empiece, el arco se irá llenando." : {
+      "comment" : "Hoy, primer día",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once it starts, the arc will fill up."
+          }
+        }
+      }
+    },
+    "El %@ a las %@" : {
+      "comment" : "Día de la semana y hora, por ejemplo El lunes a las 20:00",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On %1$@ at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El %1$@ a las %2$@"
           }
         }
       }
@@ -91,6 +181,90 @@
         }
       }
     },
+    "Faltan" : {
+      "comment" : "Hoy: encima de la cuenta regresiva del ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time left"
+          }
+        }
+      }
+    },
+    "Horas extra" : {
+      "comment" : "Hoy: título después de la meta con Sigo ayunando",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra hours"
+          }
+        }
+      }
+    },
+    "Hoy" : {
+      "comment" : "Pestaña Hoy y palabra para hoy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "Hoy a las %@" : {
+      "comment" : "Hora de hoy, por ejemplo Hoy a las 20:00",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today at %@"
+          }
+        }
+      }
+    },
+    "Hoy descansas" : {
+      "comment" : "Hoy: título del día de descanso",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest day"
+          }
+        }
+      }
+    },
+    "Hoy no ayunas y tu racha sigue intacta." : {
+      "comment" : "Hoy en día de descanso",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fast today, and your streak stays safe."
+          }
+        }
+      }
+    },
+    "Intenta de nuevo." : {
+      "comment" : "Detalle de un aviso de error",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try again."
+          }
+        }
+      }
+    },
     "Intenta de nuevo. Si sigue pasando, reinicia la app." : {
       "comment" : "Aviso de error al guardar el horario del onboarding",
       "extractionState" : "manual",
@@ -103,6 +277,108 @@
         }
       }
     },
+    "Llevas" : {
+      "comment" : "Hoy, horas extra: encima del tiempo que llevas",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So far"
+          }
+        }
+      }
+    },
+    "Llevas %@ de %@." : {
+      "comment" : "Hoy ayunando: llevas 2 h de 16 h",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ done."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevas %1$@ de %2$@."
+          }
+        }
+      }
+    },
+    "Llevas %@ de %@. Seguirás después de la meta." : {
+      "comment" : "Hoy ayunando con Sigo ayunando ya marcado",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ done. You'll keep going past your goal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevas %1$@ de %2$@. Seguirás después de la meta."
+          }
+        }
+      }
+    },
+    "Mañana" : {
+      "comment" : "Palabra para mañana",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow"
+          }
+        }
+      }
+    },
+    "Mañana a las %@" : {
+      "comment" : "Hora de mañana, por ejemplo Mañana a las 20:00",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow at %@"
+          }
+        }
+      }
+    },
+    "Meta %@ · +%@ extra" : {
+      "comment" : "Hoy, horas extra: Meta 16 h · +1 h 40 min extra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %1$@ · +%2$@ extra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta %1$@ · +%2$@ extra"
+          }
+        }
+      }
+    },
+    "Meta cumplida" : {
+      "comment" : "Hoy: título al cumplir el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal reached"
+          }
+        }
+      }
+    },
     "Mi horario" : {
       "comment" : "Nombre del horario que crea el onboarding",
       "extractionState" : "manual",
@@ -111,6 +387,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My Schedule"
+          }
+        }
+      }
+    },
+    "Nivel %lld" : {
+      "comment" : "VoiceOver del nivel en el encabezado",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %lld"
+          }
+        }
+      }
+    },
+    "No se pudo guardar el cambio" : {
+      "comment" : "Aviso de error en Hoy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your change couldn't be saved"
           }
         }
       }
@@ -145,6 +445,108 @@
         }
       }
     },
+    "Racha: %lld noches" : {
+      "comment" : "VoiceOver de la racha en el encabezado de Hoy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streak: %lld night"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Streak: %lld nights"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Racha: %lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Racha: %lld noches"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sigo ayunando" : {
+      "comment" : "Botón: marca que sigues ayunando después de la meta (D-041)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm Still Fasting"
+          }
+        }
+      }
+    },
+    "Siguiente ayuno" : {
+      "comment" : "Hoy en día de descanso: encima de la hora del siguiente ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next fast"
+          }
+        }
+      }
+    },
+    "Sin ayuno hoy" : {
+      "comment" : "Hoy en día de descanso sin siguiente ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fast today"
+          }
+        }
+      }
+    },
+    "Sin horario" : {
+      "comment" : "Hoy: título sin horario activo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No schedule"
+          }
+        }
+      }
+    },
+    "Sin horario activo" : {
+      "comment" : "Hoy sin horario activo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active schedule"
+          }
+        }
+      }
+    },
     "Te avisamos cuando cambie tu día" : {
       "comment" : "Onboarding, título del paso de avisos",
       "extractionState" : "manual",
@@ -153,6 +555,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "We'll let you know when your day changes"
+          }
+        }
+      }
+    },
+    "Termina a las %@" : {
+      "comment" : "Hoy ayunando: hora en que termina",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends at %@"
+          }
+        }
+      }
+    },
+    "Terminar ayuno" : {
+      "comment" : "Botón: termina las horas extra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Fast"
+          }
+        }
+      }
+    },
+    "Tu ayuno empieza en" : {
+      "comment" : "Hoy en ventana: encima de la cuenta regresiva",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast starts in"
           }
         }
       }
@@ -193,6 +631,54 @@
         }
       }
     },
+    "Tu primer ayuno en" : {
+      "comment" : "Hoy, primer día: encima de la cuenta regresiva",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first fast in"
+          }
+        }
+      }
+    },
+    "Tu primer día" : {
+      "comment" : "Hoy: título del primer día",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first day"
+          }
+        }
+      }
+    },
+    "Tu ventana abrió a las %@" : {
+      "comment" : "Hoy, meta cumplida: hora en que abrió la ventana",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your window opened at %@"
+          }
+        }
+      }
+    },
+    "Tu último ayuno: %@." : {
+      "comment" : "Hoy en ventana: duración del último ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last fast: %@."
+          }
+        }
+      }
+    },
     "Un aviso cuando empieza tu ayuno y otro cuando abre tu ventana de comida. Los puedes cambiar en Ajustes." : {
       "comment" : "Onboarding, para qué son los avisos",
       "extractionState" : "manual",
@@ -201,6 +687,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One when your fast starts and one when your eating window opens. You can change them in Settings."
+          }
+        }
+      }
+    },
+    "Ventana abierta" : {
+      "comment" : "Hoy: título durante la ventana de comida",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window open"
           }
         }
       }
@@ -217,6 +715,30 @@
         }
       }
     },
+    "nivel" : {
+      "comment" : "Encabezado de Hoy, debajo del número de nivel (se ve en mayúsculas)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "level"
+          }
+        }
+      }
+    },
+    "noches" : {
+      "comment" : "Encabezado de Hoy, debajo del número de la racha (se ve en mayúsculas)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nights"
+          }
+        }
+      }
+    },
     "¿Cuándo ayunas?" : {
       "comment" : "Onboarding, título del paso del horario",
       "extractionState" : "manual",
@@ -225,6 +747,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When do you fast?"
+          }
+        }
+      }
+    },
+    "¿Sigues sin comer? Las horas extra también cuentan." : {
+      "comment" : "Hoy, meta cumplida",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still not eating? Extra hours count too."
           }
         }
       }
@@ -243,6 +777,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Órbita"
+          }
+        }
+      }
+    },
+    "Última hora" : {
+      "comment" : "Hoy: título en la última hora del ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Final hour"
           }
         }
       }
