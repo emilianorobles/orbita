@@ -4,15 +4,20 @@ import OrbitaDesign
 #endif
 
 /// Pantalla temporal. En Debug muestra los catálogos de diseño (#3, #4) y los
-/// spikes de Live Activity (#5), refresco en segundo plano (#8), Salud (#9) y
-/// entrenamientos (#10, en "Más" por ser la sexta pestaña) para
+/// spikes de Live Activity (#5), refresco en segundo plano (#8), Salud (#9),
+/// entrenamientos (#10) y notificaciones (#11), estos dos en "Más", para
 /// revisarlos en el iPhone; Hoy llega en #17.
 struct RootView: View {
     #if DEBUG
-    private enum DebugTab { case tokens, motion, spike, refresh, health, workouts }
-    /// En el simulador, `ORBITA_SPIKE_AUTORUN` abre directo la pestaña del spike.
-    @State private var tab: DebugTab =
-        ProcessInfo.processInfo.environment["ORBITA_SPIKE_AUTORUN"] == nil ? .tokens : .spike
+    private enum DebugTab { case tokens, motion, spike, refresh, health, workouts, notifications }
+    /// En el simulador, `ORBITA_SPIKE_AUTORUN` abre directo la pestaña del S1 y
+    /// `ORBITA_SPIKE_S7_AUTORUN`, la del S7.
+    @State private var tab: DebugTab = {
+        let environment = ProcessInfo.processInfo.environment
+        if environment["ORBITA_SPIKE_AUTORUN"] != nil { return .spike }
+        if environment[NotificationSpikeView.autorunKey] != nil { return .notifications }
+        return .tokens
+    }()
     #endif
 
     var body: some View {
@@ -47,6 +52,11 @@ struct RootView: View {
                 WorkoutSpikeView()
             } label: {
                 Label { Text(verbatim: "Spike S6") } icon: { Image(systemName: "figure.run") }
+            }
+            Tab(value: DebugTab.notifications) {
+                NotificationSpikeView()
+            } label: {
+                Label { Text(verbatim: "Spike S7") } icon: { Image(systemName: "bell") }
             }
         }
         #else
