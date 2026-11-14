@@ -21,6 +21,8 @@ struct OnboardingView: View {
     @State private var selection = ScheduleDialEditor.defaultSelection
     @State private var isSaving = false
     @State private var saveFailed = false
+    /// En Debug, el error para verlo en el aviso.
+    @State private var saveError: String?
     /// Un solo id para todo el onboarding: un doble toque crea un solo horario.
     @State private var commandID = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -99,7 +101,7 @@ struct OnboardingView: View {
                 if saveFailed {
                     Notice(
                         Text("No se pudo guardar tu horario"),
-                        detail: Text("Intenta de nuevo. Si sigue pasando, reinicia la app.")
+                        detail: errorDetail
                     )
                 }
                 PrimaryButton(Text("Activar avisos")) { finish(askForNotifications: true) }
@@ -132,6 +134,13 @@ struct OnboardingView: View {
         return nowMinute < selection.startMinute
             ? Text("Tu primer ayuno empieza hoy a las \(time). Lo puedes cambiar cuando quieras.")
             : Text("Tu primer ayuno empieza mañana a las \(time). Lo puedes cambiar cuando quieras.")
+    }
+
+    private var errorDetail: Text {
+        #if DEBUG
+        if let saveError { return Text(verbatim: saveError) }
+        #endif
+        return Text("Intenta de nuevo. Si sigue pasando, reinicia la app.")
     }
 
     // MARK: - Partes
@@ -230,6 +239,7 @@ struct OnboardingView: View {
                 )
                 onFinish()
             } catch {
+                saveError = String(describing: error)
                 saveFailed = true
             }
             isSaving = false

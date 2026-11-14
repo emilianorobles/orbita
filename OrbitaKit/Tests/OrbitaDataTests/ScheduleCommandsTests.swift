@@ -73,6 +73,21 @@ struct ScheduleCommandsTests {
         #expect(try schedules().count == 1)
     }
 
+    @Test("Borrar todo deja la base vacía y los mismos comandos siguen sirviendo")
+    func deleteAllKeepsStoreUsable() async throws {
+        try await commands.createSchedule(name: "Mi horario", selection: sixteen, now: at(15))
+        try await commands.settle(now: at(10, day: 11))
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<FastRecord>()) > 0)
+
+        try OrbitaStore.deleteAll(in: container)
+        #expect(try await commands.hasSchedule() == false)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<FastRecord>()) == 0)
+
+        // Como el onboarding después de borrar la base en Debug.
+        #expect(try await commands.createSchedule(name: "Otra vez", selection: sixteen, now: at(15, day: 12), commandID: UUID()) == .applied)
+        #expect(try schedules().map(\.name) == ["Otra vez"])
+    }
+
     @Test("Un horario sin días se rechaza y no guarda nada")
     func noWeekdays() async throws {
         await #expect(throws: FastCommandError.noWeekdays) {

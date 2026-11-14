@@ -69,6 +69,27 @@ public enum OrbitaStore {
         try container(ModelConfiguration(name, schema: schema, url: url, cloudKitDatabase: .none))
     }
 
+    /// Borra todos los datos sin cerrar la base: queda vacía, abierta y lista,
+    /// y los comandos que ya la usan siguen funcionando. Para "Borrar la base"
+    /// en Debug y, más adelante, "Borrar mis datos" en Ajustes.
+    ///
+    /// No usa `erase()`: ese borra los archivos y obliga a abrir otra base
+    /// sobre el mismo archivo mientras la anterior sigue viva. En el iPhone,
+    /// después de eso el onboarding a veces no guardaba el horario hasta
+    /// reiniciar la app (en la Mac no se reprodujo).
+    public static func deleteAll(in container: ModelContainer) throws {
+        let context = ModelContext(container)
+        for model in OrbitaSchemaV1.models {
+            try delete(model, in: context)
+        }
+        try context.save()
+    }
+
+    private static func delete<Model: PersistentModel>(_ model: Model.Type, in context: ModelContext) throws {
+        // [Docs Apple: `delete(model:where:includeSubclasses:)`, iOS 17]
+        try context.delete(model: model)
+    }
+
     static let schema = Schema(versionedSchema: OrbitaSchemaV1.self)
 
     private static func container(_ configuration: ModelConfiguration) throws -> ModelContainer {

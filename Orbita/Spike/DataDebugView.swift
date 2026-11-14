@@ -63,8 +63,9 @@ struct DataDebugView: View {
                     Button(role: .destructive) {
                         Task {
                             do {
-                                try Self.container?.erase()
-                                LocalStore.reopen()
+                                if let container = Self.container {
+                                    try OrbitaStore.deleteAll(in: container)
+                                }
                                 message = "base borrada; sal y vuelve a la app para ver el onboarding"
                             } catch {
                                 message = "no se pudo borrar: \(error)"
