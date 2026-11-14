@@ -16,6 +16,8 @@ public enum OrbitaSpace {
     public static let marginWide: CGFloat = 20
     /// Grosor del borde de tarjetas.
     public static let hairline: CGFloat = 1
+    /// Borde de la opción elegida en un grupo de botones (presets del dial).
+    public static let selectedBorder: CGFloat = 2
     /// Tamaño mínimo de un control tocable (HIG).
     public static let minControl: CGFloat = 44
     /// Radio de botones con texto. Con 44 pt de alto se ve como cápsula; con

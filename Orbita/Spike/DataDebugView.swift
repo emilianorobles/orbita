@@ -63,9 +63,10 @@ struct DataDebugView: View {
                     Button(role: .destructive) {
                         Task {
                             do {
-                                try Self.container?.erase()
-                                Self.reset()
-                                message = "base borrada"
+                                if let container = Self.container {
+                                    try OrbitaStore.deleteAll(in: container)
+                                }
+                                message = "base borrada; sal y vuelve a la app para ver el onboarding"
                             } catch {
                                 message = "no se pudo borrar: \(error)"
                             }
@@ -111,17 +112,10 @@ struct DataDebugView: View {
 
     // MARK: - Base
 
-    /// Una sola base para toda la app mientras corre, como la tendrá la app real.
-    private static var container: ModelContainer? = {
-        try? OrbitaStore.shared(groupIdentifier: AppGroup.identifier)
-    }()
-    private static var commands: FastingCommands? = container.map { FastingCommands(modelContainer: $0) }
-
-    /// Tras `erase()` la base se vuelve a abrir desde cero.
-    private static func reset() {
-        container = try? OrbitaStore.shared(groupIdentifier: AppGroup.identifier)
-        commands = container.map { FastingCommands(modelContainer: $0) }
-    }
+    /// La misma base que usa el onboarding (`LocalStore`): al borrarla y
+    /// volver a la app, aparece el onboarding.
+    private static var container: ModelContainer? { LocalStore.container }
+    private static var commands: FastingCommands? { LocalStore.commands }
 
     private static func createSchedule() throws -> String {
         try insertSchedule(name: "Diario", startMinuteOfDay: 20 * 60, fastingMinutes: 16 * 60)

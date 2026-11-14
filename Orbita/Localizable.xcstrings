@@ -1,24 +1,252 @@
 {
-  "sourceLanguage": "es",
-  "strings": {
-    "Órbita": {
-      "comment": "Nombre de la app (D-002)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Orbit"
+  "sourceLanguage" : "es",
+  "strings" : {
+    "%lld horas de ayuno y %lld de ventana" : {
+      "comment" : "Preset del dial, para VoiceOver: 16 horas de ayuno y 8 de ventana",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld hours fasting, %2$lld eating"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Órbita"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld horas de ayuno y %2$lld de ventana"
+          }
+        }
+      }
+    },
+    "Activar avisos" : {
+      "comment" : "Onboarding, paso de avisos: botón que pide el permiso",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Notifications"
+          }
+        }
+      }
+    },
+    "Ahora no" : {
+      "comment" : "Onboarding, paso de avisos: termina sin pedir el permiso",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        }
+      }
+    },
+    "Arrastra la luna para elegir cuándo empiezas y el sol para cuándo terminas. Si arrastras el arco, se mueve completo." : {
+      "comment" : "Onboarding, paso del horario: cómo se usa el dial",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag the moon to choose when you start and the sun to choose when you finish. Drag the arc to move the whole fast."
+          }
+        }
+      }
+    },
+    "Atrás" : {
+      "comment" : "Botón para volver al paso anterior",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "Continuar" : {
+      "comment" : "Botón para pasar al siguiente paso",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Empezar" : {
+      "comment" : "Onboarding, bienvenida: botón principal",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "Intenta de nuevo. Si sigue pasando, reinicia la app." : {
+      "comment" : "Aviso de error al guardar el horario del onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again. If it keeps happening, restart the app."
+          }
+        }
+      }
+    },
+    "Mi horario" : {
+      "comment" : "Nombre del horario que crea el onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Schedule"
+          }
+        }
+      }
+    },
+    "No se pudo guardar tu horario" : {
+      "comment" : "Título del aviso de error al guardar el horario",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your schedule couldn't be saved"
+          }
+        }
+      }
+    },
+    "Paso %lld de %lld" : {
+      "comment" : "Onboarding: número de paso, por ejemplo Paso 2 de 3",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Te avisamos cuando cambie tu día" : {
+      "comment" : "Onboarding, título del paso de avisos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll let you know when your day changes"
+          }
+        }
+      }
+    },
+    "Tu día tiene una órbita. Vamos a darle forma." : {
+      "comment" : "Onboarding, bienvenida (brief I.8)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your day has an orbit. Let's give it shape."
+          }
+        }
+      }
+    },
+    "Tu primer ayuno empieza hoy a las %@. Lo puedes cambiar cuando quieras." : {
+      "comment" : "Onboarding: el primer ayuno es hoy; %@ es la hora",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first fast starts today at %@. You can change it anytime."
+          }
+        }
+      }
+    },
+    "Tu primer ayuno empieza mañana a las %@. Lo puedes cambiar cuando quieras." : {
+      "comment" : "Onboarding: el primer ayuno es mañana; %@ es la hora",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first fast starts tomorrow at %@. You can change it anytime."
+          }
+        }
+      }
+    },
+    "Un aviso cuando empieza tu ayuno y otro cuando abre tu ventana de comida. Los puedes cambiar en Ajustes." : {
+      "comment" : "Onboarding, para qué son los avisos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One when your fast starts and one when your eating window opens. You can change them in Settings."
+          }
+        }
+      }
+    },
+    "Ventana de %@" : {
+      "comment" : "Dial: duración de la ventana de comida, por ejemplo Ventana de 8 h 00 min",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ eating window"
+          }
+        }
+      }
+    },
+    "¿Cuándo ayunas?" : {
+      "comment" : "Onboarding, título del paso del horario",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When do you fast?"
+          }
+        }
+      }
+    },
+    "Órbita" : {
+      "comment" : "Nombre de la app (D-002)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

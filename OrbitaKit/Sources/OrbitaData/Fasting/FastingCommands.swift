@@ -37,6 +37,8 @@ public enum FastCommandError: Error, Sendable, Equatable {
     case alreadyEnded
     /// Es un día de "Hoy no ayuno".
     case skipped
+    /// Un horario sin ningún día de la semana.
+    case noWeekdays
 }
 
 /// Qué cambió al asentar.
@@ -292,7 +294,7 @@ public actor FastingCommands {
 
     /// Corre un comando: asienta primero, evita aplicar dos veces el mismo
     /// `commandID` y guarda todo junto, o nada si algo falla.
-    private func run(_ commandID: UUID?, now: Moment, _ body: () throws -> FastCommandOutcome) throws -> FastCommandOutcome {
+    func run(_ commandID: UUID?, now: Moment, _ body: () throws -> FastCommandOutcome) throws -> FastCommandOutcome {
         do {
             if let commandID {
                 let seen = try modelContext.fetchCount(FetchDescriptor<ProcessedCommand>(predicate: #Predicate { $0.id == commandID }))

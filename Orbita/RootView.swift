@@ -1,14 +1,77 @@
-import SwiftUI
-#if DEBUG
 import OrbitaDesign
-#endif
+import SwiftUI
 
-/// Pantalla temporal. En Debug muestra los catálogos de diseño (#3, #4), la
+/// La entrada de la app: sin ningún horario abre el onboarding (#15, D-004);
+/// con horario, lo demás. Lo decide la base, no una bandera guardada aparte.
+struct RootView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    /// `nil` mientras se revisa la base al abrir.
+    @State private var hasSchedule: Bool?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    #if DEBUG
+    /// En el simulador, `ORBITA_ONBOARDING=2` abre el onboarding en ese paso
+    /// aunque ya haya horario, para revisar cada pantalla sin tocar nada.
+    static let onboardingKey = "ORBITA_ONBOARDING"
+    @State private var forcedStep = ProcessInfo.processInfo.environment[onboardingKey]
+        .flatMap(Int.init)
+        .flatMap(OnboardingView.Step.init(rawValue:))
+    #endif
+
+    var body: some View {
+        ZStack {
+            switch hasSchedule {
+            case nil:
+                SkyView(phase: OnboardingView.sky)
+                    .ignoresSafeArea()
+            case false?:
+                OnboardingView(startStep: startStep) {
+                    #if DEBUG
+                    forcedStep = nil
+                    #endif
+                    withOrbitaAnimation(.reveal, reduceMotion: reduceMotion) { hasSchedule = true }
+                }
+                .orbitaTransition(.reveal)
+            case true?:
+                MainView()
+                    .orbitaTransition(.reveal)
+            }
+        }
+        .task { await refresh() }
+        // Al volver a la app se revisa otra vez: en Debug, si borraste la base
+        // en la pestaña Datos, aparece el onboarding.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await refresh() } }
+        }
+    }
+
+    private var startStep: OnboardingView.Step {
+        #if DEBUG
+        forcedStep ?? .welcome
+        #else
+        .welcome
+        #endif
+    }
+
+    private func refresh() async {
+        #if DEBUG
+        if forcedStep != nil {
+            hasSchedule = false
+            return
+        }
+        #endif
+        // Si la base no abre, el onboarding lo dice al intentar guardar.
+        let found = (try? await LocalStore.commands?.hasSchedule()) ?? false
+        if found != hasSchedule { hasSchedule = found }
+    }
+}
+
+/// Lo que ves con un horario. Pantalla temporal. En Debug muestra los catálogos de diseño (#3, #4), la
 /// prueba del modelo de datos (#13), el dial del horario (#14) y los
 /// spikes de Live Activity (#5), refresco en segundo plano (#8), Salud (#9),
 /// entrenamientos (#10) y notificaciones (#11), estos dos en "Más", para
 /// revisarlos en el iPhone; Hoy llega en #17.
-struct RootView: View {
+private struct MainView: View {
     #if DEBUG
     private enum DebugTab { case tokens, motion, data, dial, spike, refresh, health, workouts, notifications }
     /// En el simulador, `ORBITA_SPIKE_AUTORUN` abre directo la pestaña del S1 y
