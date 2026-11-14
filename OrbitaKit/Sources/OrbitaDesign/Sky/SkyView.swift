@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Cielo de fondo con `MeshGradient` de 3×3 (iOS 18, watchOS 11) [Docs Apple].
 /// Es decorativo para VoiceOver: la fase se dice con texto en otra parte.
-/// Las transiciones animadas entre fases llegan con Hoy (#17).
+/// Para el fundido entre noche y día, `AnimatedSkyView`.
 public struct SkyView: View {
     public var phase: SkyPhase
     @Environment(\.colorScheme) private var colorScheme

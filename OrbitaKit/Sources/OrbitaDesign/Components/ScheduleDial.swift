@@ -28,6 +28,21 @@ public enum DialMetrics {
     public static let labelGap: Double = 14
     /// Números cada 3 h: 11 pt tabulares (brief I.3).
     public static let labelSize: Double = 11
+
+    /// Horas extra en Hoy: puntos del grosor de la línea de la ventana,
+    /// separados por medio grosor del arco (brief I.8, "arco punteado").
+    public static let extraLineRatio: Double = 0.45
+    public static let extraDashRatio: Double = 0.75
+
+    /// Radio del aro (al centro del grosor) en un dial de `side` puntos.
+    public static func radius(side: Double) -> Double {
+        side / 2 - ArcMetrics.thickness / 2 - edgeInset
+    }
+
+    /// Ancho de lo que va en el centro, dentro del aro.
+    public static func centerWidth(radius: Double) -> Double {
+        max(0, (radius - ArcMetrics.thickness) * 2 * centerRatio)
+    }
     /// Opacidad de las marcas menores respecto a las de hora.
     public static let minorTickOpacity: Double = 0.5
 }
@@ -64,12 +79,10 @@ public struct ScheduleDial<Center: View>: View {
     public var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
-            let thickness = ArcMetrics.thickness
-            let radius = side / 2 - thickness / 2 - DialMetrics.edgeInset
+            let radius = DialMetrics.radius(side: side)
             let dragging = drag != nil
             ZStack {
-                ticks(radius: radius)
-                track(radius: radius)
+                DialFace(radius: radius)
                 Group {
                     windowLine(radius: radius)
                     fastArc(radius: radius)
@@ -78,7 +91,7 @@ public struct ScheduleDial<Center: View>: View {
                 // tenga una animación puesta: el arco va pegado al dedo.
                 .transaction { if dragging { $0.animation = nil } }
                 center
-                    .frame(width: max(0, (radius - thickness) * 2 * DialMetrics.centerRatio))
+                    .frame(width: DialMetrics.centerWidth(radius: radius))
                 Group {
                     knob(.start, radius: radius)
                     knob(.end, radius: radius)
@@ -96,43 +109,6 @@ public struct ScheduleDial<Center: View>: View {
     }
 
     // MARK: - Capas
-
-    private func ticks(radius: Double) -> some View {
-        Canvas { context, size in
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let outer = radius - ArcMetrics.thickness / 2 - DialMetrics.tickGap
-            let lengths = DialMetrics.tickLengths
-            for quarter in 0..<96 {
-                let minute = Double(quarter * 15)
-                let isHour = quarter % 4 == 0
-                let isSixHours = quarter % 24 == 0
-                let length = isSixHours ? lengths.sixHours : (isHour ? lengths.hour : lengths.quarter)
-                let a = DialGeometry.point(forMinute: minute, radius: outer)
-                let b = DialGeometry.point(forMinute: minute, radius: outer - length)
-                var path = Path()
-                path.move(to: CGPoint(x: c.x + a.x, y: c.y + a.y))
-                path.addLine(to: CGPoint(x: c.x + b.x, y: c.y + b.y))
-                let opacity = OnSky.secondaryOpacity * (isHour ? 1 : DialMetrics.minorTickOpacity)
-                context.stroke(path, with: .color(.white.opacity(opacity)), lineWidth: isSixHours ? 2 : 1)
-            }
-            let labelRadius = outer - lengths.sixHours - DialMetrics.labelGap
-            for hour in stride(from: 0, to: 24, by: 3) {
-                let p = DialGeometry.point(forMinute: Double(hour * 60), radius: labelRadius)
-                let label = Text(verbatim: hour < 10 ? "0\(hour)" : "\(hour)")
-                    .font(.system(size: DialMetrics.labelSize, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.white.opacity(OnSky.secondaryOpacity))
-                context.draw(label, at: CGPoint(x: c.x + p.x, y: c.y + p.y))
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func track(radius: Double) -> some View {
-        Circle()
-            .stroke(.white.opacity(DialMetrics.trackOpacity), lineWidth: ArcMetrics.thickness)
-            .frame(width: radius * 2, height: radius * 2)
-            .accessibilityHidden(true)
-    }
 
     /// La ventana va del fin del ayuno al siguiente inicio. Es una forma
     /// propia (`DialArc`) y no un `Circle` recortado y girado: el giro y el
