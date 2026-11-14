@@ -76,6 +76,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-064 | Notificaciones: tope propio de 48 e identificadores estables | Aceptada (spike S7, 2026-11-14) |
 | D-065 | Modelo de datos V1 y comandos del ayuno | Aceptada (#13, 2026-11-14) |
 | D-066 | Dial del horario: geometría pura, gesto sobre el aro y VoiceOver | Aceptada (#14, 2026-11-14) |
+| D-067 | Onboarding: lo decide la base, tres pasos y el horario al final | Aceptada (#15, 2026-11-14) |
 
 ---
 
@@ -632,6 +633,19 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** dejar la geometría dentro de la vista, como el dial viejo (no se prueba sin simulador); `DragGesture` sobre todo el cuadro (el centro no dejaría hacer scroll); un solo control de VoiceOver que solo mueve el inicio, como el prototipo; animar el arrastre con el resorte de `dialPreset` (se siente detrás del dedo); apagar todas las animaciones del arrastre con `disablesAnimations` (los números del centro dejaban de rodar); mover la luna y el sol con `offset` animado (cruzaban por el centro); pedir los textos de VoiceOver a quien llama (cada pantalla los repetiría); el sol dorado de la hora actual como extremo editable (se confundiría con la hora actual de Hoy).
 - **Consecuencias:** #16 y #15 usan `ScheduleDial` con su propia lectura central (texto del String Catalog de la app) y presets animados con `dialPreset`. #17 agrega al mismo componente los estados de Hoy (parte recorrida, ventana que se llena y el sol de la hora actual). #23 hace la versión compacta. El watch reusa `DialGeometry` con la Digital Crown (háptica por hora, D-056).
 
+### D-067 · Onboarding: lo decide la base, tres pasos y el horario al final
+- **Fecha:** 2026-11-14. **Fuente:** #15. Lleva a código el onboarding de brief I.8 y D-004 (siempre hay un horario).
+- **Contexto:** la primera vez que abres la app no hay horario y nada funciona sin uno. Había que decidir cuándo aparece el onboarding, cuántos pasos tiene en M1, cuándo se guarda el horario y cómo se pide el permiso de avisos.
+- **Decisión:**
+  1. **El onboarding aparece cuando la base no tiene ningún horario** (`FastingCommands.hasSchedule()`). No se guarda aparte una bandera de "ya lo vi". La app lo revisa al abrir y al volver a primer plano.
+  2. **Tres pasos en M1:** bienvenida, horario con el dial y avisos. El brief dice "Paso 2 de 4"; el cuarto (Salud, #33, o metas, #36) se agrega cuando llegue su issue. La bienvenida no lleva número ni botón Atrás; los otros dos sí.
+  3. **El horario se guarda al final, con un solo comando** (`createSchedule`), con un `commandID` para todo el onboarding: un doble toque crea un solo horario. Es para todos los días y se llama "Mi horario" en el idioma del teléfono; los días y los demás horarios son de #16. Cuenta desde que se guarda: el paso del horario dice si tu primer ayuno es hoy o mañana.
+  4. **Avisos en contexto:** la pantalla explica para qué son y "Activar avisos" pide `requestAuthorization(options: [.alert, .sound])` [Docs Apple, iOS 10]. "Ahora no" termina igual. El permiso se pide antes de guardar, para que la alerta del sistema aparezca sobre la pantalla que la explica. Programar los avisos es de #21.
+  5. **Piezas compartidas:** `ScheduleDialEditor` (dial, lectura y presets, en la app) para #16; `PrimaryButton` y `SecondaryButtonOnSky` en `OrbitaDesign` (D-057); `LocalStore`, una sola base para toda la app, que también usa la pestaña Datos de Debug.
+  6. **Texto grande:** cada paso hace scroll y los botones quedan siempre a la vista con `safeAreaBar` [Docs Apple, iOS 26], que desvanece el contenido bajo las barras. El botón Atrás no crece más allá de `xxxLarge`, como el del sistema, y muestra el Large Content Viewer [Docs Apple, iOS 15].
+- **Descartado:** una bandera `@AppStorage` de "onboarding visto" (dos fuentes de verdad: si la base se borra o se restaura, la app quedaría sin horario y sin onboarding); `NavigationStack` con pantallas empujadas (cada pantalla repite el cielo y el gesto de regresar compite con el dial); guardar el horario al salir del paso 2 (cerrar la app en el paso de avisos dejaría un onboarding a medias que ya no vuelve); pedir el permiso de avisos al abrir la app, sin explicar (HIG: pedirlo en contexto).
+- **Consecuencias:** #16 reusa `ScheduleDialEditor` y agrega editar, borrar y el aviso de conflicto a los comandos de horarios. #17 reemplaza la pantalla temporal que aparece después del onboarding. #21 programa los avisos con el permiso que ya se pidió. En Debug, `ORBITA_ONBOARDING=<paso>` abre el onboarding en ese paso; borrar la base en Datos y volver a la app lo muestra desde el principio.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -659,6 +673,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
 | `#Unique` en la práctica | Otra fila con la misma llave reemplaza a la anterior; varias filas con la llave opcional vacía no chocan; SwiftData corre en memoria con `swift test` en la Mac | Tests de OrbitaData, 2026-11-14 [Mac] |
 | APIs del dial | `Transaction.disablesAnimations`, `contentShape(_:eoFill:)` y `accessibilityAdjustableAction`: iOS 13, watchOS 6; `Date.FormatStyle(date:time:...timeZone:)`: iOS 15; `TimeZone.gmt` y `Duration.UnitsFormatStyle`: iOS 16, watchOS 9 | [Docs Apple] |
+| APIs del onboarding | `requestAuthorization(options:)`: iOS 10; `accessibilityShowsLargeContentViewer()`: iOS 15; `Duration.UnitsFormatStyle(...zeroValueUnits:valueLength:...)`: iOS 16; `safeAreaBar(edge:alignment:spacing:content:)`: iOS 26 | [Docs Apple] |
 | String Catalog en un paquete local | `swift test` compila `Localizable.xcstrings` de `OrbitaDesign` en `es.lproj` y `en.lproj` | Tests de OrbitaDesign, 2026-11-14 [Mac] |
 | Store de SwiftData en el App Group | `ModelConfiguration(groupContainer: .identifier(_:))`, iOS 17; queda en `Library/Application Support/Orbita.store` del grupo y sobrevive a reabrir la app | [Docs Apple] y simulador, 2026-11-14 |
 | `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
