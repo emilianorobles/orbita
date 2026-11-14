@@ -77,6 +77,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-065 | Modelo de datos V1 y comandos del ayuno | Aceptada (#13, 2026-11-14) |
 | D-066 | Dial del horario: geometría pura, gesto sobre el aro y VoiceOver | Aceptada (#14, 2026-11-14) |
 | D-067 | Onboarding: lo decide la base, tres pasos y el horario al final | Aceptada (#15, 2026-11-14) |
+| D-068 | Hoy: estado puro cada segundo, "Sigo ayunando" la primera hora y dial de solo lectura | Aceptada (#17, 2026-11-14) |
 
 ---
 
@@ -646,6 +647,22 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** una bandera `@AppStorage` de "onboarding visto" (dos fuentes de verdad: si la base se borra o se restaura, la app quedaría sin horario y sin onboarding); `NavigationStack` con pantallas empujadas (cada pantalla repite el cielo y el gesto de regresar compite con el dial); guardar el horario al salir del paso 2 (cerrar la app en el paso de avisos dejaría un onboarding a medias que ya no vuelve); pedir el permiso de avisos al abrir la app, sin explicar (HIG: pedirlo en contexto).
 - **Consecuencias:** #16 reusa `ScheduleDialEditor` y agrega editar, borrar y el aviso de conflicto a los comandos de horarios. #17 reemplaza la pantalla temporal que aparece después del onboarding. #21 programa los avisos con el permiso que ya se pidió. En Debug, `ORBITA_ONBOARDING=<paso>` abre el onboarding en ese paso; borrar la base en Datos y volver a la app lo muestra desde el principio. "Borrar la base" usa `OrbitaStore.deleteAll(in:)` [Docs Apple: `delete(model:where:includeSubclasses:)`, iOS 17], que vacía la base sin cerrarla; con `erase()` y otra base abierta sobre el mismo archivo, en el iPhone el onboarding a veces no guardaba hasta reiniciar la app.
 
+### D-068 · Hoy: estado puro cada segundo, "Sigo ayunando" la primera hora y dial de solo lectura
+- **Fecha:** 2026-11-14. **Fuente:** #17. Lleva a código Hoy de brief I.3, I.4 e I.8.
+- **Contexto:** Hoy tiene que cambiar de estado justo a la hora (empieza el ayuno, se cumple la meta, abre la ventana), mostrar una cuenta regresiva por segundo y ofrecer "Sigo ayunando" sin inventar horas (D-041). Todavía no existe `StatePublisher` (#22).
+- **Decisión:**
+  1. **`TodayState` en `OrbitaCore`**, puro y con pruebas: a partir de `phase(at:)` decide el estado (ayunando, última hora, meta cumplida, horas extra, ventana, primer día, descanso, sin horario) y cómo se dibuja el dial (`TodayDial`, en minutos del día).
+  2. **Se recalcula cada segundo** con `TimelineView(.periodic(from:by:))` [Docs Apple, iOS 15]. Así cambia de estado en el segundo exacto sin programar temporizadores. Cuando cambia el tipo de estado, Hoy vuelve a asentar y leer la base, y el ayuno que empieza se fija (D-059).
+  3. **"Meta cumplida" es la primera hora de la ventana** (`TodayState.continueOffer`) después de un ayuno que llegó a su meta. En ese rato Hoy ofrece "Sigo ayunando"; después es una ventana normal. Terminar antes (`endedEarly`) no lo ofrece. La pestaña Ayuno (#18) puede seguir ofreciéndolo.
+  4. **El cielo:** de noche mientras ayunas, entibiándose con el avance (las horas extra van al máximo); de día en todo lo demás. El cambio entre noche y día es un fundido entre dos cielos con el token `phase` (`AnimatedSkyView`), porque `MeshGradient` no está documentado como animable.
+  5. **`TodayDialView`**, un dial aparte y de solo lectura, comparte con el editable las marcas y el aro (`DialFace`). Dibuja la parte recorrida con `glow.arc` y el resto al 28 %, la ventana del fin del ayuno al siguiente inicio (se llena en ámbar), las horas extra punteadas y el sol en la hora actual.
+  6. **Cuenta regresiva:** `h:mm` grande y `:ss` más chico, con `numericText`. Redondea hacia arriba, así llega a 0:00:00 justo a la hora. VoiceOver la lee en horas y minutos, sin segundos.
+  7. **Acciones:** "Sigo ayunando" (meta cumplida), "Terminar ayuno" (horas extra, "Terminar no quita nada") y "Ayunar hoy de todos modos" en un día de "Hoy no ayuno" (deshace el salto). Hoy lee la base con `TodayModel` y la vuelve a leer después de cada comando hasta que llegue #22; ninguna vista publica.
+  8. **Encabezado:** fecha, título del estado, racha en 0 y nivel 1 hasta M3. Con texto de accesibilidad (`isAccessibilitySize` [Docs Apple, iOS 15]) la racha y el nivel bajan (`AnyLayout` [Docs Apple, iOS 16]) y la lectura va antes del dial, porque no cabe en el aro.
+  9. **Debug:** `ORBITA_TODAY_DEMO=<estado>` muestra cada estado con una línea de tiempo falsa, sin tocar la base.
+- **Descartado:** programar un temporizador para cada transición (más código y se desfasa si la app se suspende); animar los colores del `MeshGradient` (no documentado); reusar `ScheduleDial` con una opción de solo lectura (mezcla el gesto y VoiceOver de edición con la lectura); ofrecer "Sigo ayunando" durante toda la ventana desde Hoy (permitiría marcar horas extra muchas horas después, sin saber si fueron ciertas, D-041); leer los segundos con VoiceOver (cambian sin parar).
+- **Consecuencias:** #16 verá sus cambios en Hoy al volver a la pestaña. #18 (Ayuno) reusa `TodayState` y `TodayModel`. #22 reemplaza la lectura directa de `TodayModel` por el snapshot. Los días sin horario de un plan semanal (#16) hoy se ven como una ventana larga; si hace falta, se agrega un estado propio.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -673,6 +690,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
 | `#Unique` en la práctica | Otra fila con la misma llave reemplaza a la anterior; varias filas con la llave opcional vacía no chocan; SwiftData corre en memoria con `swift test` en la Mac | Tests de OrbitaData, 2026-11-14 [Mac] |
 | APIs del dial | `Transaction.disablesAnimations`, `contentShape(_:eoFill:)` y `accessibilityAdjustableAction`: iOS 13, watchOS 6; `Date.FormatStyle(date:time:...timeZone:)`: iOS 15; `TimeZone.gmt` y `Duration.UnitsFormatStyle`: iOS 16, watchOS 9 | [Docs Apple] |
+| APIs de Hoy | `TimelineView` y `PeriodicTimelineSchedule`: iOS 15; `DynamicTypeSize.isAccessibilitySize`: iOS 15; `AnyLayout`: iOS 16; `MeshGradient` no declara `Animatable` en sus conformidades | [Docs Apple] |
 | APIs del onboarding | `requestAuthorization(options:)`: iOS 10; `accessibilityShowsLargeContentViewer()`: iOS 15; `Duration.UnitsFormatStyle(...zeroValueUnits:valueLength:...)`: iOS 16; `safeAreaBar(edge:alignment:spacing:content:)`: iOS 26 | [Docs Apple] |
 | String Catalog en un paquete local | `swift test` compila `Localizable.xcstrings` de `OrbitaDesign` en `es.lproj` y `en.lproj` | Tests de OrbitaDesign, 2026-11-14 [Mac] |
 | Store de SwiftData en el App Group | `ModelConfiguration(groupContainer: .identifier(_:))`, iOS 17; queda en `Library/Application Support/Orbita.store` del grupo y sobrevive a reabrir la app | [Docs Apple] y simulador, 2026-11-14 |
