@@ -84,7 +84,7 @@ Asentar es **idempotente**: cada ocurrencia tiene una llave única (`slotKey`, p
 | `MealLog` | `id`, `date`, `name`, `kcal: Double`, `protein/carbs/fat/fiber/sugar: Double?`, `method` (`repeat`, `text`, `voice`, `photo`, `manual`), `photoPath: String?` (ruta relativa), `aiModel: String?`, `confidence: String?`, `ingredients: [Ingredient]` (nombre + emoji), `userEdited: Bool`, `healthKitEnergyUUID: UUID?`, `creditDay` | "Repetir" y "Lo mismo que ayer" se derivan del historial agrupando por nombre normalizado (D-035). |
 | `BodyMeasurement` | `id`, `date`, `kind: String` (`weight`, `bodyFat`, `waist`, `hip`, `chest`, `neck`, `height`; ampliable sin migración), `value: Double` en unidad canónica (kg, fracción 0 a 1, cm), `source`, `healthKitUUID: UUID?` (`#Unique`), `sessionID: UUID?` | Varios pesos el mismo día: se guardan todos; se muestra el primero de la mañana (D-010). |
 | `MeasurementSession` | `id`, `date`, `photoPaths: [String]`, `note: String?` | Una sesión de cinta, con foto de progreso opcional. |
-| `WorkoutRecord` | `id: UUID` (= UUID del `HKWorkout`), `start`, `end`, `activityType: Int`, `kcal: Double?`, `fitnessPlusCatalogID: String?`, `sourceBundle: String`, `origin` (`health`; `gym` en el futuro) | Espejo local para que XP y logros no dependan de que Salud esté desbloqueado (D-037). |
+| `WorkoutRecord` | `id: UUID` (= UUID del `HKWorkout`), `start`, `end`, `activityType: Int`, `kcal: Double?`, `fitnessPlusCatalogID: String?`, `sourceBundle: String` (solo dato: el del watch cambia por aparato, D-063), `origin` (`health`; `gym` en el futuro) | Espejo local para que XP y logros no dependan de que Salud esté desbloqueado (D-037). |
 | `DailyHealthSummary` | `day: LocalDay` (`#Unique`), `exerciseMinutes`, `activeKcal`, `basalKcal`, `updatedAt` | Caché de acumulados de Salud por día. |
 | `GoalSet` | `id`, `effectiveFrom: LocalDay`, `targetWeightKg: Double?`, `targetDate: LocalDay?`, `kcalMin/kcalMax: Double?`, `waterMl: Double?`, `exerciseMinutes: Int?`, `proteinG: Double?`, `measurementTargets: [String: Double]` | **Versionado por fecha** (D-033): un día pasado se califica con las metas vigentes ese día; cambiar la meta hoy no reescribe tu historia. |
 | `XPEvent` | `id`, `uniqueKey: String` (`#Unique`), `day: LocalDay`, `kind`, `amount: Int` (siempre mayor que 0), `sourceID: String` | Libro de XP reconciliable (D-034). |
@@ -229,7 +229,8 @@ Primer ayuno · 7 noches · 30 noches · 100 noches · primer ayuno de 18 h · p
 | `appleExerciseTime` | sí | no | Pilar de Movimiento (minutos completos a intensidad de caminata rápida, los registra el watch [Docs Apple]) |
 | `HKWorkoutType` | sí | no | Entrenamientos y Fitness+ |
 
-- **Fitness+:** un entrenamiento es de Fitness+ si trae `HKMetadataKeyAppleFitnessPlusCatalogIdentifier` ("only exists if the workout was completed in Fitness+" [Docs Apple: iOS 18.2]). El spike S6 confirma qué más trae con tus datos reales.
+- **Fitness+:** un entrenamiento es de Fitness+ si trae `HKMetadataKeyAppleFitnessPlusCatalogIdentifier` ("only exists if the workout was completed in Fitness+" [Docs Apple: iOS 18.2]). Confirmado con S6 (D-063): la clave es la única señal confiable; todos los entrenamientos vienen del watch con el mismo bundle (`com.apple.health.<UUID del aparato>`), sean de Fitness+ o manuales. Un `HKWorkout` es un entrenamiento aunque traiga muchas `workoutActivities` (los de fuerza traen una por serie).
+- **Historial recortado (iOS 27, D-063):** la persona puede compartir solo los últimos 30 días. Tras pedir permiso, `earliestAuthorizedSampleDate(for:)` dice desde cuándo se lee cada tipo [Docs Apple]. Lo anterior es desconocido, no vacío: tendencias y logros trabajan con lo que se ve, y lo ya importado se queda (D-037).
 - Cadera, pecho, cuello y ayunos no existen en Salud: viven solo en la app.
 
 ---
@@ -535,7 +536,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | ~~Xcode 27.2 depurando watchOS 26.6~~ | Resuelto en S3 (D-058) |
 | ~~`BGTaskScheduler` con cuenta gratuita~~ | Resuelto en S4 (D-061) |
 | ~~Entrega en segundo plano de Salud con cuenta gratuita~~ | Resuelto en S5 (D-062) |
-| Metadatos reales de Fitness+ | Spike S6 (M0) |
+| ~~Metadatos reales de Fitness+~~ | Resuelto en S6 (D-063) |
 | Límite de notificaciones locales pendientes | Spike S7 (M0) |
 | Proceso en el que corre cada App Intent | M2 |
 | Nombre exacto de los tipos de controles de WidgetKit | M2 |
