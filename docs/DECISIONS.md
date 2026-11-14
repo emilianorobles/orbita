@@ -75,6 +75,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-063 | Fitness+ se reconoce por su clave; el historial puede venir recortado | Aceptada (spike S6, 2026-11-13) |
 | D-064 | Notificaciones: tope propio de 48 e identificadores estables | Aceptada (spike S7, 2026-11-14) |
 | D-065 | Modelo de datos V1 y comandos del ayuno | Aceptada (#13, 2026-11-14) |
+| D-066 | Dial del horario: geometría pura, gesto sobre el aro y VoiceOver | Aceptada (#14, 2026-11-14) |
 
 ---
 
@@ -612,6 +613,25 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** usar el contexto principal (obliga a pasar por el hilo de la interfaz); guardar la última zona en `UserDefaults` (otra fuente de verdad, fuera de la transacción del ayuno); días como `Date` (D-025) o `LocalDay` como atributo `Codable` (los filtros no lo leen bien); confiar solo en `#Unique` (reemplaza en silencio, sin decir qué cambió); dos comandos para "Terminé antes" y "fin de horas extra" (comparten reglas y casi todo el código); asentar sin tope de días.
 - **Consecuencias:** #22 llama a `settle` al abrir, en el refresco en segundo plano y al cambiar la zona del sistema, y luego publica. El editor de horarios (#16) asienta antes de guardar un cambio, para que el ayuno en curso quede fijado con el horario viejo. #18 decide hasta cuándo ofrecer "Sigo ayunando" y "Deshacer". `ProcessedCommand` crece con cada comando del watch: se limpia en M7. La pestaña Datos (solo Debug) sirve para probar la base en el iPhone.
 
+### D-066 · Dial del horario: geometría pura, gesto sobre el aro y VoiceOver
+- **Fecha:** 2026-11-14. **Fuente:** #14. Lleva a código el dial de brief I.3 y la recomendación de AUDIT §9 (separar geometría y vista).
+- **Contexto:** el dial se usa en el editor (#16), el onboarding (#15), Hoy (#17) y el watch. La lógica difícil (ángulos, medianoche, qué se toca, límites) tiene que probarse sin simulador y la vista tiene que sentirse pegada al dedo.
+- **Decisión:**
+  1. **`DialGeometry` y `DialSelection` viven en `OrbitaCore`**, solo con Foundation: minutos y ángulos con medianoche arriba y sentido horario, ajuste a 5 min, `forward(from:to:)` para cruzar medianoche, qué parte se toca (`DialHandle`: luna, sol o arco con la distancia a la que lo tomaste) y la selección nueva al arrastrar. Las coordenadas son números relativos al centro, sin `CGPoint`.
+  2. **Los extremos no dan la vuelta.** Al acortar o alargar hasta el límite (1 h y 23 h 55 min, D-012), el extremo se queda ahí aunque el dedo siga. Si la duración salta más de medio día entre dos eventos, el dedo cruzó al otro extremo y se queda en el límite por el que venía. Sin esto, de 1 h se pasaba a 23 h 50 min al cruzar la luna.
+  3. **`ScheduleDial` en `OrbitaDesign`** con los tokens: `ArcMetrics`, `Glow.arcEditor`, `Glow.window` y medidas nuevas en `DialMetrics`. El arco se dibuja desde las 3 en punto y se gira al inicio, para que el degradado `fast` → `fastGlow` vaya siempre del inicio al fin. La luna y el sol son discos blancos con el ícono en `fast` claro fijo, que contrasta en los dos modos, y crecen al tomarlos con el token `tap`.
+  4. **El arrastre no anima el dibujo** (brief I.4: el dedo manda): el arco, la ventana, la luna y el sol llevan `transaction(_:)` [Docs Apple, iOS 13] que quita la animación mientras arrastras. Lo del centro sí recibe sus animaciones, así los números ruedan con `numeric` en cada paso de 5 min. Un cambio que no viene del dedo, como un preset, lo anima quien llama con `withOrbitaAnimation(.dialPreset, ...)`. Para que el preset se vea bien:
+     - **la luna y el sol recorren el aro:** su posición sale de un modificador `Animatable` [Docs Apple, iOS 13] que interpola el minuto, no x e y por separado (eso los hacía cruzar por el centro);
+     - **el fin no se lleva a 0..<1440** para dibujar: el sol y el giro de la ventana usan `inicio + duración`. Si el fin cruzaba medianoche, el giro retrocedía un día entero y la ventana se vaciaba y se volvía a llenar.
+     - **la ventana es una forma propia** (`DialArc`, con los dos minutos como `animatableData`) y no un `Circle` recortado y girado: el giro y el recorte se animaban por separado y el borde junto a la luna temblaba;
+     - **la lectura del centro mide siempre lo mismo** (`DialFormat.readout`: "16 h 05 min", minutos con dos cifras, `Duration.UnitsFormatStyle` con `zeroValueUnits` y `valueLength` [Docs Apple, iOS 16]). Con "16 h" a secas el texto se recentraba antes de que el "min" terminara de rodar y se salía del aro.
+  5. **El gesto solo responde sobre el aro:** `contentShape(_:eoFill:)` [Docs Apple, iOS 13] con un anillo de 26 pt a cada lado del aro. Un toque en el centro o en las esquinas pasa a lo de atrás, así el editor puede ir en un `ScrollView`. El blanco de la luna y el sol mide 52 pt, más que los 44 de la HIG.
+  6. **VoiceOver:** dos controles ajustables con `accessibilityAdjustableAction` [Docs Apple, iOS 13]. La luna es "Inicio del ayuno" y mueve todo el horario. El sol es "Duración del ayuno" y mueve el fin. Los dos van de 15 en 15 min y dicen a qué hora termina. Las horas se leen en el formato del usuario con `Date.FormatStyle` en GMT [Docs Apple, iOS 15]; es una hora de reloj sin fecha y en GMT no hay cambio de horario que la mueva. Las duraciones usan `Duration.UnitsFormatStyle` [Docs Apple, iOS 16].
+  7. **Háptica:** `.orbitaHaptic(.dialStep, trigger: selection)`; vibra una vez por cada valor nuevo, venga del dedo, de VoiceOver o de un preset.
+  8. **`OrbitaDesign` tiene su propio String Catalog** (`Resources/Localizable.xcstrings`, `Text(..., bundle: .module)`) para los textos que son parte del componente, como su VoiceOver. `swift test` lo compila en la Mac y una prueba revisa que traiga es y en.
+- **Descartado:** dejar la geometría dentro de la vista, como el dial viejo (no se prueba sin simulador); `DragGesture` sobre todo el cuadro (el centro no dejaría hacer scroll); un solo control de VoiceOver que solo mueve el inicio, como el prototipo; animar el arrastre con el resorte de `dialPreset` (se siente detrás del dedo); apagar todas las animaciones del arrastre con `disablesAnimations` (los números del centro dejaban de rodar); mover la luna y el sol con `offset` animado (cruzaban por el centro); pedir los textos de VoiceOver a quien llama (cada pantalla los repetiría); el sol dorado de la hora actual como extremo editable (se confundiría con la hora actual de Hoy).
+- **Consecuencias:** #16 y #15 usan `ScheduleDial` con su propia lectura central (texto del String Catalog de la app) y presets animados con `dialPreset`. #17 agrega al mismo componente los estados de Hoy (parte recorrida, ventana que se llena y el sol de la hora actual). #23 hace la versión compacta. El watch reusa `DialGeometry` con la Digital Crown (háptica por hora, D-056).
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -638,6 +658,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | `transferUserInfo` | En cola, en orden, continúa si la app se suspende; no funciona en simulador | [Docs Apple] |
 | `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
 | `#Unique` en la práctica | Otra fila con la misma llave reemplaza a la anterior; varias filas con la llave opcional vacía no chocan; SwiftData corre en memoria con `swift test` en la Mac | Tests de OrbitaData, 2026-11-14 [Mac] |
+| APIs del dial | `Transaction.disablesAnimations`, `contentShape(_:eoFill:)` y `accessibilityAdjustableAction`: iOS 13, watchOS 6; `Date.FormatStyle(date:time:...timeZone:)`: iOS 15; `TimeZone.gmt` y `Duration.UnitsFormatStyle`: iOS 16, watchOS 9 | [Docs Apple] |
+| String Catalog en un paquete local | `swift test` compila `Localizable.xcstrings` de `OrbitaDesign` en `es.lproj` y `en.lproj` | Tests de OrbitaDesign, 2026-11-14 [Mac] |
 | Store de SwiftData en el App Group | `ModelConfiguration(groupContainer: .identifier(_:))`, iOS 17; queda en `Library/Application Support/Orbita.store` del grupo y sobrevive a reabrir la app | [Docs Apple] y simulador, 2026-11-14 |
 | `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
 | Controles de WidgetKit | Existen (Centro de Control, bloqueo, botón de Acción); nombres de tipos por verificar | [Docs Apple] parcial |
