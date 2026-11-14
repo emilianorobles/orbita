@@ -3,19 +3,21 @@ import SwiftUI
 import OrbitaDesign
 #endif
 
-/// Pantalla temporal. En Debug muestra los catálogos de diseño (#3, #4) y los
+/// Pantalla temporal. En Debug muestra los catálogos de diseño (#3, #4), la
+/// prueba del modelo de datos (#13) y los
 /// spikes de Live Activity (#5), refresco en segundo plano (#8), Salud (#9),
 /// entrenamientos (#10) y notificaciones (#11), estos dos en "Más", para
 /// revisarlos en el iPhone; Hoy llega en #17.
 struct RootView: View {
     #if DEBUG
-    private enum DebugTab { case tokens, motion, spike, refresh, health, workouts, notifications }
+    private enum DebugTab { case tokens, motion, data, spike, refresh, health, workouts, notifications }
     /// En el simulador, `ORBITA_SPIKE_AUTORUN` abre directo la pestaña del S1 y
-    /// `ORBITA_SPIKE_S7_AUTORUN`, la del S7.
+    /// `ORBITA_SPIKE_S7_AUTORUN`, la del S7, y `ORBITA_DATA_AUTORUN`, la de Datos.
     @State private var tab: DebugTab = {
         let environment = ProcessInfo.processInfo.environment
         if environment["ORBITA_SPIKE_AUTORUN"] != nil { return .spike }
         if environment[NotificationSpikeView.autorunKey] != nil { return .notifications }
+        if environment[DataDebugView.autorunKey] != nil { return .data }
         return .tokens
     }()
     #endif
@@ -32,6 +34,11 @@ struct RootView: View {
                 MotionCatalog()
             } label: {
                 Label { Text(verbatim: "Movimiento") } icon: { Image(systemName: "waveform.path") }
+            }
+            Tab(value: DebugTab.data) {
+                DataDebugView()
+            } label: {
+                Label { Text(verbatim: "Datos") } icon: { Image(systemName: "cylinder") }
             }
             Tab(value: DebugTab.spike) {
                 LiveActivitySpikeView()
