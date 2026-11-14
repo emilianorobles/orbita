@@ -74,6 +74,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-062 | Salud despierta la app con cada cambio | Aceptada (spike S5, 2026-11-13) |
 | D-063 | Fitness+ se reconoce por su clave; el historial puede venir recortado | Aceptada (spike S6, 2026-11-13) |
 | D-064 | Notificaciones: tope propio de 48 e identificadores estables | Aceptada (spike S7, 2026-11-14) |
+| D-065 | Modelo de datos V1 y comandos del ayuno | Aceptada (#13, 2026-11-14) |
 
 ---
 
@@ -498,6 +499,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** que el motor recuerde la zona de cada día (necesitaría un historial de zonas que nadie le da); calcular todo en una zona fija (rompe el horario flotante de D-024); fijar todos los ayunos al crear el horario (es materializar el futuro, lo que D-023 evita).
 - **Consecuencias:** queda un hueco: si el ayuno empieza con la app cerrada y viajas antes de que corra cualquier camino que lo fije, el fin se mueve. Con el refresco en segundo plano y la apertura de la app el hueco es pequeño; se revisa con el resultado de S4. `FastRecord` suma el campo `continuesPastPlan` (D-060).
 - **Revisado con S4 (D-061):** el refresco sí corre con la app cerrada, pero puede pasar más de 7 h sin correr (toda la noche). El hueco existe sobre todo en un vuelo nocturno. Se cierra en #13 si OrbitaData guarda la última zona horaria vista: al correr en otra zona, fija con la zona anterior la ocurrencia que ya había empezado.
+- **Resuelto en #13 (D-065):** `StoreMarker` guarda la última zona y `settle` hace una pasada con la zona anterior antes de la nueva.
 
 ### D-060 · Reglas finas del motor del ayuno
 - **Fecha:** 2026-11-12. **Fuente:** #12. Detalla PLAN §3.1 donde no decía qué hacer.
@@ -591,6 +593,25 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** llenar hasta 64 (un error o una función nueva borraría en silencio el aviso más próximo); confiar en que iOS guarde los más próximos (la documentación vieja; el spike dice lo contrario); borrar todos y reprogramar en cada `publish()` (funciona, pero deja un instante sin avisos y borra sin necesidad); comparar contenido para no reprogramar los que no cambian (ahorra milisegundos; se agrega solo si `publish()` se nota lento); una ventana de 14 días (cabe en el tope, pero con el refresco oportunista de D-061 una semana basta y deja más margen).
 - **Consecuencias:** #21 implementa el plan, el adaptador y los tests de `reconcile` con estas reglas, y decide qué disparador usar para que los viajes respeten la hora flotante (D-024, D-059). Los avisos de agua, peso y medidas (M4 y M6) entran al mismo conjunto y al mismo tope. Si la app no se abre en más de 7 días, los avisos se acaban hasta que corra el refresco o la abras. El código del spike sigue en Debug como herramienta.
 
+### D-065 · Modelo de datos V1 y comandos del ayuno
+- **Fecha:** 2026-11-14. **Fuente:** #13. Implementa PLAN §2 y cierra el hueco del viaje que D-059 dejó para este issue.
+- **Contexto:** faltaba la base de verdad: las entidades de PLAN §2.2 en SwiftData, el store en el App Group y los comandos que asientan y ajustan el ayuno sin duplicar nada.
+- **Decisión:**
+  1. **V1 trae las 16 entidades:** las 15 de PLAN §2.2 y `StoreMarker`, para datos sueltos de la propia base (la última zona horaria vista y la última vez que se asentó). Se agregan todas desde ya porque, en cuanto haya datos reales en el iPhone, cada entidad nueva exige una versión y su migración (D-022). El resto del código usa alias (`FastRecord = OrbitaSchemaV1.FastRecord`), así una V2 solo cambia esas líneas.
+  2. **Cómo se guarda:** cada `LocalDay` como entero `20261109` (`creditDayKey`, `dayKey`...), con `LocalDay.key` e `init?(key:)` en `OrbitaCore`; los estados y tipos como texto (`statusRaw`), con la propiedad ya convertida en el modelo. Los filtros de SwiftData (`#Predicate`) trabajan bien con números y textos; el entero además se ordena solo.
+  3. **Llaves únicas con `#Unique`** [Docs Apple, iOS 18]. Insertar otra fila con la misma llave **reemplaza** la anterior, y varias filas con la llave opcional vacía (`healthKitUUID == nil`) **no chocan** [Mac: tests de OrbitaData]. Aun así los comandos buscan primero y actualizan, para que el código diga lo que hace.
+  4. **Store:** `ModelConfiguration("Orbita", groupContainer: .identifier(...), cloudKitDatabase: .none)` [Docs Apple, iOS 17], siempre con `OrbitaMigrationPlan`. El nombre del grupo lo pasa la app, así `OrbitaData` no depende de `OrbitaSurface`. En el simulador queda en `Library/Application Support/Orbita.store` dentro del grupo.
+  5. **`FastingCommands` es un `@ModelActor`** [Docs Apple, iOS 17]: un actor con su propio contexto, fuera del hilo principal, porque los intents y el refresco en segundo plano no corren en el hilo de la interfaz y un `ModelContext` no se comparte entre hilos. La hora y la zona llegan como `Moment` en cada llamada. Cada comando **asienta primero**, es idempotente (repetirlo da `.unchanged`), con `commandID` no se aplica dos veces (`ProcessedCommand`) y, si falla, no guarda nada. No publica: eso le toca a `StatePublisher` (#22).
+  6. **Asentar:** cierra como `completed` los fijados cuyo plan terminó (salvo "Sigo ayunando"), guarda como `completed` los calculados que terminaron desde la última vez y fija el que está en curso (D-059). La primera vez empieza en el primer horario o plan; nunca mira más de 60 días atrás.
+  7. **Viaje (cierra el hueco de D-059):** si la zona cambió desde la última vez, primero se asienta y se fija con la zona anterior y luego con la nueva. El ayuno que empezó en Ciudad de México conserva su fin aunque abras la app en Madrid. Lo que pasó entre la última vez y ahora cuenta en el último lugar donde la app te vio, porque no sabe cuándo viajaste.
+  8. **Reglas de los ajustes** (solo rechazan lo imposible, D-012):
+     - "Empecé más tarde": entre el inicio y el fin del plan, nunca en el futuro.
+     - "Terminé antes" y el fin de las horas extra son un solo comando, `endFast`: antes del fin natural queda `endedEarly`; con "Sigo ayunando" y después del fin, `completed` con horas extra. Se puede decir después del hecho para corregir el registro.
+     - "Hoy no ayuno" vale antes de empezar y durante el ayuno; deshacerlo borra el registro y solo vale antes del fin del plan.
+     - "Sigo ayunando" vale aunque el ayuno ya se haya asentado como completo.
+- **Descartado:** usar el contexto principal (obliga a pasar por el hilo de la interfaz); guardar la última zona en `UserDefaults` (otra fuente de verdad, fuera de la transacción del ayuno); días como `Date` (D-025) o `LocalDay` como atributo `Codable` (los filtros no lo leen bien); confiar solo en `#Unique` (reemplaza en silencio, sin decir qué cambió); dos comandos para "Terminé antes" y "fin de horas extra" (comparten reglas y casi todo el código); asentar sin tope de días.
+- **Consecuencias:** #22 llama a `settle` al abrir, en el refresco en segundo plano y al cambiar la zona del sistema, y luego publica. El editor de horarios (#16) asienta antes de guardar un cambio, para que el ayuno en curso quede fijado con el horario viejo. #18 decide hasta cuándo ofrecer "Sigo ayunando" y "Deshacer". `ProcessedCommand` crece con cada comando del watch: se limpia en M7. La pestaña Datos (solo Debug) sirve para probar la base en el iPhone.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -616,6 +637,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | Límite de notificaciones locales pendientes | 64 por app; al pasarse no da error y se queda con las **últimas 64 programadas**, no con las más próximas; lo descartado no vuelve; una que se repite ocupa un lugar; sin permiso `add` falla; el mismo identificador reemplaza | Spike S7, 2026-11-14 [Device] y [Docs Apple] |
 | `transferUserInfo` | En cola, en orden, continúa si la app se suspende; no funciona en simulador | [Docs Apple] |
 | `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
+| `#Unique` en la práctica | Otra fila con la misma llave reemplaza a la anterior; varias filas con la llave opcional vacía no chocan; SwiftData corre en memoria con `swift test` en la Mac | Tests de OrbitaData, 2026-11-14 [Mac] |
+| Store de SwiftData en el App Group | `ModelConfiguration(groupContainer: .identifier(_:))`, iOS 17; queda en `Library/Application Support/Orbita.store` del grupo y sobrevive a reabrir la app | [Docs Apple] y simulador, 2026-11-14 |
 | `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
 | Controles de WidgetKit | Existen (Centro de Control, bloqueo, botón de Acción); nombres de tipos por verificar | [Docs Apple] parcial |
 | Modelos de Claude | Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50, Sonnet 4.6 $3/$15, Opus 5.5 $4/$20 por millón de tokens; Structured Outputs en todos | Referencia de la API de Claude (tabla del 2026-10-06) |
