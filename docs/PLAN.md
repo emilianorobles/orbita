@@ -214,7 +214,9 @@ Primer ayuno · 7 noches · 30 noches · 100 noches · primer ayuno de 18 h · p
   - Alta de **nuestra fuente** → se salta (ya existe local).
   - **Baja** → se borra el registro local ligado a ese UUID.
   - Ojo: el ejemplo oficial de lotes usa `&&` donde debería ir `||` para seguir leyendo; no copiarlo tal cual.
-- **Cuándo corre:** al abrir, al volver a primer plano, y con una consulta larga (`results(for:)`, un `AsyncSequence`) mientras la app está abierta. La entrega en segundo plano requiere el entitlement `com.apple.developer.healthkit.background-delivery` [Docs Apple]; se usa solo si el spike S5 confirma que firma con cuenta gratuita.
+- **Cuándo corre:** al abrir, al volver a primer plano y **cada vez que Salud avisa** (S5, D-062). Una `HKObserverQuery` por tipo, creada al arrancar la app y solo con permiso, con `enableBackgroundDelivery` (entitlement `com.apple.developer.healthkit.background-delivery`, que la cuenta gratuita firma). El aviso solo dice "algo cambió": se lee por anclas ese tipo y, si hubo cambios, se publica (§7.1). Siempre se llama al `completion` de Salud.
+  - Frecuencia propuesta: `.immediate` para agua, comida, peso, medidas y entrenamientos; `.hourly` para energía y minutos de ejercicio.
+  - Con el iPhone bloqueado, el aviso llega al desbloquear. Salud despierta la app aunque la hayas cerrado a la fuerza.
 - **Tipos:**
 
 | Tipo | Lectura | Escritura | Uso |
@@ -532,7 +534,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | ~~App Group y complicaciones del watch con cuenta gratuita~~ | Resuelto en S2 (D-044) |
 | ~~Xcode 27.2 depurando watchOS 26.6~~ | Resuelto en S3 (D-058) |
 | ~~`BGTaskScheduler` con cuenta gratuita~~ | Resuelto en S4 (D-061) |
-| Entrega en segundo plano de Salud con cuenta gratuita | Spike S5 (M0) |
+| ~~Entrega en segundo plano de Salud con cuenta gratuita~~ | Resuelto en S5 (D-062) |
 | Metadatos reales de Fitness+ | Spike S6 (M0) |
 | Límite de notificaciones locales pendientes | Spike S7 (M0) |
 | Proceso en el que corre cada App Intent | M2 |

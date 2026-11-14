@@ -4,11 +4,11 @@ import OrbitaDesign
 #endif
 
 /// Pantalla temporal. En Debug muestra los catálogos de diseño (#3, #4) y los
-/// spikes de Live Activity (#5) y refresco en segundo plano (#8) para
+/// spikes de Live Activity (#5), refresco en segundo plano (#8) y Salud (#9) para
 /// revisarlos en el iPhone; Hoy llega en #17.
 struct RootView: View {
     #if DEBUG
-    private enum DebugTab { case tokens, motion, spike, refresh }
+    private enum DebugTab { case tokens, motion, spike, refresh, health }
     /// En el simulador, `ORBITA_SPIKE_AUTORUN` abre directo la pestaña del spike.
     @State private var tab: DebugTab =
         ProcessInfo.processInfo.environment["ORBITA_SPIKE_AUTORUN"] == nil ? .tokens : .spike
@@ -36,6 +36,11 @@ struct RootView: View {
                 RefreshSpikeView()
             } label: {
                 Label { Text(verbatim: "Spike S4") } icon: { Image(systemName: "arrow.clockwise") }
+            }
+            Tab(value: DebugTab.health) {
+                HealthSpikeView()
+            } label: {
+                Label { Text(verbatim: "Spike S5") } icon: { Image(systemName: "heart") }
             }
         }
         #else

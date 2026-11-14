@@ -34,6 +34,40 @@
           }
         }
       }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Permiso para leer de Salud",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit reads your water, food, weight, measurements, energy, and workouts from Health to show them alongside your fasts and add up your points."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita lee de Salud tu agua, comida, peso, medidas, energía y entrenamientos para mostrarlos junto a tus ayunos y sumar tus puntos."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Permiso para escribir en Salud",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit saves the water, food, weight, and measurements you log to Health so your other apps can see them too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita guarda en Salud el agua, la comida, el peso y las medidas que registras, para que tus otras apps también los vean."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

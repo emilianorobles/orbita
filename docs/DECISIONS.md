@@ -39,7 +39,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-027 | Varios horarios: uno por día y recorte | Aceptada |
 | D-028 | Un solo publicador y un solo `SurfaceSnapshot` | Aceptada |
 | D-029 | App Intents compartidos y store en el App Group | Aceptada |
-| D-030 | Espejo con Salud por anclas | Aceptada |
+| D-030 | Espejo con Salud por anclas | Aceptada (spike S5, 2026-11-13) |
 | D-031 | Live Activity programada | Aceptada (spikes S1 y S4, 2026-11-13) |
 | D-032 | Notificaciones en ventana móvil, sin duplicar | Aceptada |
 | D-033 | Metas versionadas por fecha | Aceptada |
@@ -71,6 +71,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-059 | Fijar el ayuno en curso para que sobreviva a un viaje | Aceptada |
 | D-060 | Reglas finas del motor del ayuno | Aceptada |
 | D-061 | Refresco en segundo plano: oportunista, nunca puntual | Aceptada (spike S4, 2026-11-13) |
+| D-062 | Salud despierta la app con cada cambio | Aceptada (spike S5, 2026-11-13) |
 
 ---
 
@@ -247,6 +248,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** rápido, funciona sin permiso y con el iPhone bloqueado (Salud está cifrado en ese momento), y los puntos salen de una sola base.
 - **Descartado:** Salud como única fuente (no se lee con el iPhone bloqueado; afecta widgets y watch); `max(local, Salud)` de la app vieja (cinco fórmulas para el agua).
 - **Verificado [Docs Apple]:** anclas desde iOS 15.4 / watchOS 8.5, `results(for:)` como `AsyncSequence`, ancla guardable. `#Unique` desde iOS 18. La entrega en segundo plano exige el entitlement `com.apple.developer.healthkit.background-delivery` (spike S5).
+- **Resultado del spike S5 (D-062):** la cuenta gratuita firma la entrega en segundo plano y Salud despierta la app con cada cambio, aunque esté cerrada. La lectura por anclas corre también en cada aviso, no solo al abrir.
 
 ### D-031 · Live Activity programada
 - **Fuente:** AUDIT §12.3; P10.
@@ -487,7 +489,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 ### D-059 · Fijar el ayuno en curso para que sobreviva a un viaje
 - **Fecha:** 2026-11-12. **Fuente:** #12. Aclara D-023 y D-024.
 - **Contexto:** D-024 dice que un ayuno que ya empezó conserva su fin absoluto aunque viajes. Pero D-023 solo guarda una ocurrencia al ajustarla o al terminar. Si empiezas a las 20:00 en Ciudad de México, vuelas a Madrid y no tocas la app, nada fijó ese ayuno: el motor lo recalcula con el horario flotante como "20:00 de Madrid" y el fin se mueve 7 horas.
-- **Decisión:** la ocurrencia en curso se **fija** como un registro `active` con su zona horaria (`FastOccurrence.pinnedAsActive()`). El motor solo ofrece la función; quien la llama es OrbitaData, cada vez que la app corre: al abrir, en el refresco en segundo plano (S4, #8) y al cambiar la zona horaria del sistema. El `SurfaceSnapshot` de widgets y watch lleva la ocurrencia en curso ya fijada (#23).
+- **Decisión:** la ocurrencia en curso se **fija** como un registro `active` con su zona horaria (`FastOccurrence.pinnedAsActive()`). El motor solo ofrece la función; quien la llama es OrbitaData, cada vez que la app corre: al abrir, en el refresco en segundo plano (S4, #8) y al cambiar la zona horaria del sistema. El `SurfaceSnapshot` de widgets y watch lleva la ocurrencia en curso ya fijada (#22).
 - **Por qué:** el motor no sabe dónde estabas cuando empezó el ayuno, solo recibe el calendario de ahora. Guardar ese dato es justo el trabajo de un registro, y fijarlo es idempotente gracias a `slotKey`.
 - **Descartado:** que el motor recuerde la zona de cada día (necesitaría un historial de zonas que nadie le da); calcular todo en una zona fija (rompe el horario flotante de D-024); fijar todos los ayunos al crear el horario (es materializar el futuro, lo que D-023 evita).
 - **Consecuencias:** queda un hueco: si el ayuno empieza con la app cerrada y viajas antes de que corra cualquier camino que lo fije, el fin se mueve. Con el refresco en segundo plano y la apertura de la app el hueco es pequeño; se revisa con el resultado de S4. `FastRecord` suma el campo `continuesPastPlan` (D-060).
@@ -523,7 +525,26 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
   3. **Cómo se pide:** desde el propio refresco siempre se pide el siguiente. Al pasar a segundo plano, solo si no hay uno pendiente (`pendingTaskRequests()`), para no empujar la fecha. Piso de 15 min.
   4. Se pide con `try await submitTaskRequest(_:)`: `submit(_:)` sale como deprecado con el SDK de iOS 27.2 (aviso del compilador).
 - **Descartado:** pedir el refresco cada vez que la app pasa a segundo plano (lo que hacía el spike: empuja la fecha y el refresco no llega); poner la fecha mínima en la próxima transición (con demoras de horas no gana nada y pierde oportunidades); `BGProcessingTask` (es para trabajo largo, se suele dar con el iPhone cargando y no aporta aquí).
-- **Consecuencias:** el botón "Listo" de la Live Activity se queda (D-031). La mañana se pone al día cuando el sistema vuelve a correr el refresco o cuando abres la app, no a una hora fija. El hueco del viaje de D-059 queda pequeño de día y grande de noche. El código del spike sigue en Debug como herramienta; la versión real va con `StatePublisher` (#23).
+- **Consecuencias:** el botón "Listo" de la Live Activity se queda (D-031). La mañana se pone al día cuando el sistema vuelve a correr el refresco o cuando abres la app, no a una hora fija. El hueco del viaje de D-059 queda pequeño de día y grande de noche. El código del spike sigue en Debug como herramienta; la versión real va con `StatePublisher` (#22).
+
+### D-062 · Salud despierta la app con cada cambio
+- **Fecha:** 2026-11-13. **Fuente:** spike S5 (#9, PR #74). Completa D-030 y responde PLAN §6 ("Cuándo corre").
+- **Contexto:** D-030 lee Salud por anclas al abrir y al volver a la app. Faltaba saber si, con la cuenta gratuita, Salud puede avisar a la app de datos nuevos sin abrirla (`HKObserverQuery` con `enableBackgroundDelivery`).
+- **Resultado del spike (iPhone 17, iOS 27.2, cuenta gratuita, agua) [Device]:**
+  - **Firma e instala.** El perfil gratuito trae `healthkit` y `healthkit.background-delivery`; activar la entrega inmediata no da error.
+  - **Avisa con cada registro, sin límite por hora para el agua:** dos registros con un minuto de diferencia dieron dos avisos (44 s entre ellos), de 9 a 25 s después del registro, con la app en segundo plano.
+  - **Despierta la app aunque la hayas cerrado a la fuerza:** iOS la abrió en segundo plano (proceso de 0 s) a los 26 s del registro, sin que la tocaras. El refresco del S4 no hace eso (D-061).
+  - **Con el iPhone bloqueado no avisa:** un registro hecho con el iPhone bloqueado (desde Atajos) llegó como aviso al desbloquear, con la app todavía en segundo plano. No hubo error de "Salud cifrada": Salud guarda lo nuevo en un archivo temporal y lo junta al desbloquear [Docs Apple: `errorDatabaseInaccessible`].
+  - **La consulta avisa sola al crearse y al volver a la app.** Cada arranque dio un aviso inmediato, y también hubo avisos al abrir la app sin datos nuevos.
+  - **Una consulta creada antes del permiso no sirve:** recibe "Authorization not determined" y ya no avisa aunque después des el permiso. Hubo que cerrar y abrir la app.
+- **Decisión:**
+  1. El espejo de Salud (#33) usa la entrega en segundo plano. En cada aviso hace la lectura por anclas de ese tipo (D-030) y, si hubo cambios, publica (`StatePublisher`, #22). Así, el agua que registras desde el watch, Atajos u otra app llega a los widgets sin abrir Órbita.
+  2. Las consultas que vigilan se crean **al arrancar la app** (como pide Apple) y solo si ya hay permiso. Al dar el permiso en la app, se crean en ese momento.
+  3. **El aviso no trae datos,** solo dice "algo cambió". Como llega también al crear la consulta y al volver a la app, la lectura debe ser barata e idempotente: con el ancla, un aviso sin cambios no hace nada.
+  4. Siempre se llama al `completion` de Salud, incluso si la lectura falla; si no, tras 3 fallos Salud deja de avisar [Docs Apple].
+  5. **Frecuencia (propuesta para #33):** `.immediate` para lo que registras tú (agua, comida, peso, medidas) y para los entrenamientos; `.hourly` para la energía activa y basal y los minutos de ejercicio, que el watch escribe todo el tiempo. Se ajusta en #33 viendo la batería.
+- **Descartado:** solo leer al abrir y al volver (plan B; deja los widgets atrasados cuando registras desde otra app); `.immediate` para todo (la energía activa cambia cada pocos minutos y despertaría la app sin necesidad); depender del refresco del S4 para Salud (llega cuando iOS quiere).
+- **Consecuencias:** la app arranca en segundo plano con más frecuencia, así que todo lo que corre al arrancar debe ser ligero (sin interfaz ni trabajo pesado antes de que lo pida una escena). Al registrar desde el iPhone bloqueado (Atajos, Siri) el aviso llega al desbloquear. En el watch la entrega comparte presupuesto con su refresco (unas 4 por hora con complicación [Docs Apple]); se revisa en M7. El código del spike sigue en Debug como herramienta.
 
 ---
 
@@ -543,7 +564,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | `HKAnchoredObjectQueryDescriptor` | iOS 15.4, watchOS 8.5; `results(for:)` es `AsyncSequence`; el ejemplo de lotes usa `&&` (debería ser `||`) | [Docs Apple] |
 | `basalEnergyBurned`, `appleExerciseTime` | Existen; acumulativos | [Docs Apple] |
 | Fitness+ | `HKMetadataKeyAppleFitnessPlusCatalogIdentifier`, iOS 18.2 / watchOS 11.2 | [Docs Apple] |
-| Entrega en segundo plano de Salud | Exige `com.apple.developer.healthkit.background-delivery`; en watch, 4 por hora con complicación | [Docs Apple]; cuenta gratuita por verificar |
+| Entrega en segundo plano de Salud | Exige `com.apple.developer.healthkit.background-delivery`; en watch, 4 por hora con complicación | [Docs Apple] |
+| Entrega en segundo plano de Salud con cuenta gratuita | Firma e instala; avisa de 9 a 25 s después de cada registro de agua, sin límite por hora; despierta la app cerrada a la fuerza; con el iPhone bloqueado avisa al desbloquear | Spike S5, 2026-11-13 [Device] |
 | `transferUserInfo` | En cola, en orden, continúa si la app se suspende; no funciona en simulador | [Docs Apple] |
 | `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
 | `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
