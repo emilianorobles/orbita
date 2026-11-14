@@ -132,6 +132,13 @@ public struct RecordSpec: Hashable, Sendable {
     }
 }
 
+extension RecordSpec {
+    /// El registro convertido en ocurrencia efectiva, con las mismas reglas
+    /// que usa la línea de tiempo: fin corrido si empezaste más tarde,
+    /// abierto si sigues ayunando. Lo usa OrbitaData para guardar el día de crédito.
+    public var occurrence: FastOccurrence { FastingTimeline.occurrence(from: self) }
+}
+
 /// Llaves únicas de cada ocurrencia (PLAN §2.1). Asentar dos veces la misma
 /// llave no duplica nada.
 public enum SlotKey {

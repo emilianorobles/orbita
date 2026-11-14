@@ -55,4 +55,15 @@ struct LocalDayTests {
         #expect(Weekdays.weekend.contains(weekday: 7))
         #expect(Weekdays.everyDay.rawValue == 0b111_1111)
     }
+
+    @Test("La llave entera va y vuelve, se ordena y rechaza días que no existen")
+    func key() {
+        #expect(Fixture.monday.key == 20_261_109)
+        #expect(LocalDay(key: 20_261_109) == Fixture.monday)
+        #expect(LocalDay(year: 2026, month: 12, day: 31).key < LocalDay(year: 2027, month: 1, day: 1).key)
+        #expect(LocalDay(key: 20_261_131) == nil)
+        #expect(LocalDay(key: 20_270_229) == nil)
+        #expect(LocalDay(key: 20_281_300) == nil)
+        #expect(LocalDay(key: 20_280_229) == LocalDay(year: 2028, month: 2, day: 29))
+    }
 }

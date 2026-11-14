@@ -61,6 +61,21 @@ public struct LocalDay: Hashable, Comparable, Codable, Sendable, CustomStringCon
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }
 
+    /// `20261109`: el mismo día como un entero que se ordena solo. Así se
+    /// guarda en la base (D-065), porque los filtros de SwiftData trabajan
+    /// bien con números y no con structs propios.
+    public var key: Int { year * 10_000 + month * 100 + day }
+
+    /// El día de una llave `20261109`; `nil` si no es una fecha válida.
+    public init?(key: Int) {
+        let year = key / 10_000, month = key / 100 % 100, day = key % 100
+        guard (1...12).contains(month), (1...31).contains(day), year > 0 else { return nil }
+        let candidate = LocalDay(year: year, month: month, day: day)
+        // Descarta días que no existen, como el 31 de noviembre.
+        guard candidate.adding(days: 0) == candidate else { return nil }
+        self = candidate
+    }
+
     /// `2026-11-09`. Es parte de las llaves `slotKey`, así que no cambia.
     public var description: String {
         String(format: "%04d-%02d-%02d", year, month, day)
