@@ -7,8 +7,8 @@ import SwiftUI
 /// pendientes y muestra la bitácora.
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct NotificationSpikeView: View {
-    /// En el simulador, `ORBITA_SPIKE_S7_AUTORUN` corre A, B y la revisión
-    /// al abrir, sin tocar nada.
+    /// En el simulador, `ORBITA_SPIKE_S7_AUTORUN` pide permiso provisional y
+    /// corre A, B, C, D y la revisión al abrir, sin tocar nada.
     static let autorunKey = "ORBITA_SPIKE_S7_AUTORUN"
 
     @Environment(\.scenePhase) private var scenePhase

@@ -280,7 +280,9 @@ Diseño:
 
 ### 7.4 Notificaciones locales (D-032)
 
-- Ventana móvil: en cada `publish()` se borran las nuestras y se programan las siguientes, dentro del límite de pendientes del sistema (**se cree que 64, por verificar**).
+- Ventana móvil de **7 días** con un tope propio de **48** pendientes (D-064). iOS acepta 64 por app, pero al pasarse se queda con los **últimos programados**, no con los más próximos, y no da error (S7).
+- En cada `publish()`: `OrbitaCore` calcula el conjunto deseado con identificadores estables (tipo y fecha); el adaptador borra solo los nuestros que ya no van y programa los deseados encima (el mismo identificador reemplaza), del más lejano al más cercano y los que se repiten al final.
+- Antes de programar se lee el permiso; sin `.authorized`, `.provisional` o `.ephemeral` no se intenta (`add` fallaría).
 - Mapa de avisos (P14):
 
 | Aviso | Quién lo da |
@@ -537,7 +539,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | ~~`BGTaskScheduler` con cuenta gratuita~~ | Resuelto en S4 (D-061) |
 | ~~Entrega en segundo plano de Salud con cuenta gratuita~~ | Resuelto en S5 (D-062) |
 | ~~Metadatos reales de Fitness+~~ | Resuelto en S6 (D-063) |
-| Límite de notificaciones locales pendientes | Spike S7 (M0) |
+| ~~Límite de notificaciones locales pendientes~~ | Resuelto en S7 (D-064) |
 | Proceso en el que corre cada App Intent | M2 |
 | Nombre exacto de los tipos de controles de WidgetKit | M2 |
 | Haiku 5.5 con imágenes (API de modelos) | M4 |

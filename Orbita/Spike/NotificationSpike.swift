@@ -9,7 +9,8 @@ import UserNotifications
 /// La única cifra documentada (64, guarda las que suenan más pronto y
 /// descarta el resto; una que se repite cuenta como una) es de la API vieja
 /// `UILocalNotification` [Docs Apple]. La API actual no menciona ningún
-/// límite [Por verificar], así que aquí se mide con `UNUserNotificationCenter`.
+/// límite, así que aquí se mide con `UNUserNotificationCenter`. Resultado en
+/// D-064: son 64, pero iOS se queda con los últimos que se programaron.
 /// Herramienta de desarrollo: solo existe en Debug.
 enum NotificationSpike {
     /// Todas las del spike empiezan así, para borrar solo las nuestras.

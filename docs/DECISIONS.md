@@ -41,7 +41,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-029 | App Intents compartidos y store en el App Group | Aceptada |
 | D-030 | Espejo con Salud por anclas | Aceptada (spike S5, 2026-11-13) |
 | D-031 | Live Activity programada | Aceptada (spikes S1 y S4, 2026-11-13) |
-| D-032 | Notificaciones en ventana móvil, sin duplicar | Aceptada |
+| D-032 | Notificaciones en ventana móvil, sin duplicar | Aceptada; ajustada por D-064 |
 | D-033 | Metas versionadas por fecha | Aceptada |
 | D-034 | Libro de XP reconciliable | Aceptada (Fase 4) |
 | D-035 | Registro de comida en 3 toques | Aceptada |
@@ -73,6 +73,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-061 | Refresco en segundo plano: oportunista, nunca puntual | Aceptada (spike S4, 2026-11-13) |
 | D-062 | Salud despierta la app con cada cambio | Aceptada (spike S5, 2026-11-13) |
 | D-063 | Fitness+ se reconoce por su clave; el historial puede venir recortado | Aceptada (spike S6, 2026-11-13) |
+| D-064 | Notificaciones: tope propio de 48 e identificadores estables | Aceptada (spike S7, 2026-11-14) |
 
 ---
 
@@ -276,6 +277,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Fuente:** P14.
 - **Decisión:** en cada `publish()` se borran y reprograman las notificaciones propias dentro del límite de pendientes. Si la Live Activity ya avisa un cambio, no hay notificación de ese mismo cambio (mapa en PLAN §7.4).
 - **Descartado:** programar 14 días al guardar un horario sin reprogramar nunca (app vieja).
+- **Ajustada por D-064 (spike S7):** el límite es 64, pero iOS se queda con los últimos programados. La ventana es de 7 días con un tope propio de 48, identificadores estables y reemplazo en lugar de borrar todo.
 
 ### D-033 · Metas versionadas por fecha
 - **Decisión:** las metas viven en `GoalSet` con `effectiveFrom`; un día se califica con la meta vigente ese día.
@@ -568,6 +570,27 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** reconocer Fitness+ por el bundle (todos comparten el del watch); usar `HKMetadataKeyAppleFitnessPlusSession` como respaldo (sin documentar; la clave del catálogo basta desde iOS 18.2); pedir solo entrenamientos sin energía activa (las calorías del entrenamiento salen de esas muestras; no se probó sin el permiso [Por verificar]); borrar lo importado al recortar el historial (castigaría por una decisión de privacidad).
 - **Consecuencias:** #33 agrega la consulta del historial recortado y lo trata como desconocido. #43 usa la clave para la insignia y debe decidir si un calentamiento corto cuenta para el logro "10 entrenamientos" (los XP van por minuto, así que ahí no cambia nada). `HKTimeZone` permite mostrar cada entrenamiento en la hora del lugar donde se hizo, si hace falta con los viajes (D-059). El código del spike sigue en Debug como herramienta.
 
+### D-064 · Notificaciones: tope propio de 48 e identificadores estables
+- **Fecha:** 2026-11-14. **Fuente:** spike S7 (#11, PR #76). Ajusta D-032 y resuelve el límite que PLAN §7.4 daba por supuesto.
+- **Contexto:** D-032 reprograma una ventana móvil "dentro del límite de pendientes", pero el único límite documentado (64, "keeps the soonest-firing 64 notifications") es de `UILocalNotification`, obsoleta desde iOS 10 [Docs Apple]. `UNUserNotificationCenter` no menciona ningún límite. Faltaba medir cuántas acepta, cuáles guarda al pasarse y si el borrado, que corre aparte en otro hilo [Docs Apple: `removePendingNotificationRequests(withIdentifiers:)`], se lleva avisos programados justo después.
+- **Resultado del spike (simulador iPhone 17 y iPhone 17, iOS 27.2, cuenta gratuita; iguales en los dos) [Device]:**
+  - **El límite es 64 por app,** y `add` **no da error** al pasarse: lo que sobra se descarta en silencio.
+  - **Guarda los últimos 64 que se programaron, no los que suenan más pronto.** Con 100 avisos programados del más lejano al más cercano quedaron del 0 al 63; programados del más cercano al más lejano quedaron **del 36 al 99**: se perdieron los 36 más urgentes. Esto contradice la documentación vieja.
+  - **Lo descartado no vuelve:** cuando sonó el aviso 0 quedaron 63 pendientes; el lugar libre no se llenó con ninguno de los descartados.
+  - **Un aviso que se repite ocupa un solo lugar:** con 70 sueltos y uno diario quedaron 63 sueltos (del 8 al 70) y el diario.
+  - **Borrar y reprogramar al instante es seguro:** los mismos 10 identificadores, borrados y vueltos a programar sin esperar, dieron 10 al instante y 10 medio segundo después. Reprogramar sin borrar tampoco duplica: el nuevo reemplaza al pendiente [Docs Apple].
+  - **Sin permiso no se programa nada:** `add` falla con "Source is not authorized". El permiso provisional (`.provisional`, iOS 12, se concede sin mostrar la alerta [Docs Apple]) sí basta para programar.
+  - **Tiempos en el iPhone:** programar 100 tarda unos 0.7 s (unos 7 ms cada uno); borrar 64, unos 80 ms.
+- **Decisión:**
+  1. **La app nunca se pasa de su propio tope: 48 pendientes,** con una ventana de **7 días**. Si iOS se queda con los últimos, pasarse puede borrar en silencio el aviso más urgente, así que no se confía en que iOS escoja. Los 16 lugares libres son margen para errores y funciones nuevas. Si el plan da más de 48, se quitan los más lejanos.
+  2. **Cuenta del mapa de PLAN §7.4:** como máximo 3 sueltos por día ("Última llamada" y "abre la ventana" solo cuando no los da la Live Activity, más "¡Ayuno completo!"), es decir 21 en 7 días, más uno de agua, el de peso (se repite: uno solo) y el de medidas (el siguiente). Unos 24; el tope sobra.
+  3. **Identificadores estables,** formados por el tipo de aviso y su fecha (por ejemplo, `fast.end.2026-11-14T20:00`). En cada `publish()` se calcula el conjunto deseado, se borran solo los nuestros que ya no van y se vuelven a programar los deseados encima (el mismo identificador reemplaza). Así nunca hay un momento sin avisos.
+  4. **Orden al programar:** del más lejano al más cercano y los que se repiten al final. Si algún día un error pasa el tope, iOS conserva los urgentes (lo que mostró la prueba A).
+  5. **Antes de programar se lee el permiso** (`notificationSettings().authorizationStatus`). Con `.authorized`, `.provisional` o `.ephemeral` se programa; si no, no se intenta y no se registra como error. Cuándo pedir el permiso se decide con la bienvenida.
+  6. **El cálculo es puro y el que programa es un adaptador:** `OrbitaCore` produce la lista deseada (identificador, fecha, tipo, si se repite) con la hora inyectada; un adaptador aplica la diferencia contra `UNUserNotificationCenter`. Así `reconcile` se prueba con un programador falso (PLAN §13).
+- **Descartado:** llenar hasta 64 (un error o una función nueva borraría en silencio el aviso más próximo); confiar en que iOS guarde los más próximos (la documentación vieja; el spike dice lo contrario); borrar todos y reprogramar en cada `publish()` (funciona, pero deja un instante sin avisos y borra sin necesidad); comparar contenido para no reprogramar los que no cambian (ahorra milisegundos; se agrega solo si `publish()` se nota lento); una ventana de 14 días (cabe en el tope, pero con el refresco oportunista de D-061 una semana basta y deja más margen).
+- **Consecuencias:** #21 implementa el plan, el adaptador y los tests de `reconcile` con estas reglas, y decide qué disparador usar para que los viajes respeten la hora flotante (D-024, D-059). Los avisos de agua, peso y medidas (M4 y M6) entran al mismo conjunto y al mismo tope. Si la app no se abre en más de 7 días, los avisos se acaban hasta que corra el refresco o la abras. El código del spike sigue en Debug como herramienta.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -590,6 +613,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | Entrega en segundo plano de Salud con cuenta gratuita | Firma e instala; avisa de 9 a 25 s después de cada registro de agua, sin límite por hora; despierta la app cerrada a la fuerza; con el iPhone bloqueado avisa al desbloquear | Spike S5, 2026-11-13 [Device] |
 | Fitness+ en datos reales | La clave del catálogo está en los 4 de Fitness+ y en ninguno de los 62 manuales; todos vienen del watch (`com.apple.health.<UUID>`); los de fuerza traen muchas `workoutActivities` | Spike S6, 2026-11-13 [Device] |
 | Historial recortado | `earliestAuthorizedSampleDate(for:)`, iOS 27.0: fecha por tipo si la persona limita el historial; sin entrada si es completo o sin acceso. La hoja ofrece "últimos 30 días" o "todo"; con 30 días la consulta no devuelve lo anterior | [Docs Apple] y spike S6 [Device] |
+| Límite de notificaciones locales pendientes | 64 por app; al pasarse no da error y se queda con las **últimas 64 programadas**, no con las más próximas; lo descartado no vuelve; una que se repite ocupa un lugar; sin permiso `add` falla; el mismo identificador reemplaza | Spike S7, 2026-11-14 [Device] y [Docs Apple] |
 | `transferUserInfo` | En cola, en orden, continúa si la app se suspende; no funciona en simulador | [Docs Apple] |
 | `#Unique` | iOS 18.0, watchOS 11.0 | [Docs Apple] |
 | `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
