@@ -240,16 +240,19 @@ private struct WeekdayPicker: View {
                         // El círculo no crece: la letra se ve en grande al
                         // mantenerlo presionado (Large Content Viewer).
                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        // Sobre el círculo blanco, la letra va en el índigo del
-                        // vidrio (8:1); apagado, blanca como los presets.
-                        .foregroundStyle(isOn ? AnyShapeStyle(.orbita(.glassTint)) : AnyShapeStyle(.white))
+                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: OrbitaSpace.minControl)
-                        .background {
-                            if isOn { Circle().fill(.white) }
+                        // Igual que los presets: el elegido lleva contorno
+                        // blanco. El apagado, además, se ve más tenue.
+                        .overlay {
+                            if isOn {
+                                Circle().strokeBorder(.white, lineWidth: OrbitaSpace.selectedBorder)
+                            }
                         }
                 }
                 .glassControl(onSky: true, in: Circle())
                 .buttonStyle(.orbitaPress)
+                .opacity(isOn ? 1 : ScheduleEditorMetrics.offDayOpacity)
                 .accessibilityLabel(Text(verbatim: WeekdayFormat.name(weekday)))
                 .accessibilityAddTraits(isOn ? .isSelected : [])
                 .accessibilityShowsLargeContentViewer {
@@ -264,5 +267,7 @@ private struct WeekdayPicker: View {
 private enum ScheduleEditorMetrics {
     /// "Guardar" cuando no se puede guardar.
     static let disabledOpacity: Double = 0.5
+    /// Un día apagado: tenue, pero todavía se lee la letra.
+    static let offDayOpacity: Double = 0.55
     static let newID = UUID(uuidString: "00000000-0000-0000-0000-0000000000E0")!
 }
