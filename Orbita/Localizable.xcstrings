@@ -964,26 +964,26 @@
         }
       }
     },
-    "Tu primer ayuno empieza hoy a las %@. Lo puedes cambiar cuando quieras." : {
+    "Tu primer ayuno empieza hoy a las %@. Aplica todos los días; después puedes poner horarios distintos por día en Horarios." : {
       "comment" : "Onboarding: el primer ayuno es hoy; %@ es la hora",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your first fast starts today at %@. You can change it anytime."
+            "value" : "Your first fast starts today at %@. It applies every day; later you can set different schedules per day in Schedules."
           }
         }
       }
     },
-    "Tu primer ayuno empieza mañana a las %@. Lo puedes cambiar cuando quieras." : {
+    "Tu primer ayuno empieza mañana a las %@. Aplica todos los días; después puedes poner horarios distintos por día en Horarios." : {
       "comment" : "Onboarding: el primer ayuno es mañana; %@ es la hora",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your first fast starts tomorrow at %@. You can change it anytime."
+            "value" : "Your first fast starts tomorrow at %@. It applies every day; later you can set different schedules per day in Schedules."
           }
         }
       }
