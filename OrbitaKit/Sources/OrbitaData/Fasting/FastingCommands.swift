@@ -39,6 +39,12 @@ public enum FastCommandError: Error, Sendable, Equatable {
     case skipped
     /// Un horario sin ningún día de la semana.
     case noWeekdays
+    /// No existe un horario con ese id.
+    case scheduleNotFound
+    /// Comparte días con otro horario activo (D-027).
+    case scheduleConflict
+    /// Es el único horario: la app siempre tiene uno (D-004).
+    case lastSchedule
 }
 
 /// Qué cambió al asentar.

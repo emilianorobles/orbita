@@ -132,8 +132,8 @@ struct OnboardingView: View {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: .now)
         let nowMinute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         return nowMinute < selection.startMinute
-            ? Text("Tu primer ayuno empieza hoy a las \(time). Lo puedes cambiar cuando quieras.")
-            : Text("Tu primer ayuno empieza mañana a las \(time). Lo puedes cambiar cuando quieras.")
+            ? Text("Tu primer ayuno empieza hoy a las \(time). Aplica todos los días; después puedes poner horarios distintos por día en Horarios.")
+            : Text("Tu primer ayuno empieza mañana a las \(time). Aplica todos los días; después puedes poner horarios distintos por día en Horarios.")
     }
 
     private var errorDetail: Text {

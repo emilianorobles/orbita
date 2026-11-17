@@ -19,6 +19,23 @@
         }
       }
     },
+    "Abre el editor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the editor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el editor"
+          }
+        }
+      }
+    },
     "Activa un horario para volver a ayunar." : {
       "comment" : "Hoy sin horario activo",
       "extractionState" : "manual",
@@ -39,6 +56,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn On Notifications"
+          }
+        }
+      }
+    },
+    "Agregar horario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add schedule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar horario"
           }
         }
       }
@@ -115,6 +149,57 @@
         }
       }
     },
+    "Borrar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        }
+      }
+    },
+    "Borrar horario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete schedule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar horario"
+          }
+        }
+      }
+    },
+    "Cada día de la semana puede tener un horario. Toca uno para cambiarlo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each day of the week can have one schedule. Tap one to change it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada día de la semana puede tener un horario. Toca uno para cambiarlo."
+          }
+        }
+      }
+    },
     "Cada hora extra cuenta. Terminar no quita nada." : {
       "comment" : "Hoy, horas extra",
       "extractionState" : "manual",
@@ -123,6 +208,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every extra hour counts. Ending takes nothing away."
+          }
+        }
+      }
+    },
+    "Cancelar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "Choca con %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicts with %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choca con %@"
           }
         }
       }
@@ -151,6 +270,57 @@
         }
       }
     },
+    "De %@ a %@, %@ de ayuno. %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@, %3$@ of fasting. %4$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@, %3$@ de ayuno. %4$@."
+          }
+        }
+      }
+    },
+    "Desliza un horario hacia la izquierda para borrarlo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe a schedule to the left to delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza un horario hacia la izquierda para borrarlo."
+          }
+        }
+      }
+    },
+    "Editar horario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit schedule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar horario"
+          }
+        }
+      }
+    },
     "El %@ a las %@" : {
       "comment" : "Día de la semana y hora, por ejemplo El lunes a las 20:00",
       "extractionState" : "manual",
@@ -169,6 +339,57 @@
         }
       }
     },
+    "El ayuno de %@ del día anterior todavía no termina: el del %@ de este horario empieza %@ más tarde." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The previous day's fast from %1$@ is still running: this schedule's %2$@ fast starts %3$@ later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayuno de %1$@ del día anterior todavía no termina: el del %2$@ de este horario empieza %3$@ más tarde."
+          }
+        }
+      }
+    },
+    "El ayuno que ya está corriendo no cambia. Lo nuevo aplica desde el siguiente." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fast that's already running doesn't change. Changes apply from the next one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayuno que ya está corriendo no cambia. Lo nuevo aplica desde el siguiente."
+          }
+        }
+      }
+    },
+    "Elige al menos un día" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick at least one day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige al menos un día"
+          }
+        }
+      }
+    },
     "Empezar" : {
       "comment" : "Onboarding, bienvenida: botón principal",
       "extractionState" : "manual",
@@ -181,6 +402,23 @@
         }
       }
     },
+    "Este ayuno todavía no termina cuando toca el del %@ de %@: ese empieza %@ más tarde." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This fast is still running when the %1$@ fast from %2$@ is due: that one starts %3$@ later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ayuno todavía no termina cuando toca el del %1$@ de %2$@: ese empieza %3$@ más tarde."
+          }
+        }
+      }
+    },
     "Faltan" : {
       "comment" : "Hoy: encima de la cuenta regresiva del ayuno",
       "extractionState" : "manual",
@@ -189,6 +427,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time left"
+          }
+        }
+      }
+    },
+    "Guardar horario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save schedule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar horario"
+          }
+        }
+      }
+    },
+    "Horarios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedules"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horarios"
           }
         }
       }
@@ -277,6 +549,23 @@
         }
       }
     },
+    "Listo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
+          }
+        }
+      }
+    },
     "Llevas" : {
       "comment" : "Hoy, horas extra: encima del tiempo que llevas",
       "extractionState" : "manual",
@@ -321,6 +610,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Llevas %1$@ de %2$@. Seguirás después de la meta."
+          }
+        }
+      }
+    },
+    "Los dos tienen %@. Un día solo puede tener un horario: quítalo de uno de los dos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both include %@. A day can only have one schedule: remove it from one of them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dos tienen %@. Un día solo puede tener un horario: quítalo de uno de los dos."
           }
         }
       }
@@ -423,6 +729,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your schedule couldn't be saved"
+          }
+        }
+      }
+    },
+    "Nombre del horario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del horario"
+          }
+        }
+      }
+    },
+    "Nuevo horario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New schedule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo horario"
           }
         }
       }
@@ -583,6 +923,23 @@
         }
       }
     },
+    "Todos los días ya tienen horario. Para agregar otro, quita días de alguno." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every day already has a schedule. To add another, remove days from one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los días ya tienen horario. Para agregar otro, quita días de alguno."
+          }
+        }
+      }
+    },
     "Tu ayuno empieza en" : {
       "comment" : "Hoy en ventana: encima de la cuenta regresiva",
       "extractionState" : "manual",
@@ -607,26 +964,26 @@
         }
       }
     },
-    "Tu primer ayuno empieza hoy a las %@. Lo puedes cambiar cuando quieras." : {
+    "Tu primer ayuno empieza hoy a las %@. Aplica todos los días; después puedes poner horarios distintos por día en Horarios." : {
       "comment" : "Onboarding: el primer ayuno es hoy; %@ es la hora",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your first fast starts today at %@. You can change it anytime."
+            "value" : "Your first fast starts today at %@. It applies every day; later you can set different schedules per day in Schedules."
           }
         }
       }
     },
-    "Tu primer ayuno empieza mañana a las %@. Lo puedes cambiar cuando quieras." : {
+    "Tu primer ayuno empieza mañana a las %@. Aplica todos los días; después puedes poner horarios distintos por día en Horarios." : {
       "comment" : "Onboarding: el primer ayuno es mañana; %@ es la hora",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your first fast starts tomorrow at %@. You can change it anytime."
+            "value" : "Your first fast starts tomorrow at %@. It applies every day; later you can set different schedules per day in Schedules."
           }
         }
       }
@@ -679,6 +1036,23 @@
         }
       }
     },
+    "Tus ayunos pasados se quedan en tu historial." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your past fasts stay in your history."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus ayunos pasados se quedan en tu historial."
+          }
+        }
+      }
+    },
     "Un aviso cuando empieza tu ayuno y otro cuando abre tu ventana de comida. Los puedes cambiar en Ajustes." : {
       "comment" : "Onboarding, para qué son los avisos",
       "extractionState" : "manual",
@@ -687,6 +1061,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One when your fast starts and one when your eating window opens. You can change them in Settings."
+          }
+        }
+      }
+    },
+    "Un ayuno se recorta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fast gets trimmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ayuno se recorta"
+          }
+        }
+      }
+    },
+    "Un horario sin días no se puede guardar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A schedule with no days can't be saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un horario sin días no se puede guardar."
           }
         }
       }
@@ -735,6 +1143,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nights"
+          }
+        }
+      }
+    },
+    "¿Borrar %@?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar %@?"
           }
         }
       }

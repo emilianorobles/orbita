@@ -78,6 +78,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-066 | Dial del horario: geometría pura, gesto sobre el aro y VoiceOver | Aceptada (#14, 2026-11-14) |
 | D-067 | Onboarding: lo decide la base, tres pasos y el horario al final | Aceptada (#15, 2026-11-14) |
 | D-068 | Hoy: estado puro cada segundo, "Sigo ayunando" la primera hora y dial de solo lectura | Aceptada (#17, 2026-11-14) |
+| D-069 | Editor de horarios: conflicto que no se guarda, recorte que solo avisa y cambios desde ahora | Aceptada (#16, 2026-11-17) |
 
 ---
 
@@ -663,6 +664,21 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
   10. **Horas extra como estela dorada** (2026-11-16, tras probar en device): el arco sigue después de la meta, a casi la mitad del grosor del ayuno, y pasa de `fastGlow` a `sun` con el brillo del sol, como una cola detrás de él. Se eligió entre cuatro versiones comparadas en la pantalla real. Reemplaza el "arco punteado" del brief I.8 y del export (`docs/design/README.md`, desviación 3).
 - **Descartado:** programar un temporizador para cada transición (más código y se desfasa si la app se suspende); animar los colores del `MeshGradient` (no documentado); reusar `ScheduleDial` con una opción de solo lectura (mezcla el gesto y VoiceOver de edición con la lectura); ofrecer "Sigo ayunando" durante toda la ventana desde Hoy (permitiría marcar horas extra muchas horas después, sin saber si fueron ciertas, D-041); leer los segundos con VoiceOver (cambian sin parar); para las horas extra, los puntos del diseño (se veían básicos), un segmento por hora que se llena y una estrella por hora cumplida (cuentan horas, pero recargan el aro; las horas ya van en el texto del centro) y un segundo aro por fuera (no hay espacio sin achicar el dial).
 - **Consecuencias:** #16 verá sus cambios en Hoy al volver a la pestaña. #18 (Ayuno) reusa `TodayState` y `TodayModel`. #22 reemplaza la lectura directa de `TodayModel` por el snapshot. Los días sin horario de un plan semanal (#16) hoy se ven como una ventana larga; si hace falta, se agrega un estado propio.
+
+### D-069 · Editor de horarios: conflicto que no se guarda, recorte que solo avisa y cambios desde ahora
+- **Fecha:** 2026-11-17. **Fuente:** #16. Lleva a código "Horarios" de brief I.8 y la regla de D-027.
+- **Contexto:** con varios horarios hay que decidir qué pasa cuando comparten días, cuando un ayuno pisa el del día siguiente y cuando se edita un horario con un ayuno corriendo. Tampoco existen todavía la pestaña Ayuno (#18) ni Ajustes (#55), donde el brief pone los horarios.
+- **Decisión:**
+  1. **`ScheduleRules` en `OrbitaCore`**, puro y con pruebas: `conflicts` (dos horarios activos comparten días) y `overlaps` (el ayuno de un día todavía no termina cuando empieza el del siguiente, de otro horario).
+  2. **El conflicto no se guarda** (D-027): el editor lo explica con un aviso y desactiva "Guardar", y los comandos lo rechazan con `scheduleConflict`. **El recorte sí se guarda:** el editor solo avisa cuál ayuno empieza más tarde y cuánto.
+  3. **Editar horas o días hace que el horario cuente desde ese momento** (`createdAt = now`), igual que uno nuevo. Así el cambio no inventa un ayuno que "ya empezó". El ayuno en curso y los pasados no cambian: están fijados o asentados (D-023, D-059). Cambiar solo el nombre no mueve nada.
+  4. **Borrar:** el último horario no se puede borrar (D-004, `lastSchedule`). Los ayunos del horario borrado se quedan en la historia. Pide confirmación.
+  5. **Interfaz:** una lista sobre fondo plano (nombre, horas y los siete días) y el editor sobre el cielo (nombre, `ScheduleDialEditor`, días y avisos). Se abre a pantalla completa (`fullScreenCover` [Docs Apple, iOS 14]) y la lista y el editor se intercambian en la misma vista. Un horario nuevo empieza con los días libres; si no quedan, no se ofrece agregar. En el editor, un día elegido lleva contorno blanco, como los presets, y uno apagado se ve tenue (tras probar en device: el relleno blanco se leía como "sin elegir"). En la lista, deslizar un horario hacia la izquierda ofrece borrarlo, con confirmación; por eso la lista es un `List` (`swipeActions` [Docs Apple, iOS 15]).
+  6. **Entrada temporal:** un botón "Horarios" en Hoy, hasta que existan #18 y #55. Al cerrar, Hoy vuelve a leer la base.
+  7. **Días de la semana:** letras y nombres vienen de `Calendar` (`veryShortStandaloneWeekdaySymbols`, `standaloneWeekdaySymbols` [Docs Apple]) en el orden de `firstWeekday`, no del String Catalog.
+  8. **Debug:** `ORBITA_SCHEDULES=<list|new|edit|conflict>` abre Horarios al iniciar y `ORBITA_SCHEDULES_DEMO` usa dos horarios falsos sin tocar la base.
+- **Descartado:** una hoja (`sheet`): arrastrar el dial hacia abajo la cerraría; `NavigationStack` con el editor empujado (el gesto de regresar compite con el dial, como en D-067); dejar guardar el conflicto y resolverlo después, como muestra el export (contradice D-027); un campo nuevo "vigente desde" en el modelo (obliga a migrar el esquema; `createdAt` ya significa "desde cuándo cuenta"); un interruptor para pausar horarios (nadie lo pidió; `isActive` queda para después); dejar la entrada solo en Debug (no se podría usar de verdad); un modo "Editar" para elegir y borrar varios horarios a la vez (hay siete como máximo, uno por día; deslizar alcanza).
+- **Consecuencias:** #18 y #55 mueven la entrada y quitan el botón de Hoy. #21 tiene que reprogramar los avisos al guardar o borrar un horario, y #22 publica después de estos comandos. Los días sin horario se ven en Hoy como una ventana larga hasta el siguiente ayuno.
 
 ---
 
