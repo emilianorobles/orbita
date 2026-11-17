@@ -18,6 +18,23 @@ public enum FastAdjustment: Hashable, Sendable {
     case endExtra(slotKey: String)
 }
 
+extension FastAdjustment: Identifiable {
+    /// Qué ajuste es y de qué ayuno, sin los datos que cambian cada segundo
+    /// (el crédito de "Terminar ahora"). Las vistas lo usan como identidad:
+    /// si cambiara cada segundo, SwiftUI reharía la fila y cerraría lo que
+    /// tenga abierto encima.
+    public var id: String {
+        switch self {
+        case .startedLate(let key, _, _): "startedLate-\(key)"
+        case .endNow(let key, _): "endNow-\(key)"
+        case .skip(let key): "skip-\(key)"
+        case .unskip(let key): "unskip-\(key)"
+        case .continuePastPlan(let key): "continuePastPlan-\(key)"
+        case .endExtra(let key): "endExtra-\(key)"
+        }
+    }
+}
+
 extension FastAdjustment {
     /// Los ajustes que aplican en `now`, en el orden en que se muestran.
     ///

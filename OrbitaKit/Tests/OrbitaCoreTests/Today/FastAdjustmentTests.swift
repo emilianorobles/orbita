@@ -42,6 +42,12 @@ struct FastAdjustmentTests {
         ])
     }
 
+    @Test("El id de Terminar ahora no cambia aunque avance el crédito")
+    func stableID() {
+        #expect(adjustments(at: at(10, 0))[1].id == adjustments(at: at(10, 0, 1))[1].id)
+        #expect(adjustments(at: at(10, 0))[1] != adjustments(at: at(10, 1))[1])
+    }
+
     @Test("Si ya empezaste más tarde, el crédito cuenta desde el inicio real")
     func startedLate() {
         let late = [record(.active, actualStart: at(9, 22))]

@@ -93,7 +93,7 @@ struct FastingView: View {
             }
             if !adjustments.isEmpty {
                 FastingCard(title: Text("Ajustar hoy")) {
-                    ForEach(Array(adjustments.enumerated()), id: \.element) { index, adjustment in
+                    ForEach(Array(adjustments.enumerated()), id: \.element.id) { index, adjustment in
                         if index > 0 { CardDivider() }
                         AdjustmentRow(adjustment: adjustment, state: state, now: now) { perform(adjustment) }
                             // En la fila y no en la pantalla: así la hoja sale
