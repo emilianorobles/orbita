@@ -66,14 +66,13 @@ struct RootView: View {
     }
 }
 
-/// Lo que ves con un horario. Pantalla temporal. En Debug muestra los catálogos de diseño (#3, #4), la
-/// prueba del modelo de datos (#13), el dial del horario (#14) y los
-/// spikes de Live Activity (#5), refresco en segundo plano (#8), Salud (#9),
-/// entrenamientos (#10) y notificaciones (#11), estos dos en "Más", para
-/// revisarlos en el iPhone; Hoy llega en #17.
+/// Lo que ves con un horario: Hoy (#17). Las tabs Ayuno, Comida y Progreso
+/// llegan en sus issues. En Debug, después de Hoy van los catálogos de diseño
+/// (#3, #4), la prueba del modelo de datos (#13), el dial del horario (#14) y
+/// los spikes (#5, #8 a #11), para revisarlos en el iPhone.
 private struct MainView: View {
     #if DEBUG
-    private enum DebugTab { case tokens, motion, data, dial, spike, refresh, health, workouts, notifications }
+    private enum DebugTab { case today, tokens, motion, data, dial, spike, refresh, health, workouts, notifications }
     /// En el simulador, `ORBITA_SPIKE_AUTORUN` abre directo la pestaña del S1 y
     /// `ORBITA_SPIKE_S7_AUTORUN`, la del S7, `ORBITA_DATA_AUTORUN`, la de Datos,
     /// y `ORBITA_DIAL`, la del dial.
@@ -83,13 +82,18 @@ private struct MainView: View {
         if environment[NotificationSpikeView.autorunKey] != nil { return .notifications }
         if environment[DataDebugView.autorunKey] != nil { return .data }
         if environment["ORBITA_DIAL"] != nil { return .dial }
-        return .tokens
+        return .today
     }()
     #endif
 
     var body: some View {
         #if DEBUG
         TabView(selection: $tab) {
+            Tab(value: DebugTab.today) {
+                TodayView()
+            } label: {
+                Label { Text("Hoy") } icon: { Image(systemName: "sun.and.horizon") }
+            }
             Tab(value: DebugTab.tokens) {
                 TokenCatalog()
             } label: {
@@ -137,8 +141,7 @@ private struct MainView: View {
             }
         }
         #else
-        Text("Órbita")
-            .font(.largeTitle)
+        TodayView()
         #endif
     }
 }

@@ -1,0 +1,64 @@
+import Foundation
+import Observation
+import OrbitaCore
+import OrbitaData
+
+/// Los datos de Hoy: la línea de tiempo que viene de la base y las acciones
+/// de la pantalla. El estado de cada segundo lo calcula `TodayState`.
+///
+/// Mientras no exista `StatePublisher` (#22), Hoy vuelve a leer la base
+/// después de cada comando. Ninguna vista publica nada (PLAN §7.1).
+@Observable
+final class TodayModel {
+    /// `nil` hasta la primera lectura o si la base no abre.
+    private(set) var timeline: FastingTimeline?
+    private(set) var isLoaded = false
+    /// Una acción falló: se muestra un aviso.
+    var actionFailed = false
+    /// Mientras corre una acción, sus botones se desactivan.
+    private(set) var isWorking = false
+
+    /// Asienta y lee la línea de tiempo. Al abrir, al volver a la app y en
+    /// cada cambio de fase: así el ayuno que empieza se fija (D-059).
+    func load() async {
+        defer { isLoaded = true }
+        #if DEBUG
+        if let name = TodayDemo.requested {
+            timeline = TodayDemo.timeline(for: name)
+            return
+        }
+        #endif
+        guard let commands = LocalStore.commands else { return }
+        let now = Moment.current()
+        _ = try? await commands.settle(now: now)
+        timeline = try? await commands.timeline(around: now)
+    }
+
+    /// "Sigo ayunando" (D-041).
+    func continuePastPlan(_ slotKey: String) async {
+        await run { try await $0.continuePastPlan(slotKey: slotKey, now: .current(), commandID: UUID()) }
+    }
+
+    /// "Terminar ayuno" después de las horas extra.
+    func endFast(_ slotKey: String) async {
+        await run { try await $0.endFast(slotKey: slotKey, at: .now, now: .current(), commandID: UUID()) }
+    }
+
+    /// "Ayunar hoy de todos modos": deshace "Hoy no ayuno".
+    func unskip(_ slotKey: String) async {
+        await run { try await $0.unskip(slotKey: slotKey, now: .current(), commandID: UUID()) }
+    }
+
+    private func run(_ command: (FastingCommands) async throws -> FastCommandOutcome) async {
+        guard !isWorking, let commands = LocalStore.commands else { return }
+        isWorking = true
+        actionFailed = false
+        do {
+            _ = try await command(commands)
+        } catch {
+            actionFailed = true
+        }
+        await load()
+        isWorking = false
+    }
+}
