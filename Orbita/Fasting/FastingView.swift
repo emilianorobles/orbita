@@ -12,7 +12,9 @@ struct FastingView: View {
 
     @State private var showsSchedules = false
     /// El ajuste que espera confirmación ("Terminar ahora", "Hoy no ayuno").
-    @State private var confirming: FastAdjustment?
+    /// Se guarda sin el crédito, que cambia cada segundo: así la hoja no se
+    /// cierra sola mientras la lees.
+    @State private var confirming: Confirmation?
     /// "Empecé más tarde": la hoja para elegir la hora.
     @State private var startedLate: StartedLateRequest?
     @State private var editsNote = false
@@ -50,15 +52,6 @@ struct FastingView: View {
                 Task { await model.startedLate(request.slotKey, at: start) }
             }
         }
-        .confirmationDialog(
-            confirmTitle,
-            isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
-            titleVisibility: .visible
-        ) {
-            confirmButtons
-        } message: {
-            confirmMessage
-        }
     }
 
     @ViewBuilder
@@ -68,16 +61,9 @@ struct FastingView: View {
                 .ignoresSafeArea()
             if let state, let timeline = model.timeline {
                 GeometryReader { geo in
-                    // El suelo sigue debajo de la barra de pestañas: sin esto
-                    // se ve una franja de cielo en la zona segura de abajo.
-                    Rectangle()
-                        .fill(.orbita(.background))
-                        .frame(height: geo.safeAreaInsets.bottom)
-                        .offset(y: geo.size.height)
-                        .accessibilityHidden(true)
                     ScrollView {
                         VStack(spacing: OrbitaSpace.l) {
-                            FastingHeader(state: state, now: now)
+                            FastingHeader(state: state, now: now) { showsSchedules = true }
                                 .padding(.horizontal, OrbitaSpace.marginWide)
                             panel(state: state, timeline: timeline, now: now)
                         }
@@ -110,6 +96,17 @@ struct FastingView: View {
                     ForEach(Array(adjustments.enumerated()), id: \.element) { index, adjustment in
                         if index > 0 { CardDivider() }
                         AdjustmentRow(adjustment: adjustment, state: state, now: now) { perform(adjustment) }
+                            // En la fila y no en la pantalla: así la hoja sale
+                            // junto a lo que tocaste [HIG Action sheets].
+                            .confirmationDialog(
+                                confirmTitle(adjustment),
+                                isPresented: confirmBinding(adjustment),
+                                titleVisibility: .visible
+                            ) {
+                                confirmButtons(adjustment)
+                            } message: {
+                                confirmMessage(adjustment)
+                            }
                     }
                 }
                 .disabled(model.isWorking)
@@ -126,11 +123,6 @@ struct FastingView: View {
                     ) { editsNote = true }
                 }
             }
-            FastingCard(title: Text("Tu semana")) {
-                CardRow(icon: "calendar", title: Text("Horarios"), detail: Text("Cuándo ayunas cada día")) {
-                    showsSchedules = true
-                }
-            }
         }
         .padding(.horizontal, OrbitaSpace.margin)
         .padding(.top, OrbitaSpace.l)
@@ -139,6 +131,15 @@ struct FastingView: View {
         // cielo debajo cuando hay pocas tarjetas.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .floorPanel()
+        // El suelo sigue por debajo del panel: al llegar al final y rebotar,
+        // o bajo la barra de pestañas, se ve suelo y no cielo.
+        .background(alignment: .bottom) {
+            Rectangle()
+                .fill(.orbita(.background))
+                .frame(height: FastingMetrics.overscroll)
+                .offset(y: FastingMetrics.overscroll)
+                .accessibilityHidden(true)
+        }
     }
 
     // MARK: - Reglas
@@ -175,7 +176,7 @@ struct FastingView: View {
             guard let duration = model.timeline.map({ TodayState.make(timeline: $0, now: .now) })?.occurrence?.plannedDuration else { return }
             startedLate = StartedLateRequest(slotKey: slotKey, earliest: earliest, current: current, plannedDuration: duration)
         case .endNow, .skip:
-            confirming = adjustment
+            confirming = Confirmation(adjustment)
         case .unskip(let slotKey):
             Task { await model.unskip(slotKey) }
         case .continuePastPlan(let slotKey):
@@ -185,16 +186,38 @@ struct FastingView: View {
         }
     }
 
-    private var confirmTitle: Text {
-        switch confirming {
+    /// Los ajustes que piden confirmación, sin datos que cambien cada segundo.
+    enum Confirmation: Equatable {
+        case endNow(String)
+        case skip(String)
+
+        init?(_ adjustment: FastAdjustment) {
+            switch adjustment {
+            case .endNow(let slotKey, _): self = .endNow(slotKey)
+            case .skip(let slotKey): self = .skip(slotKey)
+            default: return nil
+            }
+        }
+    }
+
+    private func confirmBinding(_ adjustment: FastAdjustment) -> Binding<Bool> {
+        let mine = Confirmation(adjustment)
+        return Binding(
+            get: { mine != nil && confirming == mine },
+            set: { if !$0, confirming == mine { confirming = nil } }
+        )
+    }
+
+    private func confirmTitle(_ adjustment: FastAdjustment) -> Text {
+        switch adjustment {
         case .skip: Text("¿Hoy no ayunas?")
         default: Text("¿Terminar tu ayuno ahora?")
         }
     }
 
     @ViewBuilder
-    private var confirmMessage: some View {
-        switch confirming {
+    private func confirmMessage(_ adjustment: FastAdjustment) -> some View {
+        switch adjustment {
         case .endNow(_, let credit):
             Text("Recibes crédito por el \(credit.formatted(.percent.precision(.fractionLength(0)))) de tu plan. Nada resta puntos.")
         case .skip:
@@ -205,8 +228,8 @@ struct FastingView: View {
     }
 
     @ViewBuilder
-    private var confirmButtons: some View {
-        switch confirming {
+    private func confirmButtons(_ adjustment: FastAdjustment) -> some View {
+        switch adjustment {
         case .endNow(let slotKey, _):
             Button {
                 Task { await model.endFast(slotKey) }
@@ -238,19 +261,36 @@ struct FastingView: View {
 private struct FastingHeader: View {
     let state: TodayState
     let now: Date
+    /// Abre Horarios: arriba a la derecha, siempre a la vista [HIG Toolbars].
+    let onSchedules: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: OrbitaSpace.m) {
-            VStack(alignment: .leading, spacing: OrbitaSpace.xs) {
-                Text("Ayuno")
-                    .orbitaText(.eyebrow)
-                    .onSkySecondary()
-                TodayView.title(for: state.status)
-                    .orbitaText(.title)
-                    .onSkyPrimary()
-                    .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .top, spacing: OrbitaSpace.m) {
+                VStack(alignment: .leading, spacing: OrbitaSpace.xs) {
+                    Text("Ayuno")
+                        .orbitaText(.eyebrow)
+                        .onSkySecondary()
+                    TodayView.title(for: state.status)
+                        .orbitaText(.title)
+                        .onSkyPrimary()
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onSchedules) {
+                    Image(systemName: "calendar")
+                        .font(.body.weight(.semibold))
+                        // Como los botones de barra del sistema: no crece con el
+                        // texto grande y se ve en grande al mantenerlo presionado.
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .foregroundStyle(.white)
+                        .frame(width: OrbitaSpace.minControl, height: OrbitaSpace.minControl)
+                }
+                .glassControl(onSky: true, in: Circle())
+                .buttonStyle(.orbitaPress)
+                .accessibilityLabel(Text("Horarios"))
+                .accessibilityShowsLargeContentViewer()
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
             if let occurrence = state.occurrence, isFasting {
                 FastingProgress(occurrence: occurrence, now: now)
@@ -328,10 +368,15 @@ private struct FastingProgress: View {
             .onSkyPrimary()
     }
 
+    /// Minutos completos, hacia abajo, igual que la cuenta de Hoy: con 24 min
+    /// 40 s dice "faltan 24 min", no 25.
     private func status(remaining: TimeInterval) -> Text {
-        let minutes = Int((abs(remaining) / 60).rounded(remaining > 0 ? .up : .down))
+        let minutes = Int(abs(remaining) / 60)
         let text = DialFormat.duration(minutes: minutes, width: .abbreviated)
-        return remaining > 0 ? Text("faltan \(text)") : Text("+\(text) extra")
+        if remaining > 0 {
+            return minutes == 0 ? Text("falta menos de 1 min") : Text("faltan \(text)")
+        }
+        return Text("+\(text) extra")
     }
 }
 
@@ -368,6 +413,8 @@ private struct HourBar: View {
 
 /// Medidas de la pestaña Ayuno que no son tokens generales.
 enum FastingMetrics {
+    /// Cuánto suelo hay debajo del panel para el rebote del scroll.
+    static let overscroll: CGFloat = 1000
     /// Alto de la barra de avance.
     static let bar: CGFloat = 10
     /// Marcas de cada hora sobre la barra.

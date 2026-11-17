@@ -406,23 +406,6 @@
         }
       }
     },
-    "Cuándo ayunas cada día" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you fast each day"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuándo ayunas cada día"
-          }
-        }
-      }
-    },
     "Cómo te sentiste, qué te ayudó o qué cambiarías." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1624,23 +1607,6 @@
         }
       }
     },
-    "Tu semana" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your week"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu semana"
-          }
-        }
-      }
-    },
     "Tu ventana abrió a las %@" : {
       "comment" : "Hoy, meta cumplida: hora en que abrió la ventana",
       "extractionState" : "manual",
@@ -1816,6 +1782,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "de %@"
+          }
+        }
+      }
+    },
+    "falta menos de 1 min" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "less than 1 min left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "falta menos de 1 min"
           }
         }
       }
