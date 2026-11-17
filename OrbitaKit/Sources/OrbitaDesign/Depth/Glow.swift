@@ -33,6 +33,13 @@ public enum Glow {
         return GlowSpec(radius: 4 + 2 * b, opacity: 0.7 + 0.1 * b)
     }
 
+    /// `glow.moon`: la luna de la respiración. Crece con lo iluminado y llega
+    /// al máximo al sostener (brief I.4).
+    public static func moon(brightness: Double) -> GlowSpec {
+        let b = min(max(brightness, 0), 1)
+        return GlowSpec(radius: 8 + 22 * b, opacity: 0.25 + 0.45 * b)
+    }
+
     /// Cuánto queda un resplandor con Increase Contrast (D-055).
     public static let increasedContrastFactor = 0.5
 }

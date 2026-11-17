@@ -189,4 +189,44 @@ struct BodyTimelineCard: View {
 enum FastingCardMetrics {
     /// Un hito al que todavía no llegas.
     static let pendingOpacity: Double = 0.6
+    /// La luna de la tarjeta "¿Momento difícil?", a tres cuartos.
+    static let cardMoon: Double = 0.75
+    static let cardMoonInset: CGFloat = 7
+}
+
+/// "¿Momento difícil?": la entrada a "Respira con la luna" mientras ayunas.
+struct HardMomentCard: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: OrbitaSpace.m) {
+                // Sobre un cielo nocturno chico: en modo claro la luna sola no
+                // se distinguiría del fondo de la tarjeta.
+                BreathMoon(fraction: FastingCardMetrics.cardMoon, waxing: true)
+                    .padding(FastingCardMetrics.cardMoonInset)
+                    .background(.orbita(.glassTint), in: RoundedRectangle(cornerRadius: FastingMetrics.iconRadius, style: .continuous))
+                    .frame(width: FastingMetrics.iconTile, height: FastingMetrics.iconTile)
+                VStack(alignment: .leading, spacing: OrbitaSpace.xxs) {
+                    Text("¿Momento difícil?")
+                        .orbitaText(.bodyEmphasized)
+                        .foregroundStyle(.orbita(.ink))
+                    Text("Respira con la luna: en 10 minutos el antojo casi siempre mengua.")
+                        .orbitaText(.footnote)
+                        .foregroundStyle(.orbita(.inkSecondary))
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.orbita(.inkSecondary))
+                    .accessibilityHidden(true)
+            }
+            .padding(OrbitaSpace.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .surfaceFlat()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.orbitaPress)
+    }
 }
