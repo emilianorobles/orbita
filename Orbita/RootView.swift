@@ -66,84 +66,113 @@ struct RootView: View {
     }
 }
 
-/// Lo que ves con un horario: Hoy (#17). Las tabs Ayuno, Comida y Progreso
-/// llegan en sus issues. En Debug, después de Hoy van los catálogos de diseño
-/// (#3, #4), la prueba del modelo de datos (#13), el dial del horario (#14) y
-/// los spikes (#5, #8 a #11), para revisarlos en el iPhone.
+/// Lo que ves con un horario: las pestañas Hoy (#17) y Ayuno (#18). Comida y
+/// Progreso llegan en sus issues. En Debug, después van los catálogos de
+/// diseño (#3, #4), la prueba del modelo de datos (#13), el dial del horario
+/// (#14) y los spikes (#5, #8 a #11), para revisarlos en el iPhone.
 private struct MainView: View {
-    #if DEBUG
-    private enum DebugTab { case today, tokens, motion, data, dial, spike, refresh, health, workouts, notifications }
-    /// En el simulador, `ORBITA_SPIKE_AUTORUN` abre directo la pestaña del S1 y
-    /// `ORBITA_SPIKE_S7_AUTORUN`, la del S7, `ORBITA_DATA_AUTORUN`, la de Datos,
-    /// y `ORBITA_DIAL`, la del dial.
-    @State private var tab: DebugTab = {
+    private enum MainTab: Hashable {
+        case today, fasting
+        #if DEBUG
+        case tokens, motion, data, dial, spike, refresh, health, workouts, notifications
+        #endif
+    }
+
+    /// Hoy y Ayuno leen la misma línea de tiempo: un ajuste en Ayuno se ve en
+    /// Hoy sin esperar.
+    @State private var model = TodayModel()
+    @State private var tab: MainTab = Self.initialTab
+
+    /// En el simulador, `ORBITA_TAB=fasting` abre la pestaña Ayuno,
+    /// `ORBITA_SPIKE_AUTORUN` la del S1, `ORBITA_SPIKE_S7_AUTORUN` la del S7,
+    /// `ORBITA_DATA_AUTORUN` la de Datos y `ORBITA_DIAL` la del dial.
+    private static var initialTab: MainTab {
+        #if DEBUG
         let environment = ProcessInfo.processInfo.environment
+        if environment["ORBITA_TAB"] == "fasting" || SchedulesDemo.requested != nil { return .fasting }
         if environment["ORBITA_SPIKE_AUTORUN"] != nil { return .spike }
         if environment[NotificationSpikeView.autorunKey] != nil { return .notifications }
         if environment[DataDebugView.autorunKey] != nil { return .data }
         if environment["ORBITA_DIAL"] != nil { return .dial }
+        #endif
         return .today
-    }()
-    #endif
+    }
 
     var body: some View {
-        #if DEBUG
         TabView(selection: $tab) {
-            Tab(value: DebugTab.today) {
-                TodayView()
+            Tab(value: MainTab.today) {
+                TodayView(model: model)
             } label: {
                 Label { Text("Hoy") } icon: { Image(systemName: "sun.and.horizon") }
             }
-            Tab(value: DebugTab.tokens) {
-                TokenCatalog()
+            Tab(value: MainTab.fasting) {
+                FastingView(model: model)
             } label: {
-                Label { Text(verbatim: "Tokens") } icon: { Image(systemName: "paintpalette") }
+                Label { Text("Ayuno") } icon: { Image(systemName: "timer") }
             }
-            Tab(value: DebugTab.motion) {
-                MotionCatalog()
-            } label: {
-                Label { Text(verbatim: "Movimiento") } icon: { Image(systemName: "waveform.path") }
-            }
-            Tab(value: DebugTab.data) {
-                DataDebugView()
-            } label: {
-                Label { Text(verbatim: "Datos") } icon: { Image(systemName: "cylinder") }
-            }
-            Tab(value: DebugTab.dial) {
-                DialDebugView()
-            } label: {
-                Label { Text(verbatim: "Dial") } icon: { Image(systemName: "clock") }
-            }
-            Tab(value: DebugTab.spike) {
-                LiveActivitySpikeView()
-            } label: {
-                Label { Text(verbatim: "Spike S1") } icon: { Image(systemName: "bolt.horizontal") }
-            }
-            Tab(value: DebugTab.refresh) {
-                RefreshSpikeView()
-            } label: {
-                Label { Text(verbatim: "Spike S4") } icon: { Image(systemName: "arrow.clockwise") }
-            }
-            Tab(value: DebugTab.health) {
-                HealthSpikeView()
-            } label: {
-                Label { Text(verbatim: "Spike S5") } icon: { Image(systemName: "heart") }
-            }
-            Tab(value: DebugTab.workouts) {
-                WorkoutSpikeView()
-            } label: {
-                Label { Text(verbatim: "Spike S6") } icon: { Image(systemName: "figure.run") }
-            }
-            Tab(value: DebugTab.notifications) {
-                NotificationSpikeView()
-            } label: {
-                Label { Text(verbatim: "Spike S7") } icon: { Image(systemName: "bell") }
-            }
+            #if DEBUG
+            toolTabs
+            spikeTabs
+            #endif
         }
-        #else
-        TodayView()
-        #endif
     }
+
+    #if DEBUG
+    // Un `TabView` admite hasta 10 pestañas escritas seguidas: las de Debug
+    // van en dos grupos aparte.
+    @TabContentBuilder<MainTab>
+    private var toolTabs: some TabContent<MainTab> {
+        Tab(value: MainTab.tokens) {
+            TokenCatalog()
+        } label: {
+            Label { Text(verbatim: "Tokens") } icon: { Image(systemName: "paintpalette") }
+        }
+        Tab(value: MainTab.motion) {
+            MotionCatalog()
+        } label: {
+            Label { Text(verbatim: "Movimiento") } icon: { Image(systemName: "waveform.path") }
+        }
+        Tab(value: MainTab.data) {
+            DataDebugView()
+        } label: {
+            Label { Text(verbatim: "Datos") } icon: { Image(systemName: "cylinder") }
+        }
+        Tab(value: MainTab.dial) {
+            DialDebugView()
+        } label: {
+            Label { Text(verbatim: "Dial") } icon: { Image(systemName: "clock") }
+        }
+    }
+
+    @TabContentBuilder<MainTab>
+    private var spikeTabs: some TabContent<MainTab> {
+        Tab(value: MainTab.spike) {
+            LiveActivitySpikeView()
+        } label: {
+            Label { Text(verbatim: "Spike S1") } icon: { Image(systemName: "bolt.horizontal") }
+        }
+        Tab(value: MainTab.refresh) {
+            RefreshSpikeView()
+        } label: {
+            Label { Text(verbatim: "Spike S4") } icon: { Image(systemName: "arrow.clockwise") }
+        }
+        Tab(value: MainTab.health) {
+            HealthSpikeView()
+        } label: {
+            Label { Text(verbatim: "Spike S5") } icon: { Image(systemName: "heart") }
+        }
+        Tab(value: MainTab.workouts) {
+            WorkoutSpikeView()
+        } label: {
+            Label { Text(verbatim: "Spike S6") } icon: { Image(systemName: "figure.run") }
+        }
+        Tab(value: MainTab.notifications) {
+            NotificationSpikeView()
+        } label: {
+            Label { Text(verbatim: "Spike S7") } icon: { Image(systemName: "bell") }
+        }
+    }
+    #endif
 }
 
 #Preview {

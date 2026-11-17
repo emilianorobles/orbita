@@ -17,6 +17,8 @@ final class TodayModel {
     var actionFailed = false
     /// Mientras corre una acción, sus botones se desactivan.
     private(set) var isWorking = false
+    /// La nota del ayuno que muestra la pestaña Ayuno (#18).
+    private(set) var note: String?
 
     /// Asienta y lee la línea de tiempo. Al abrir, al volver a la app y en
     /// cada cambio de fase: así el ayuno que empieza se fija (D-059).
@@ -42,6 +44,31 @@ final class TodayModel {
     /// "Terminar ayuno" después de las horas extra.
     func endFast(_ slotKey: String) async {
         await run { try await $0.endFast(slotKey: slotKey, at: .now, now: .current(), commandID: UUID()) }
+    }
+
+    /// "Empecé más tarde" (D-008): el fin se corre para conservar la duración.
+    func startedLate(_ slotKey: String, at start: Date) async {
+        await run { try await $0.startedLate(slotKey: slotKey, at: start, now: .current(), commandID: UUID()) }
+    }
+
+    /// "Hoy no ayuno" (D-007).
+    func skip(_ slotKey: String) async {
+        await run { try await $0.skip(slotKey: slotKey, now: .current(), commandID: UUID()) }
+    }
+
+    /// Guarda la nota del ayuno y la vuelve a leer.
+    func setNote(_ slotKey: String, _ text: String) async {
+        await run { try await $0.setNote(slotKey: slotKey, note: text, now: .current(), commandID: UUID()) }
+        await loadNote(for: slotKey)
+    }
+
+    /// Lee la nota del ayuno que muestra la pestaña Ayuno.
+    func loadNote(for slotKey: String?) async {
+        guard let slotKey, let commands = LocalStore.commands else {
+            note = nil
+            return
+        }
+        note = try? await commands.note(slotKey: slotKey)
     }
 
     /// "Ayunar hoy de todos modos": deshace "Hoy no ayuno".
