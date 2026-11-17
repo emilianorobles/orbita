@@ -5,7 +5,7 @@ import OrbitaCore
 /// Solo Debug: `ORBITA_TODAY_DEMO=<estado>` arma una línea de tiempo falsa
 /// alrededor de la hora actual, sin tocar la base, para revisar cada estado de
 /// Hoy en el simulador. Estados: `fasting`, `lastHour`, `goal`, `extra`,
-/// `window`, `first`, `rest`, `none`.
+/// `extraLong`, `window`, `first`, `rest`, `none`.
 enum TodayDemo {
     static let key = "ORBITA_TODAY_DEMO"
 
@@ -52,6 +52,9 @@ enum TodayDemo {
         case "goal": return make(schedule(startedAgo: sixteen + 20 * 60).0)
         case "extra":
             let (spec, start) = schedule(startedAgo: sixteen + 100 * 60)
+            return make(spec, records: [record(start: start, status: .active, continues: true)])
+        case "extraLong":
+            let (spec, start) = schedule(startedAgo: sixteen + 220 * 60)
             return make(spec, records: [record(start: start, status: .active, continues: true)])
         case "window": return make(schedule(startedAgo: sixteen + 3 * 3600).0)
         case "first": return make(schedule(startedAgo: -(6 * 3600 + 12 * 60), createdAt: now).0)

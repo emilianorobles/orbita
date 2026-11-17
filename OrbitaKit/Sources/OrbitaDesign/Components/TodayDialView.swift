@@ -6,7 +6,7 @@ import SwiftUI
 /// - Ayunando: la parte recorrida del arco brilla con `glow.arc` y el resto
 ///   queda al 28 % (`pendingOpacity`).
 /// - Ventana: el ayuno completo y la línea ámbar se llena hasta el siguiente.
-/// - Horas extra: un arco punteado después de la meta (brief I.8).
+/// - Horas extra: una estela dorada después de la meta (D-068).
 /// - El sol marca la hora actual.
 ///
 /// `center` es la cuenta regresiva. El dial en sí es decorativo para
@@ -86,19 +86,23 @@ public struct TodayDialView<Center: View>: View {
         }
     }
 
+    /// Horas extra: el arco sigue después de la meta y pasa de lila a dorado,
+    /// como una estela detrás del sol (D-068). Se dibuja desde las 3 en punto
+    /// y se gira a la meta, igual que el ayuno, para que el degradado vaya de
+    /// la meta a la punta.
     @ViewBuilder
     private func extra(radius: Double) -> some View {
         if dial.extraMinutes > 0 {
-            let start = dial.fastStartMinute + dial.fastMinutes
-            DialArc(fromMinute: start, toMinute: start + dial.extraMinutes, radius: radius)
+            let fraction = dial.extraMinutes / Double(DialGeometry.minutesPerDay)
+            Circle()
+                .trim(from: 0, to: fraction)
                 .stroke(
-                    .orbita(.fastGlow),
-                    style: StrokeStyle(
-                        lineWidth: ArcMetrics.thickness * DialMetrics.extraLineRatio,
-                        lineCap: .round,
-                        dash: [0, ArcMetrics.thickness * DialMetrics.extraDashRatio]
-                    )
+                    AngularGradient(colors: [.orbita(.fastGlow), .orbita(.sun)], center: .center, startAngle: .zero, endAngle: .degrees(360 * fraction)),
+                    style: StrokeStyle(lineWidth: ArcMetrics.thickness * DialMetrics.extraLineRatio, lineCap: .round)
                 )
+                .frame(width: radius * 2, height: radius * 2)
+                .rotationEffect(Self.rotation(forMinute: dial.fastStartMinute + dial.fastMinutes))
+                .glow(Glow.sun, color: .orbita(.sun))
         }
     }
 
@@ -112,3 +116,4 @@ public struct TodayDialView<Center: View>: View {
         .degrees(minute / Double(DialGeometry.minutesPerDay) * 360 - 90)
     }
 }
+

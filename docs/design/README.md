@@ -16,3 +16,4 @@ Secciones: Hoy · Ayuno (horarios e historial) · Resultado de la IA · Agua · 
 
 1. **Ayuno · Historial vacío** muestra el botón "Empezar un ayuno ahora". Ese botón no va en la app, porque solo se ayuna por horario fijo con arranque automático (D-004 y D-005). En ese estado vacío solo queda "Ver mi horario".
 2. **Valores sin datos** ("h promedio" en Ayuno y "min" en Ejercicio, con una raya larga en lugar del número) no cumplen la regla del proyecto, que prohíbe la raya larga. En la app ese estado se muestra con texto ("Sin datos aún") o con "0 h" / "0 min".
+3. **Hoy · horas extra** dibuja las horas extra como un arco punteado. En la app son una estela dorada que sigue al arco y pasa de lila a dorado (D-068).

@@ -203,7 +203,7 @@ Tabs: **Hoy · Ayuno · Comida · Progreso**. Ajustes desde Hoy (barra superior)
 | Pantalla | Estados |
 |---|---|
 | Hoy · día de descanso | Cielo de día sin dial de ayuno; "Hoy descansas, tu racha sigue". |
-| Hoy · ayuno cumplido y sigues | Al llegar a la meta el ayuno queda completo (arco lleno). Las horas extra solo cuentan si la persona toca **"Sigo ayunando"**; después se ve un arco punteado de horas extra (+10 XP por hora, tope 40). |
+| Hoy · ayuno cumplido y sigues | Al llegar a la meta el ayuno queda completo (arco lleno). Las horas extra solo cuentan si la persona toca **"Sigo ayunando"**; después el arco sigue como una estela dorada de horas extra (+10 XP por hora, tope 40; D-068). |
 | Horarios (varios) | Lista de horarios con días; aviso de conflicto si dos se enciman. |
 | Historial de ayunos | Semana a semana, detalle con nota, gráfica de 7 y 30 días. Vacío. |
 | Resultado de la IA | Platillo, porción, kcal, macros, ingredientes con emoji, editar y reanalizar. Estados: analizando, error de red, rechazo, foto ilegible. |

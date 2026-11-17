@@ -29,10 +29,9 @@ public enum DialMetrics {
     /// Números cada 3 h: 11 pt tabulares (brief I.3).
     public static let labelSize: Double = 11
 
-    /// Horas extra en Hoy: puntos del grosor de la línea de la ventana,
-    /// separados por medio grosor del arco (brief I.8, "arco punteado").
+    /// Horas extra en Hoy: la estela dorada mide casi la mitad del arco, para
+    /// que el ayuno cumplido siga siendo lo principal (D-068).
     public static let extraLineRatio: Double = 0.45
-    public static let extraDashRatio: Double = 0.75
 
     /// Radio del aro (al centro del grosor) en un dial de `side` puntos.
     public static func radius(side: Double) -> Double {

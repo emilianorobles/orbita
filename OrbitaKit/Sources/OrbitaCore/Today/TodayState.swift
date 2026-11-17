@@ -110,7 +110,7 @@ public struct TodayDial: Equatable, Sendable {
     public var fastMinutes: Double
     /// Parte recorrida del arco, de 0 a 1. El resto se ve al 28 %.
     public var fastProgress: Double
-    /// Horas extra después de la meta (arco punteado).
+    /// Horas extra después de la meta (la estela dorada).
     public var extraMinutes: Double
     /// Inicio y largo de la línea de la ventana.
     public var windowStartMinute: Double
