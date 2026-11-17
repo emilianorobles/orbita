@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "es",
   "strings" : {
+    "%@ de %@. De %@ a %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@. From %3$@ to %4$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@. De %3$@ a %4$@."
+          }
+        }
+      }
+    },
+    "%lld de %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "%lld horas de ayuno y %lld de ventana" : {
       "comment" : "Preset del dial, para VoiceOver: 16 horas de ayuno y 8 de ventana",
       "extractionState" : "manual",
@@ -15,6 +49,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld horas de ayuno y %2$lld de ventana"
+          }
+        }
+      }
+    },
+    "+%@ extra" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ extra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ extra"
           }
         }
       }
@@ -77,6 +128,23 @@
         }
       }
     },
+    "Agregar una nota" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a note"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar una nota"
+          }
+        }
+      }
+    },
     "Ahora no" : {
       "comment" : "Onboarding, paso de avisos: termina sin pedir el permiso",
       "extractionState" : "manual",
@@ -85,6 +153,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not Now"
+          }
+        }
+      }
+    },
+    "Ajustar hoy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar hoy"
           }
         }
       }
@@ -145,6 +230,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You fasted"
+          }
+        }
+      }
+    },
+    "Ayuno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuno"
+          }
+        }
+      }
+    },
+    "Ayuno cumplido. Lo que siga es extra." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast complete. Anything after is extra."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuno cumplido. Lo que siga es extra."
+          }
+        }
+      }
+    },
+    "Bajan la insulina y el azúcar en sangre." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insulin and blood sugar go down."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajan la insulina y el azúcar en sangre."
           }
         }
       }
@@ -270,6 +406,23 @@
         }
       }
     },
+    "Cómo te sentiste, qué te ayudó o qué cambiarías." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you felt, what helped, or what you'd change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo te sentiste, qué te ayudó o qué cambiarías."
+          }
+        }
+      }
+    },
     "De %@ a %@, %@ de ayuno. %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -287,6 +440,23 @@
         }
       }
     },
+    "Deshace el día de descanso." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undoes the rest day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshace el día de descanso."
+          }
+        }
+      }
+    },
     "Desliza un horario hacia la izquierda para borrarlo." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -300,6 +470,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desliza un horario hacia la izquierda para borrarlo."
+          }
+        }
+      }
+    },
+    "Día de descanso: tu racha no se rompe." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest day: your streak doesn't break."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de descanso: tu racha no se rompe."
           }
         }
       }
@@ -373,6 +560,23 @@
         }
       }
     },
+    "El cuerpo deja de procesar tu última comida." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your body finishes processing your last meal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cuerpo deja de procesar tu última comida."
+          }
+        }
+      }
+    },
     "Elige al menos un día" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -390,6 +594,40 @@
         }
       }
     },
+    "Elige la hora de tu último bocado. El ayuno dura lo mismo, solo se mueve." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the time of your last bite. The fast lasts the same, it just moves."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la hora de tu último bocado. El ayuno dura lo mismo, solo se mueve."
+          }
+        }
+      }
+    },
+    "Empecé más tarde" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I started later"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empecé más tarde"
+          }
+        }
+      }
+    },
     "Empezar" : {
       "comment" : "Onboarding, bienvenida: botón principal",
       "extractionState" : "manual",
@@ -398,6 +636,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "Empieza tu ayuno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast begins"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza tu ayuno"
+          }
+        }
+      }
+    },
+    "Es un día de descanso: tu racha no se rompe. Lo puedes deshacer mientras dure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's a rest day: your streak doesn't break. You can undo it while it lasts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es un día de descanso: tu racha no se rompe. Lo puedes deshacer mientras dure."
           }
         }
       }
@@ -431,6 +703,40 @@
         }
       }
     },
+    "Guarda tus horas extra. Terminar no quita nada." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves your extra hours. Ending doesn't take anything away."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda tus horas extra. Terminar no quita nada."
+          }
+        }
+      }
+    },
+    "Guardar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
+          }
+        }
+      }
+    },
     "Guardar horario" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -444,6 +750,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar horario"
+          }
+        }
+      }
+    },
+    "Hora de inicio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de inicio"
           }
         }
       }
@@ -525,6 +848,23 @@
         }
       }
     },
+    "Hoy no ayuno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not fasting today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy no ayuno"
+          }
+        }
+      }
+    },
     "Intenta de nuevo." : {
       "comment" : "Detalle de un aviso de error",
       "extractionState" : "manual",
@@ -545,6 +885,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try again. If it keeps happening, restart the app."
+          }
+        }
+      }
+    },
+    "Las reservas de glucógeno van bajando." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glycogen stores are running low."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reservas de glucógeno van bajando."
           }
         }
       }
@@ -697,6 +1054,40 @@
         }
       }
     },
+    "Mueve el inicio a tu último bocado real." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the start to your actual last bite."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve el inicio a tu último bocado real."
+          }
+        }
+      }
+    },
+    "Más grasa como energía" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More fat for energy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más grasa como energía"
+          }
+        }
+      }
+    },
     "Nivel %lld" : {
       "comment" : "VoiceOver del nivel en el encabezado",
       "extractionState" : "manual",
@@ -750,6 +1141,23 @@
         }
       }
     },
+    "Nota de este ayuno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note for this fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota de este ayuno"
+          }
+        }
+      }
+    },
     "Nuevo horario" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -781,6 +1189,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paso %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Qué pasa en tu cuerpo · aproximado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's happening in your body · approximate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué pasa en tu cuerpo · aproximado"
           }
         }
       }
@@ -823,6 +1248,74 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Recibes crédito por %@ (%@)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You get credit for %1$@ (%2$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibes crédito por %1$@ (%2$@)."
+          }
+        }
+      }
+    },
+    "Recibes crédito por el %@ de tu plan. Nada resta puntos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You get credit for %@ of your plan. Nothing takes points away."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibes crédito por el %@ de tu plan. Nada resta puntos."
+          }
+        }
+      }
+    },
+    "Seguir ayunando" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep fasting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir ayunando"
+          }
+        }
+      }
+    },
+    "Si no has comido desde tu meta, las horas extra cuentan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you haven't eaten since your goal, the extra hours count."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no has comido desde tu meta, las horas extra cuentan."
           }
         }
       }
@@ -887,6 +1380,23 @@
         }
       }
     },
+    "Son tiempos típicos; cada cuerpo va a su ritmo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are typical times; every body has its own pace."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son tiempos típicos; cada cuerpo va a su ritmo."
+          }
+        }
+      }
+    },
     "Te avisamos cuando cambie tu día" : {
       "comment" : "Onboarding, título del paso de avisos",
       "extractionState" : "manual",
@@ -911,6 +1421,40 @@
         }
       }
     },
+    "Termina la digestión" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digestion ends"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la digestión"
+          }
+        }
+      }
+    },
+    "Terminar ahora" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar ahora"
+          }
+        }
+      }
+    },
     "Terminar ayuno" : {
       "comment" : "Botón: termina las horas extra",
       "extractionState" : "manual",
@@ -919,6 +1463,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "End Fast"
+          }
+        }
+      }
+    },
+    "Todavía no llegas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not reached yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no llegas"
           }
         }
       }
@@ -952,6 +1513,23 @@
         }
       }
     },
+    "Tu ayuno terminará a las %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast will end at %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno terminará a las %@."
+          }
+        }
+      }
+    },
     "Tu día tiene una órbita. Vamos a darle forma." : {
       "comment" : "Onboarding, bienvenida (brief I.8)",
       "extractionState" : "manual",
@@ -960,6 +1538,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your day has an orbit. Let's give it shape."
+          }
+        }
+      }
+    },
+    "Tu meta de hoy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's goal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu meta de hoy"
           }
         }
       }
@@ -1020,6 +1615,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your window opened at %@"
+          }
+        }
+      }
+    },
+    "Tu última comida." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last meal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu última comida."
           }
         }
       }
@@ -1099,6 +1711,23 @@
         }
       }
     },
+    "Usas tus reservas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You use your reserves"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usas tus reservas"
+          }
+        }
+      }
+    },
     "Ventana abierta" : {
       "comment" : "Hoy: título durante la ventana de comida",
       "extractionState" : "manual",
@@ -1119,6 +1748,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ eating window"
+          }
+        }
+      }
+    },
+    "Ya llegaste" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reached"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya llegaste"
+          }
+        }
+      }
+    },
+    "de %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de %@"
+          }
+        }
+      }
+    },
+    "falta menos de 1 min" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "less than 1 min left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "falta menos de 1 min"
+          }
+        }
+      }
+    },
+    "faltan %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "faltan %@"
           }
         }
       }
@@ -1176,6 +1873,23 @@
         }
       }
     },
+    "¿Hoy no ayunas?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not fasting today?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hoy no ayunas?"
+          }
+        }
+      }
+    },
     "¿Sigues sin comer? Las horas extra también cuentan." : {
       "comment" : "Hoy, meta cumplida",
       "extractionState" : "manual",
@@ -1184,6 +1898,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Still not eating? Extra hours count too."
+          }
+        }
+      }
+    },
+    "¿Terminar tu ayuno ahora?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End your fast now?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Terminar tu ayuno ahora?"
           }
         }
       }

@@ -5,8 +5,8 @@ import SwiftUI
 /// Hoy (#17, brief I.8, D-068): el cielo según la fase, el dial con el sol
 /// en la hora actual y la cuenta regresiva. Se recalcula cada segundo.
 struct TodayView: View {
-    @State private var model = TodayModel()
-    @State private var showsSchedules = false
+    /// Compartido con la pestaña Ayuno: lo que cambias allá se ve aquí al instante.
+    let model: TodayModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -24,17 +24,7 @@ struct TodayView: View {
                     old == .fasting && new == .goalReached ? .goalReached : nil
                 }
         }
-        .task {
-            await model.load()
-            #if DEBUG
-            if SchedulesDemo.requested != nil { showsSchedules = true }
-            #endif
-        }
-        // A pantalla completa y no como hoja: arrastrar el dial hacia abajo
-        // cerraría la hoja. Al cerrar, Hoy vuelve a leer la base.
-        .fullScreenCover(isPresented: $showsSchedules, onDismiss: { Task { await model.load() } }) {
-            SchedulesView { showsSchedules = false }
-        }
+        .task { await model.load() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.load() } }
         }
@@ -64,7 +54,6 @@ struct TodayView: View {
                                 .padding(.vertical, OrbitaSpace.xl)
                         }
                         TodayActions(state: state, model: model, now: now)
-                        schedulesButton
                     }
                     .padding(.horizontal, OrbitaSpace.marginWide)
                     .padding(.bottom, OrbitaSpace.xl)
@@ -72,26 +61,6 @@ struct TodayView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
-    }
-
-    /// Entrada a Horarios mientras no existan la pestaña Ayuno (#18) ni
-    /// Ajustes (#55), que es donde van según el brief.
-    private var schedulesButton: some View {
-        Button {
-            showsSchedules = true
-        } label: {
-            Label {
-                Text("Horarios")
-            } icon: {
-                Image(systemName: "calendar")
-            }
-            .orbitaText(.bodyEmphasized)
-            .foregroundStyle(.white)
-            .padding(.horizontal, OrbitaSpace.l)
-            .frame(minHeight: OrbitaSpace.minControl)
-        }
-        .glassControl(onSky: true, in: RoundedRectangle(cornerRadius: OrbitaSpace.controlRadius, style: .continuous))
-        .buttonStyle(.orbitaPress)
     }
 
     // MARK: - Reglas de la pantalla

@@ -79,6 +79,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-067 | Onboarding: lo decide la base, tres pasos y el horario al final | Aceptada (#15, 2026-11-14) |
 | D-068 | Hoy: estado puro cada segundo, "Sigo ayunando" la primera hora y dial de solo lectura | Aceptada (#17, 2026-11-14) |
 | D-069 | Editor de horarios: conflicto que no se guarda, recorte que solo avisa y cambios desde ahora | Aceptada (#16, 2026-11-17) |
+| D-070 | Pestaña Ayuno: ajustes del día según el momento, hitos aproximados y nota | Aceptada (#18, 2026-11-17) |
 
 ---
 
@@ -679,6 +680,21 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
   8. **Debug:** `ORBITA_SCHEDULES=<list|new|edit|conflict>` abre Horarios al iniciar y `ORBITA_SCHEDULES_DEMO` usa dos horarios falsos sin tocar la base.
 - **Descartado:** una hoja (`sheet`): arrastrar el dial hacia abajo la cerraría; `NavigationStack` con el editor empujado (el gesto de regresar compite con el dial, como en D-067); dejar guardar el conflicto y resolverlo después, como muestra el export (contradice D-027); un campo nuevo "vigente desde" en el modelo (obliga a migrar el esquema; `createdAt` ya significa "desde cuándo cuenta"); un interruptor para pausar horarios (nadie lo pidió; `isActive` queda para después); dejar la entrada solo en Debug (no se podría usar de verdad); un modo "Editar" para elegir y borrar varios horarios a la vez (hay siete como máximo, uno por día; deslizar alcanza).
 - **Consecuencias:** #18 y #55 mueven la entrada y quitan el botón de Hoy. #21 tiene que reprogramar los avisos al guardar o borrar un horario, y #22 publica después de estos comandos. Los días sin horario se ven en Hoy como una ventana larga hasta el siguiente ayuno.
+
+### D-070 · Pestaña Ayuno: ajustes del día según el momento, hitos aproximados y nota
+- **Fecha:** 2026-11-17. **Fuente:** #18. Lleva a código "Ayuno · en curso" de brief I.8 y los ajustes de D-007, D-008 y D-041.
+- **Contexto:** los comandos de los ajustes ya existían (D-065) pero no tenían interfaz. Hay que decidir qué ajuste se ofrece en cada momento, qué se confirma y cómo se ve "qué pasa en tu cuerpo" sin hacer afirmaciones médicas.
+- **Decisión:**
+  1. **Barra de pestañas real:** Hoy y Ayuno (`TabView` con `Tab` [Docs Apple, iOS 18]); Comida y Progreso llegan con sus issues. Las dos comparten un `TodayModel`: un ajuste en Ayuno se ve en Hoy sin esperar.
+  2. **`FastAdjustment.available` en `OrbitaCore`**, puro y con pruebas, decide qué se ofrece a partir de `TodayState`: ayunando, "Empecé más tarde", "Terminar ahora" (con su crédito) y "Hoy no ayuno"; en horas extra, "Terminar ayuno"; en la ventana después de cumplir, "Sigo ayunando" durante toda la ventana (en Hoy solo la primera hora, D-068); antes de un ayuno que empieza hoy, "Hoy no ayuno" o deshacerlo; en día de descanso, "Ayunar hoy de todos modos". El ayuno de mañana no se puede saltar todavía.
+  3. **Se confirman** "Terminar ahora" y "Hoy no ayuno", porque cambian el registro del día; los demás corren al tocar. "Empecé más tarde" abre una hoja con la hora, limitada entre el inicio del plan y ahora, y dice a qué hora termina el ayuno.
+  4. **"Qué pasa en tu cuerpo":** `BodyTimeline` da los hitos (0, 4, 8 y 12 h, los del prototipo, y la meta del plan). La tarjeta dice "aproximado" y "cada cuerpo va a su ritmo"; sin XP hasta M3. Solo se muestra mientras ayunas.
+  5. **Nota:** `setNote` guarda hasta 280 letras en el registro del ayuno en curso o del que acaba de terminar. No cambia horas, crédito ni racha.
+  6. **Horarios** se abre con un botón de calendario arriba a la derecha, siempre a la vista, como los botones de barra [HIG Toolbars]; se quita el botón temporal de Hoy (D-069). La nota se queda como tarjeta porque muestra su texto. Tras probar en device: "faltan…" cuenta minutos completos hacia abajo, igual que Hoy; las confirmaciones van en cada fila para que salgan junto a lo que tocaste; el suelo sigue debajo del panel para que el rebote del scroll no muestre cielo.
+  7. **"Respira con la luna"** no tiene entrada todavía: la tarjeta "¿Momento difícil?" se agrega con #19.
+  8. **Debug:** `ORBITA_TAB=fasting` abre la pestaña; con `ORBITA_TODAY_DEMO` se ve cada estado.
+- **Descartado:** una tarjeta de "Momento difícil" que no hace nada; hitos después de las 12 h (el prototipo no los trae y serían afirmaciones sin revisar); marcar "Sigo ayunando" antes de llegar a la meta (el comando lo permite, pero nadie lo pidió); un modelo aparte para la pestaña (dos lecturas de la base que podrían no coincidir).
+- **Consecuencias:** #19 agrega su entrada aquí. #20 (historial) muestra y edita la nota de ayunos pasados. #22 reemplaza la lectura directa por el snapshot. #55 agrega otra entrada a Horarios desde Ajustes.
 
 ---
 
