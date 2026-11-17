@@ -332,7 +332,7 @@ public actor FastingCommands {
         return occurrence.pinnedAsActive()
     }
 
-    private func record(_ slotKey: String) throws -> FastRecord? {
+    func record(_ slotKey: String) throws -> FastRecord? {
         try modelContext.fetch(FetchDescriptor<FastRecord>(predicate: #Predicate { $0.slotKey == slotKey })).first
     }
 

@@ -212,4 +212,32 @@ struct ScheduleCommandsTests {
             return
         }
     }
+
+    // MARK: - Nota del ayuno (#18)
+
+    @Test("La nota se guarda en el ayuno en curso, se recorta y vacía se borra")
+    func note() async throws {
+        try await commands.createSchedule(name: "Mi horario", selection: sixteen, now: at(10))
+        try await commands.settle(now: at(21))
+        let key = try #require(try ModelContext(container).fetch(FetchDescriptor<FastRecord>()).first?.slotKey)
+
+        #expect(try await commands.note(slotKey: key) == nil)
+        #expect(try await commands.setNote(slotKey: key, note: "  Con hambre a las 9  ", now: at(21)) == .applied)
+        #expect(try await commands.note(slotKey: key) == "Con hambre a las 9")
+        #expect(try await commands.setNote(slotKey: key, note: "Con hambre a las 9", now: at(21, 5)) == .unchanged)
+
+        try await commands.setNote(slotKey: key, note: String(repeating: "a", count: 400), now: at(21, 10))
+        #expect(try await commands.note(slotKey: key)?.count == FastingCommands.noteLimit)
+
+        #expect(try await commands.setNote(slotKey: key, note: "   ", now: at(21, 15)) == .applied)
+        #expect(try await commands.note(slotKey: key) == nil)
+    }
+
+    @Test("Un ayuno que no ha empezado no admite nota")
+    func noteWithoutRecord() async throws {
+        try await commands.createSchedule(name: "Mi horario", selection: sixteen, now: at(10))
+        await #expect(throws: FastCommandError.occurrenceNotFound) {
+            try await commands.setNote(slotKey: "sched-nada", note: "Hola", now: at(11))
+        }
+    }
 }
