@@ -149,6 +149,23 @@
         }
       }
     },
+    "Borrar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        }
+      }
+    },
     "Borrar horario" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -266,6 +283,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De %1$@ a %2$@, %3$@ de ayuno. %4$@."
+          }
+        }
+      }
+    },
+    "Desliza un horario hacia la izquierda para borrarlo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe a schedule to the left to delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza un horario hacia la izquierda para borrarlo."
           }
         }
       }

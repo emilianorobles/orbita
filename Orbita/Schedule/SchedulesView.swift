@@ -23,6 +23,8 @@ struct SchedulesView: View {
 
     @State private var model = SchedulesModel()
     @State private var draft: ScheduleDraft?
+    /// El horario que se deslizó para borrar, mientras se confirma.
+    @State private var pendingDelete: ScheduleSummary?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -50,9 +52,12 @@ struct SchedulesView: View {
 
     // MARK: - Lista
 
+    /// Es un `List` y no un `ScrollView` porque deslizar una fila para borrar
+    /// (`swipeActions` [Docs Apple, iOS 15]) solo existe en las listas. Se le
+    /// quitan el fondo y los separadores para que se vean las tarjetas.
     private var list: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: OrbitaSpace.cardGap) {
+        List {
+            Group {
                 Text("Cada día de la semana puede tener un horario. Toca uno para cambiarlo.")
                     .orbitaText(.body)
                     .foregroundStyle(.orbita(.inkSecondary))
@@ -63,17 +68,63 @@ struct SchedulesView: View {
                         ScheduleRow(schedule: schedule)
                     }
                     .buttonStyle(.orbitaPress)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        // El último horario no se borra (D-004).
+                        if model.schedules.count > 1 {
+                            Button(role: .destructive) {
+                                pendingDelete = schedule
+                            } label: {
+                                Label {
+                                    Text("Borrar")
+                                } icon: {
+                                    Image(systemName: "trash")
+                                }
+                            }
+                        }
+                    }
                 }
-                // Va en el contenido y no en la barra: con texto grande
-                // taparía la lista.
+                if model.actionFailed {
+                    Notice(Text("No se pudo guardar el cambio"), detail: Text("Intenta de nuevo."))
+                }
                 if model.isLoaded, freeDays.isEmpty {
                     Text("Todos los días ya tienen horario. Para agregar otro, quita días de alguno.")
                         .orbitaText(.footnote)
                         .foregroundStyle(.orbita(.inkSecondary))
+                } else if model.isLoaded, model.schedules.count > 1 {
+                    Text("Desliza un horario hacia la izquierda para borrarlo.")
+                        .orbitaText(.footnote)
+                        .foregroundStyle(.orbita(.inkSecondary))
                 }
             }
-            .padding(.horizontal, OrbitaSpace.marginWide)
-            .padding(.bottom, OrbitaSpace.l)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(
+                top: OrbitaSpace.cardGap / 2,
+                leading: OrbitaSpace.marginWide,
+                bottom: OrbitaSpace.cardGap / 2,
+                trailing: OrbitaSpace.marginWide
+            ))
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .disabled(model.isWorking)
+        .confirmationDialog(
+            Text("¿Borrar \(pendingDelete.map { "«\($0.name)»" } ?? "")?"),
+            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive) {
+                if let id = pendingDelete?.id {
+                    Task { _ = await model.delete(id: id) }
+                }
+            } label: {
+                Text("Borrar horario")
+            }
+            Button(role: .cancel) {} label: {
+                Text("Cancelar")
+            }
+        } message: {
+            Text("Tus ayunos pasados se quedan en tu historial.")
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(.orbita(.background))
