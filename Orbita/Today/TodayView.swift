@@ -139,8 +139,12 @@ private struct TodayHeader: View {
 
     /// La racha y el nivel llegan con la gamificación (M3); por ahora en cero.
     private var badges: some View {
-        HStack(spacing: OrbitaSpace.m) {
+        // Alineadas por la etiqueta: "noches" y "nivel" en la misma línea
+        // aunque el texto crezca.
+        HStack(alignment: .lastTextBaseline, spacing: OrbitaSpace.m) {
             VStack(spacing: OrbitaSpace.xxs) {
+                // Misma altura que el planeta del nivel: así los números y las
+                // etiquetas de los dos quedan en la misma línea.
                 HStack(spacing: OrbitaSpace.xs) {
                     StarMarker(size: TodayMetrics.badgeIcon)
                     Text(0, format: .number)
@@ -148,6 +152,7 @@ private struct TodayHeader: View {
                         .monospacedDigit()
                         .onSkyPrimary()
                 }
+                .frame(minHeight: TodayMetrics.planet)
                 Text("noches")
                     .orbitaText(.eyebrow)
                     .onSkySecondary()
