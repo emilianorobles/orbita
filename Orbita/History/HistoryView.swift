@@ -39,7 +39,12 @@ struct HistoryView: View {
         // de regresar [Docs Apple: `toolbar(removing: .title)`, iOS 18].
         .toolbarTitleDisplayMode(.inline)
         .toolbar(removing: .title)
-        .task { await model.load() }
+        .task {
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["ORBITA_HISTORY_PERIOD"] == "30" { model.period = .month }
+            #endif
+            await model.load()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.load() } }
         }
