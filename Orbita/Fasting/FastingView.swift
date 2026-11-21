@@ -18,6 +18,7 @@ struct FastingView: View {
     /// "Empecé más tarde": la hoja para elegir la hora.
     @State private var startedLate: StartedLateRequest?
     @State private var editsNote = false
+    @State private var breathes = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -37,6 +38,7 @@ struct FastingView: View {
             await model.load()
             #if DEBUG
             if SchedulesDemo.requested != nil { showsSchedules = true }
+            if ProcessInfo.processInfo.environment[BreathView.demoKey] != nil { breathes = true }
             #endif
         }
         .onChange(of: scenePhase) { _, phase in
@@ -46,6 +48,10 @@ struct FastingView: View {
         // cerraría la hoja (D-069). Al cerrar se vuelve a leer la base.
         .fullScreenCover(isPresented: $showsSchedules, onDismiss: { Task { await model.load() } }) {
             SchedulesView { showsSchedules = false }
+        }
+        // Pantalla completa, sin pestañas (brief I.7).
+        .fullScreenCover(isPresented: $breathes) {
+            BreathView(model: model) { breathes = false }
         }
         .sheet(item: $startedLate) { request in
             StartedLateSheet(request: request) { start in
@@ -90,6 +96,9 @@ struct FastingView: View {
         return VStack(spacing: OrbitaSpace.cardGap) {
             if model.actionFailed {
                 Notice(Text("No se pudo guardar el cambio"), detail: Text("Intenta de nuevo."))
+            }
+            if BreathView.fastKey(state) != nil {
+                HardMomentCard { breathes = true }
             }
             if !adjustments.isEmpty {
                 FastingCard(title: Text("Ajustar hoy")) {

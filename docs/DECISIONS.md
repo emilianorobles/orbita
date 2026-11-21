@@ -80,6 +80,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-068 | Hoy: estado puro cada segundo, "Sigo ayunando" la primera hora y dial de solo lectura | Aceptada (#17, 2026-11-14) |
 | D-069 | Editor de horarios: conflicto que no se guarda, recorte que solo avisa y cambios desde ahora | Aceptada (#16, 2026-11-17) |
 | D-070 | Pestaña Ayuno: ajustes del día según el momento, hitos aproximados y nota | Aceptada (#18, 2026-11-17) |
+| D-071 | Respira con la luna: vibración que respira con Core Haptics, luna 3D que gira y agua como recordatorio | Aceptada (#19, 2026-11-17) |
 
 ---
 
@@ -695,6 +696,22 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
   8. **Debug:** `ORBITA_TAB=fasting` abre la pestaña; con `ORBITA_TODAY_DEMO` se ve cada estado.
 - **Descartado:** una tarjeta de "Momento difícil" que no hace nada; hitos después de las 12 h (el prototipo no los trae y serían afirmaciones sin revisar); marcar "Sigo ayunando" antes de llegar a la meta (el comando lo permite, pero nadie lo pidió); un modelo aparte para la pestaña (dos lecturas de la base que podrían no coincidir).
 - **Consecuencias:** #19 agrega su entrada aquí. #20 (historial) muestra y edita la nota de ayunos pasados. #22 reemplaza la lectura directa por el snapshot. #55 agrega otra entrada a Horarios desde Ajustes.
+
+### D-071 · Respira con la luna: vibración que respira con Core Haptics, luna 3D que gira y agua como recordatorio
+- **Fecha:** 2026-11-17. **Fuente:** #19. Lleva a código "Momento difícil" de brief I.4, I.8 y II.4 (estilo 2, fases de la luna) y el requisito de háptica del usuario en #19.
+- **Contexto:** la respiración guiada necesita una vibración que suba y baje con el aire, algo que `sensoryFeedback` no hace (solo da toques). El registro de agua todavía no existe (#35) y el XP llega en M3.
+- **Decisión:**
+  1. **Vibración con Core Haptics**, la única excepción a `sensoryFeedback` (PLAN §9.2): un `CHHapticEvent` `.hapticContinuous` de 14 s por ciclo y una `CHHapticParameterCurve` de `.hapticIntensityControl` por fase [Docs Apple, iOS 13; el evento continuo dura hasta 30 s y la curva interpola en línea recta]. Sube de 0.12 a 1 al inhalar, baja a 0.85 al sostener y a 0.12 al exhalar, con 9 puntos por fase sobre una curva con entrada y salida suaves y nitidez 0.15.
+  2. **La curva son datos puros** (`BreathHaptics`, en `OrbitaDesign`) con pruebas: fases seguidas, sin saltos, sube y baja, suave en los extremos. `BreathHapticPlayer` (solo iOS) la toca.
+  3. **Un patrón por ciclo**, que la vista arranca al empezar cada ciclo: la vibración va con la luna aunque un ciclo se retrase. El motor se arranca al entrar, se detiene al salir o al pasar a segundo plano, y se vuelve a arrancar tras `resetHandler` o `stoppedHandler`. Sin `supportsHaptics` quedan los toques `breathInhale` y `breathExhale` de respaldo; con Core Haptics esos toques no suenan, para no duplicar. Respeta el interruptor de háptica.
+  4. **La luna en 3D** (tras probar en device, 2026-11-21): una esfera con mares, cráteres grandes y campos de cráteres chicos que gira sobre sí misma, con la luz pegada a la luna. Media vuelta al inhalar (de su cara oscura a la iluminada, la luz entra por la derecha), quieta al sostener y la otra media vuelta al exhalar (queda iluminado el lado izquierdo), como pide el brief II.4. La dibuja un shader de Metal (`Moon.metal`) con `colorEffect` [Docs Apple, iOS 17], calculando la esfera y la luz en cada píxel; sin texturas ni descargas. La cara oscura se alcanza a ver con luz de la Tierra. El giro sigue la respiración con entrada y salida suaves; se dibuja cada cuadro con `TimelineView(.animation)`. Con Reduce Motion queda llena y quieta y solo cambia el texto de la fase.
+  5. **Pantalla completa** desde la tarjeta "¿Momento difícil?" de la pestaña Ayuno, solo mientras ayunas (brief I.7). Temporizador de 10 minutos con barra por minuto; al terminar, la luna queda llena y la vibración se detiene. Una estrella por ciclo ("lunas completas", hasta 8 dibujadas y el total en texto).
+  6. **"Romper el ayuno ahora"** abre su confirmación anclada al botón, con "Seguir respirando" como botón normal y no de cancelar: en la burbuja, iOS esconde el botón de cancelar y el usuario quería ver las dos opciones.
+  7. **"Tomar agua" es un recordatorio** que no guarda nada hasta que exista el registro de agua (#35). **"Ya pasó"** cierra. **"Romper el ayuno ahora"** pide confirmación sin juicio ("lo que ayunaste cuenta") y termina el ayuno con el mismo comando que "Terminar ahora".
+  8. **Debug:** `ORBITA_BREATH=<segundos>` abre la pantalla ya avanzada.
+- **Descartado:** la luna plana que solo se iluminaba (primera versión; el usuario pidió una luna real que gire); RealityKit o SceneKit con una textura de la Luna (hay que bajar o empaquetar una imagen, y una escena 3D completa es más pesada que un shader para una sola esfera); vibrar solo con toques al cambiar de fase (era el respaldo del catálogo del #4; el usuario pidió que la vibración respire); un solo patrón en bucle (`loopEnabled`) que podría desfasarse de la luna; animar la luna con SwiftUI entre fases (con `TimelineView` la luna y la vibración leen el mismo reloj); guardar agua en un modelo provisional antes de #35; XP por respiración antes de M3.
+- **[Por verificar]:** el límite de puntos por curva no está documentado; se usan 9 por fase. La intensidad exacta se afina en device.
+- **Consecuencias:** #35 conecta "Tomar agua" con el registro. #27 da los +10 XP por respiración completa (tope 2 al día). #52 lleva la respiración al watch con `increase` y `decrease` (D-056), porque Core Haptics no existe en watchOS.
 
 ---
 

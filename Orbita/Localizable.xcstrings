@@ -53,6 +53,47 @@
         }
       }
     },
+    "%lld lunas completas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld full moon"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld full moons"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld luna completa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lunas completas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "+%@ extra" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -281,6 +322,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bajan la insulina y el azúcar en sangre."
+          }
+        }
+      }
+    },
+    "Bien. Un vaso de agua ayuda a que el antojo pase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good. A glass of water helps the craving pass."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien. Un vaso de agua ayuda a que el antojo pase."
           }
         }
       }
@@ -526,6 +584,23 @@
         }
       }
     },
+    "El antojo suele haber menguado. ¿Cómo vas?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The craving has usually waned by now. How are you doing?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El antojo suele haber menguado. ¿Cómo vas?"
+          }
+        }
+      }
+    },
     "El ayuno de %@ del día anterior todavía no termina: el del %@ de este horario empieza %@ más tarde." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -691,6 +766,40 @@
         }
       }
     },
+    "Está bien. Lo que ayunaste cuenta y nada resta puntos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's okay. What you fasted counts and nothing takes points away."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está bien. Lo que ayunaste cuenta y nada resta puntos."
+          }
+        }
+      }
+    },
+    "Exhala" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathe out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exhala"
+          }
+        }
+      }
+    },
     "Faltan" : {
       "comment" : "Hoy: encima de la cuenta regresiva del ayuno",
       "extractionState" : "manual",
@@ -699,6 +808,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time left"
+          }
+        }
+      }
+    },
+    "Faltan %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan %@"
           }
         }
       }
@@ -865,6 +991,23 @@
         }
       }
     },
+    "Inhala" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathe in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhala"
+          }
+        }
+      }
+    },
     "Intenta de nuevo." : {
       "comment" : "Detalle de un aviso de error",
       "extractionState" : "manual",
@@ -971,6 +1114,40 @@
         }
       }
     },
+    "Llevas %@ · faltan %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ in · %2$@ to go"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevas %1$@ · faltan %2$@"
+          }
+        }
+      }
+    },
+    "Llevas %@ · ya pasaste tu meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in · you've passed your goal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevas %@ · ya pasaste tu meta"
+          }
+        }
+      }
+    },
     "Los dos tienen %@. Un día solo puede tener un horario: quítalo de uno de los dos." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1050,6 +1227,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My Schedule"
+          }
+        }
+      }
+    },
+    "Momento difícil" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hard moment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momento difícil"
           }
         }
       }
@@ -1175,6 +1369,23 @@
         }
       }
     },
+    "Pasaron 10 minutos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 minutes have passed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasaron 10 minutos"
+          }
+        }
+      }
+    },
     "Paso %lld de %lld" : {
       "comment" : "Onboarding: número de paso, por ejemplo Paso 2 de 3",
       "extractionState" : "manual",
@@ -1286,6 +1497,74 @@
         }
       }
     },
+    "Respira con la luna" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathe with the moon"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respira con la luna"
+          }
+        }
+      }
+    },
+    "Respira con la luna: en 10 minutos el antojo casi siempre mengua." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathe with the moon: in 10 minutes a craving almost always wanes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respira con la luna: en 10 minutos el antojo casi siempre mengua."
+          }
+        }
+      }
+    },
+    "Romper el ayuno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Break the fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Romper el ayuno"
+          }
+        }
+      }
+    },
+    "Romper el ayuno ahora" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Break the fast now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Romper el ayuno ahora"
+          }
+        }
+      }
+    },
     "Seguir ayunando" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1299,6 +1578,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir ayunando"
+          }
+        }
+      }
+    },
+    "Seguir respirando" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep breathing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir respirando"
           }
         }
       }
@@ -1397,6 +1693,23 @@
         }
       }
     },
+    "Sostén" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostén"
+          }
+        }
+      }
+    },
     "Te avisamos cuando cambie tu día" : {
       "comment" : "Onboarding, título del paso de avisos",
       "extractionState" : "manual",
@@ -1467,6 +1780,23 @@
         }
       }
     },
+    "Tiempo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo"
+          }
+        }
+      }
+    },
     "Todavía no llegas" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1497,6 +1827,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos los días ya tienen horario. Para agregar otro, quita días de alguno."
+          }
+        }
+      }
+    },
+    "Tomar agua" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drink water"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomar agua"
           }
         }
       }
@@ -1665,6 +2012,23 @@
         }
       }
     },
+    "Un antojo tiene fases como la luna: crece, llega a su punto y mengua en unos 10 minutos. Llena la luna al inhalar y déjala menguar al exhalar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A craving has phases like the moon: it grows, peaks and wanes in about 10 minutes. Fill the moon as you breathe in and let it wane as you breathe out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un antojo tiene fases como la luna: crece, llega a su punto y mengua en unos 10 minutos. Llena la luna al inhalar y déjala menguar al exhalar."
+          }
+        }
+      }
+    },
     "Un aviso cuando empieza tu ayuno y otro cuando abre tu ventana de comida. Los puedes cambiar en Ajustes." : {
       "comment" : "Onboarding, para qué son los avisos",
       "extractionState" : "manual",
@@ -1765,6 +2129,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya llegaste"
+          }
+        }
+      }
+    },
+    "Ya pasó" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's passed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya pasó"
           }
         }
       }
@@ -1886,6 +2267,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Hoy no ayunas?"
+          }
+        }
+      }
+    },
+    "¿Momento difícil?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hard moment?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Momento difícil?"
+          }
+        }
+      }
+    },
+    "¿Romper el ayuno ahora?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Break the fast now?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Romper el ayuno ahora?"
           }
         }
       }
