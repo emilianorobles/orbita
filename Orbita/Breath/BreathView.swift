@@ -95,7 +95,7 @@ struct BreathView: View {
             ScrollView {
                 VStack(spacing: OrbitaSpace.l) {
                     header
-                    BreathMoon(fraction: isDone || reduceMotion ? 1 : Self.moonFraction(breath), waxing: breath.phase == .inhale)
+                    MoonSphere(angle: isDone || reduceMotion ? MoonSphere.full : MoonSphere.angle(for: breath))
                         .frame(maxWidth: BreathMetrics.moonWidth)
                         .padding(.vertical, OrbitaSpace.m)
                     phaseLabel(isDone ? nil : breath.phase)
@@ -108,23 +108,6 @@ struct BreathView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .safeAreaBar(edge: .bottom) { actions(state: state, now: now) }
-        }
-        .confirmationDialog(Text("¿Romper el ayuno ahora?"), isPresented: $confirmsBreak, titleVisibility: .visible) {
-            if let key = Self.fastKey(state) {
-                Button {
-                    Task {
-                        await model.endFast(key)
-                        onClose()
-                    }
-                } label: {
-                    Text("Romper el ayuno")
-                }
-            }
-            Button(role: .cancel) {} label: {
-                Text("Seguir respirando")
-            }
-        } message: {
-            Text("Está bien. Lo que ayunaste cuenta y nada resta puntos.")
         }
     }
 
@@ -228,6 +211,28 @@ struct BreathView: View {
                 }
                 .buttonStyle(.plain)
                 .shadowOnSky()
+                // En el botón: así la burbuja sale junto a él y no al centro.
+                .confirmationDialog(Text("¿Romper el ayuno ahora?"), isPresented: $confirmsBreak, titleVisibility: .visible) {
+                    if let key = Self.fastKey(state) {
+                        Button {
+                            Task {
+                                await model.endFast(key)
+                                onClose()
+                            }
+                        } label: {
+                            Text("Romper el ayuno")
+                        }
+                    }
+                    // Sin `role: .cancel`: en la burbuja el sistema esconde el
+                    // botón de cancelar, y aquí queremos que se vea.
+                    Button {
+                        confirmsBreak = false
+                    } label: {
+                        Text("Seguir respirando")
+                    }
+                } message: {
+                    Text("Está bien. Lo que ayunaste cuenta y nada resta puntos.")
+                }
             }
         }
         .padding(.horizontal, OrbitaSpace.marginWide)
@@ -236,18 +241,6 @@ struct BreathView: View {
     }
 
     // MARK: - Reglas
-
-    /// Cuánto de la luna está iluminado: sube al inhalar, llena al sostener,
-    /// baja al exhalar. Con entrada y salida suaves.
-    static func moonFraction(_ breath: (phase: BreathCycle.Phase, progress: Double)) -> Double {
-        let t = breath.progress
-        let eased = t * t * (3 - 2 * t)
-        switch breath.phase {
-        case .inhale: return eased
-        case .hold: return 1
-        case .exhale: return 1 - eased
-        }
-    }
 
     /// El ayuno que "Romper el ayuno ahora" terminaría: solo si estás ayunando.
     static func fastKey(_ state: TodayState?) -> String? {

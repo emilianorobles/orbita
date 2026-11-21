@@ -189,8 +189,6 @@ struct BodyTimelineCard: View {
 enum FastingCardMetrics {
     /// Un hito al que todavía no llegas.
     static let pendingOpacity: Double = 0.6
-    /// La luna de la tarjeta "¿Momento difícil?", a tres cuartos.
-    static let cardMoon: Double = 0.75
     static let cardMoonInset: CGFloat = 7
 }
 
@@ -203,7 +201,7 @@ struct HardMomentCard: View {
             HStack(spacing: OrbitaSpace.m) {
                 // Sobre un cielo nocturno chico: en modo claro la luna sola no
                 // se distinguiría del fondo de la tarjeta.
-                BreathMoon(fraction: FastingCardMetrics.cardMoon, waxing: true)
+                MoonSphere(angle: MoonSphere.gibbous)
                     .padding(FastingCardMetrics.cardMoonInset)
                     .background(.orbita(.glassTint), in: RoundedRectangle(cornerRadius: FastingMetrics.iconRadius, style: .continuous))
                     .frame(width: FastingMetrics.iconTile, height: FastingMetrics.iconTile)
