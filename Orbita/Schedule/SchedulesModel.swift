@@ -57,6 +57,8 @@ final class SchedulesModel {
         do {
             _ = try await command(commands)
             await load()
+            // Un horario nuevo, editado o borrado cambia los avisos (#21, D-069).
+            Task { await ReminderSync.reconcile() }
             return true
         } catch {
             actionFailed = true
