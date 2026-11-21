@@ -426,6 +426,7 @@ Puedes ayunar con tu horario todos los días.
 - Tab Ayuno: ayuno en curso, ajustes del día, línea de "qué hace tu cuerpo", nota.
 - "Respira con la luna" (pantalla completa, háptica).
 - Historial de ayunos (semana a semana, detalle, gráfica de 7 y 30 días).
+  - **Implementado en #20 (D-073):** `FastHistory` y `PastFastEdit` en `OrbitaCore`; `history`, `editLimits`, `editFast`, `markNotFasted` y `markFasted` en `FastingCommands`. Se empuja desde Ayuno en un `NavigationStack`. Sin XP, estrella, agua ni respiraciones hasta M3 y M4.
 - Notificaciones locales del ayuno.
 
 ### M2 · Superficies del ayuno
