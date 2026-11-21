@@ -34,6 +34,10 @@ final class TodayModel {
         let now = Moment.current()
         _ = try? await commands.settle(now: now)
         timeline = try? await commands.timeline(around: now)
+        // Después de cada lectura y de cada ajuste: los avisos siguen a la
+        // base (#21). Corre aparte para no retrasar la pantalla. #22 lo
+        // cambia por `publish()`.
+        Task { await ReminderSync.reconcile() }
     }
 
     /// "Sigo ayunando" (D-041).

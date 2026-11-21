@@ -2,6 +2,10 @@ import SwiftUI
 
 @main
 struct OrbitaApp: App {
+    /// Registra el delegado de los avisos al arrancar (#21, D-072)
+    /// [Docs Apple: `UIApplicationDelegateAdaptor`, iOS 14].
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     #if DEBUG
     @Environment(\.scenePhase) private var scenePhase
 

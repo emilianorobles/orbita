@@ -464,6 +464,18 @@
         }
       }
     },
+    "Cumpliste tus %@. Tu ventana está abierta." : {
+      "comment" : "Aviso al terminar el ayuno: duración cumplida",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did your %@. Your window is open."
+          }
+        }
+      }
+    },
     "Cómo te sentiste, qué te ayudó o qué cambiarías." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -711,6 +723,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "Empieza a las %@. Cuando empieces, toca «Empecé más tarde»." : {
+      "comment" : "Aviso: hora de inicio del ayuno que todavía no empieza",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It starts at %@. When you start, tap “I started later.”"
           }
         }
       }
@@ -1848,6 +1872,24 @@
         }
       }
     },
+    "Tu ayuno de %@ empieza a las %@." : {
+      "comment" : "Aviso: duración del ayuno y hora de inicio",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %1$@ fast starts at %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno de %1$@ empieza a las %2$@."
+          }
+        }
+      }
+    },
     "Tu ayuno empieza en" : {
       "comment" : "Hoy en ventana: encima de la cuenta regresiva",
       "extractionState" : "manual",
@@ -1856,6 +1898,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your fast starts in"
+          }
+        }
+      }
+    },
+    "Tu ayuno termina a las %@." : {
+      "comment" : "Aviso: hora del fin del ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast ends at %@."
           }
         }
       }
@@ -1873,6 +1927,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu ayuno terminará a las %@."
+          }
+        }
+      }
+    },
+    "Tu ayuno todavía no empieza" : {
+      "comment" : "Aviso: tocaste «Empecé más tarde» antes del inicio",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast hasn't started yet"
           }
         }
       }
@@ -1950,6 +2016,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your first day"
+          }
+        }
+      }
+    },
+    "Tu ventana abre pronto" : {
+      "comment" : "Aviso 30 min antes de terminar el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your window opens soon"
           }
         }
       }
@@ -2225,6 +2303,18 @@
         }
       }
     },
+    "¡Ayuno completo!" : {
+      "comment" : "Aviso al terminar el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast complete!"
+          }
+        }
+      }
+    },
     "¿Borrar %@?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2360,6 +2450,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Final hour"
+          }
+        }
+      }
+    },
+    "Última llamada" : {
+      "comment" : "Aviso 30 min antes de empezar el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last call"
           }
         }
       }

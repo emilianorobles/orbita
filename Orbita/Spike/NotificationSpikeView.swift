@@ -15,6 +15,8 @@ struct NotificationSpikeView: View {
     @State private var entries: [SpikeLogEntry] = []
     @State private var status = "?"
     @State private var running = false
+    @State private var pending: [ReminderDebug.Row] = []
+    @State private var delivered: [ReminderDebug.Row] = []
 
     var body: some View {
         NavigationStack {
@@ -25,6 +27,38 @@ struct NotificationSpikeView: View {
                     Text(verbatim: "Estado")
                 } footer: {
                     Text(verbatim: "Cada prueba borra antes lo que dejó la anterior.")
+                }
+
+                Section {
+                    if pending.isEmpty {
+                        Text(verbatim: "Ninguno pendiente").foregroundStyle(.orbita(.inkSecondary))
+                    }
+                    ForEach(pending) { row in
+                        VStack(alignment: .leading, spacing: OrbitaSpace.xxs) {
+                            Text(verbatim: row.detail).orbitaText(.footnote)
+                            Text(verbatim: row.id)
+                                .orbitaText(.footnote)
+                                .foregroundStyle(.orbita(.inkSecondary))
+                        }
+                    }
+                    action("Reprogramar ahora") { await ReminderSync.reconcile() }
+                } header: {
+                    Text(verbatim: "Avisos de Órbita pendientes (#21)")
+                } footer: {
+                    Text(verbatim: "Cada vez que Órbita reprograma, la bitácora de abajo dice cuántos quedaron y cuál sigue.")
+                }
+
+                Section {
+                    if delivered.isEmpty {
+                        Text(verbatim: "Ninguno en el centro de notificaciones").foregroundStyle(.orbita(.inkSecondary))
+                    }
+                    ForEach(delivered) { row in
+                        Text(verbatim: row.detail).orbitaText(.footnote)
+                    }
+                } header: {
+                    Text(verbatim: "Avisos de Órbita que ya llegaron")
+                } footer: {
+                    Text(verbatim: "Si aquí aparece uno que no viste, sí llegó: lo silenció un Enfoque o el resumen programado.")
                 }
 
                 Section {
@@ -102,6 +136,8 @@ struct NotificationSpikeView: View {
     private func reload() async {
         entries = SpikeLog.notifications.read(in: AppGroup.containerURL())
         status = await NotificationSpike.authorizationStatus()
+        pending = await ReminderDebug.pending()
+        delivered = await ReminderDebug.delivered()
     }
 
     private static func label(_ kind: SpikeLogEntry.Kind) -> String {

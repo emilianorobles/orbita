@@ -286,6 +286,7 @@ Diseño:
 - Ventana móvil de **7 días** con un tope propio de **48** pendientes (D-064). iOS acepta 64 por app, pero al pasarse se queda con los **últimos programados**, no con los más próximos, y no da error (S7).
 - En cada `publish()`: `OrbitaCore` calcula el conjunto deseado con identificadores estables (tipo y fecha); el adaptador borra solo los nuestros que ya no van y programa los deseados encima (el mismo identificador reemplaza), del más lejano al más cercano y los que se repiten al final.
 - Antes de programar se lee el permiso; sin `.authorized`, `.provisional` o `.ephemeral` no se intenta (`add` fallaría).
+- **Implementado en #21 (D-072):** `FastReminderPlan` y `ReminderReconciler` en `OrbitaCore`; el adaptador `NotificationCenterScheduler` y el delegado en la app. Identificadores `orbita.fast.<tipo>.<slotKey>`. Un ayuno de horario sin asentar suena a la hora de reloj del lugar (`UNCalendarNotificationTrigger` sin zona); uno fijado o un plan de una vez, en su instante absoluto. Hasta #22 reprograma `ReminderSync.reconcile()`.
 - Mapa de avisos (P14):
 
 | Aviso | Quién lo da |
@@ -299,7 +300,7 @@ Diseño:
 | Racha en riesgo | Va dentro del aviso de "Última llamada" (no se manda aparte) |
 | Logro desbloqueado | Solo dentro de la app |
 
-- Las acciones de notificación ("Empecé más tarde", "Terminar ahora") llaman a los mismos comandos.
+- Las acciones de notificación llaman a los mismos comandos, sin abrir la app: "Empecé más tarde" en "Última llamada" y "Terminar ahora" en "Tu ventana abre pronto" (D-072).
 
 ### 7.5 App Intents (`OrbitaIntents`, D-029)
 
