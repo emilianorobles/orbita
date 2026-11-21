@@ -41,6 +41,9 @@ enum ReminderSync {
         _ = try? await commands.settle(now: now)
         guard let timeline = try? await commands.timeline(around: now) else { return }
         let reminders = FastReminderPlan.reminders(for: timeline, now: now.date)
-        await ReminderReconciler.reconcile(reminders, using: NotificationCenterScheduler())
+        let outcome = await ReminderReconciler.reconcile(reminders, using: NotificationCenterScheduler())
+        #if DEBUG
+        ReminderDebug.logPass(outcome, next: reminders.first)
+        #endif
     }
 }
