@@ -51,14 +51,24 @@ struct FastReminderPlanTests {
         #expect(later.map(\.id) == reminders.map(\.id))
     }
 
-    @Test("Con la Live Activity solo queda \"¡Ayuno completo!\"")
-    func liveActivityCovers() {
-        let reminders = FastReminderPlan.reminders(
-            for: Fixture.timeline([schedule]), now: noon,
-            options: .init(liveActivityCovers: true)
-        )
+    @Test("Con la Live Activity en todos los cambios solo queda \"¡Ayuno completo!\"")
+    func liveActivityCoversAll() {
+        let timeline = Fixture.timeline([schedule])
+        let all = Set(timeline.transitions(after: noon, limit: 40).map { LiveActivityPlan.Key(kind: $0.kind, date: $0.date) })
+        let reminders = FastReminderPlan.reminders(for: timeline, now: noon, options: .init(liveActivityCovers: all))
         #expect(reminders.count == 7)
         #expect(reminders.allSatisfy { $0.kind == .fastComplete })
+    }
+
+    @Test("La Live Activity cubre solo sus cambios: los siguientes avisan por notificación")
+    func liveActivityCoversSome() {
+        let timeline = Fixture.timeline([schedule])
+        let firstFour = timeline.transitions(after: noon, limit: 4).map { LiveActivityPlan.Key(kind: $0.kind, date: $0.date) }
+        let reminders = FastReminderPlan.reminders(for: timeline, now: noon, options: .init(liveActivityCovers: Set(firstFour)))
+        // Dos ayunos cubiertos (4 cambios): de 21 avisos se quitan 4.
+        #expect(reminders.count == 17)
+        #expect(!reminders.contains { $0.kind != .fastComplete && $0.fireDate < Fixture.date(2026, 11, 11, 11) })
+        #expect(reminders.first { $0.kind == .lastCall }?.fireDate == Fixture.date(2026, 11, 11, 19, 30))
     }
 
     @Test("A menos de 30 min del inicio ya no hay \"Última llamada\"")
