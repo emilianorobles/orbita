@@ -8,6 +8,12 @@ import WidgetKit
 // complicaciones del watch (#53). No ponen su fondo: el widget lo pone con
 // `containerBackground` y la galería con `FastGlanceSky`.
 
+/// Hasta dónde crece el texto en un widget: el espacio es fijo y la cuenta
+/// no se puede reacomodar (D-075). Los tamaños de accesibilidad se ven en la app.
+public enum GlanceText {
+    public static let largestSize: DynamicTypeSize = .xxLarge
+}
+
 // MARK: - Cielo
 
 /// El cielo de fondo: de noche mientras ayunas, de día en la ventana.
@@ -46,6 +52,7 @@ public struct FastGlanceSmall: View {
                 GlanceMessage(glance: glance, now: now)
             }
         }
+        .dynamicTypeSize(...GlanceText.largestSize)
         .accessibilityElement(children: .combine)
     }
 }
@@ -64,6 +71,11 @@ public struct FastGlanceMedium: View {
     }
 
     public var body: some View {
+        content.dynamicTypeSize(...GlanceText.largestSize)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if let dial = glance.dial {
             HStack(spacing: OrbitaSpace.l) {
                 TodayDialView(dial: dial, style: .compact(glows: renderingMode == .fullColor)) {
@@ -150,6 +162,7 @@ public struct FastGlanceCircular: View {
                 }
             }
         }
+        .dynamicTypeSize(...GlanceText.largestSize)
         .accessibilityElement(children: .combine)
     }
 }
@@ -189,6 +202,7 @@ public struct FastGlanceRectangular: View {
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .dynamicTypeSize(...GlanceText.largestSize)
         .accessibilityElement(children: .combine)
     }
 }
