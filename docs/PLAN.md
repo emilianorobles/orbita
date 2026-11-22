@@ -266,6 +266,8 @@ Un solo DTO (`nonisolated struct`, `Codable`, `Sendable`, con `version`) que ree
 
 Tests: ida y vuelta de `Codable`, lectura de versiones anteriores, y que el `ContentState` de la Live Activity (un subconjunto) no pase de 4 KB.
 
+**Implementado en #22 (D-074):** `SurfaceSnapshot` y `SnapshotStore` en `OrbitaSurface` (archivo `surface-snapshot.json` del App Group, escrito de forma atómica) y `StatePublisher` en la app, una pasada a la vez. Por ahora lleva la parte del ayuno (horarios, planes, ayunos asentados cercanos y 16 cambios próximos); racha, nivel y pilares llegan como campos opcionales en M3 y M4. Los avisos se calculan desde el snapshot. Live Activity (#24) y watch (#50) quedan marcados dentro de la pasada. El refresco en segundo plano es `BackgroundRefresh`.
+
 ### 7.3 Live Activity programada (D-031)
 
 Confirmado [Docs Apple]: `Activity.request(attributes:content:pushType:style:alertConfiguration:start:)` existe desde iOS 26.0, "the system starts the Live Activity at the specified date, even if the app is in the background", exige `alertConfiguration`, queda en estado `pending` mientras espera, y **las programadas cuentan para el límite de actividades simultáneas**.
@@ -286,7 +288,7 @@ Diseño:
 - Ventana móvil de **7 días** con un tope propio de **48** pendientes (D-064). iOS acepta 64 por app, pero al pasarse se queda con los **últimos programados**, no con los más próximos, y no da error (S7).
 - En cada `publish()`: `OrbitaCore` calcula el conjunto deseado con identificadores estables (tipo y fecha); el adaptador borra solo los nuestros que ya no van y programa los deseados encima (el mismo identificador reemplaza), del más lejano al más cercano y los que se repiten al final.
 - Antes de programar se lee el permiso; sin `.authorized`, `.provisional` o `.ephemeral` no se intenta (`add` fallaría).
-- **Implementado en #21 (D-072):** `FastReminderPlan` y `ReminderReconciler` en `OrbitaCore`; el adaptador `NotificationCenterScheduler` y el delegado en la app. Identificadores `orbita.fast.<tipo>.<slotKey>`. Un ayuno de horario sin asentar suena a la hora de reloj del lugar (`UNCalendarNotificationTrigger` sin zona); uno fijado o un plan de una vez, en su instante absoluto. Hasta #22 reprograma `ReminderSync.reconcile()`.
+- **Implementado en #21 (D-072):** `FastReminderPlan` y `ReminderReconciler` en `OrbitaCore`; el adaptador `NotificationCenterScheduler` y el delegado en la app. Identificadores `orbita.fast.<tipo>.<slotKey>`. Un ayuno de horario sin asentar suena a la hora de reloj del lugar (`UNCalendarNotificationTrigger` sin zona); uno fijado o un plan de una vez, en su instante absoluto. Desde #22 reprograma `StatePublisher` en cada pasada (D-074).
 - Mapa de avisos (P14):
 
 | Aviso | Quién lo da |
@@ -433,6 +435,7 @@ Puedes ayunar con tu horario todos los días.
 
 Ves y ajustas el ayuno sin abrir la app.
 - `StatePublisher` + `SurfaceSnapshot`.
+  - **Implementado en #22 (D-074).**
 - Widgets de inicio (pequeño, mediano) y de pantalla de bloqueo (circular, rectangular), modo teñido y "vibrant".
 - Live Activity programada (o el respaldo, según S1); isla dinámica compacta, mínima y expandida.
 - App Intents y control del Centro de Control.

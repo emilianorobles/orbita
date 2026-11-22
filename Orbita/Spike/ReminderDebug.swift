@@ -4,7 +4,7 @@ import OrbitaCore
 import UserNotifications
 
 /// Solo Debug: deja ver en el iPhone qué avisos de Órbita (#21, D-072) están
-/// programados y cuáles ya llegaron, y anota cada pasada de `ReminderSync`
+/// programados y cuáles ya llegaron, y anota cada pasada de `StatePublisher`
 /// en la bitácora del S7. Sirve para saber si un aviso que no se vio nunca se
 /// programó o sí llegó pero el sistema lo silenció (Enfoque, resumen programado).
 enum ReminderDebug {

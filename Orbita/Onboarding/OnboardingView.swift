@@ -237,6 +237,8 @@ struct OnboardingView: View {
                     now: .current(),
                     commandID: commandID
                 )
+                // El primer horario: widgets y avisos ya tienen qué mostrar.
+                Task { await StatePublisher.publish(.command) }
                 onFinish()
             } catch {
                 saveError = String(describing: error)

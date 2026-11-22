@@ -6,8 +6,9 @@ import OrbitaSurface
 import SwiftUI
 import UIKit
 
-/// Pantalla del spike S4 (#8): programa el refresco, crea una Live Activity
-/// que se desactualiza pronto y muestra la bitácora que deja cada refresco.
+/// Pantalla del spike S4 (#8): pide el refresco de `BackgroundRefresh` (#22)
+/// y muestra la bitácora que deja cada refresco. Terminar las Live Activities
+/// desactualizadas desde el refresco vuelve con #24.
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct RefreshSpikeView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -32,17 +33,11 @@ struct RefreshSpikeView: View {
                 Section {
                     Button {
                         Task {
-                            await RefreshSpike.schedule(reason: "botón")
+                            await BackgroundRefresh.submit(reason: "botón")
                             await reload()
                         }
                     } label: {
                         Text(verbatim: "Programar refresco")
-                    }
-                    Button {
-                        createStaleSoonActivity()
-                        Task { await reload() }
-                    } label: {
-                        Text(verbatim: "Crear actividad que se desactualiza en 1 min")
                     }
                 } header: {
                     Text(verbatim: "Acciones")
@@ -93,31 +88,10 @@ struct RefreshSpikeView: View {
         @unknown default: "desconocida"
         }
         let requests = await BGTaskScheduler.shared.pendingTaskRequests()
-        if let request = requests.first(where: { $0.identifier == RefreshSpike.taskIdentifier }) {
+        if let request = requests.first(where: { $0.identifier == BackgroundRefresh.taskIdentifier }) {
             pending = request.earliestBeginDate.map { "no antes de \(RefreshSpike.time($0))" } ?? "sí"
         } else {
             pending = "ninguno"
-        }
-    }
-
-    /// Una Live Activity que pasa a `stale` en 1 minuto, para ver si el
-    /// siguiente refresco la termina sola.
-    private func createStaleSoonActivity() {
-        let now = Date.now
-        let content = ActivityContent(
-            state: FastActivityAttributes.ContentState(transitionDate: now.addingTimeInterval(30), transition: .windowOpen),
-            staleDate: now.addingTimeInterval(60)
-        )
-        do {
-            let activity = try Activity.request(
-                attributes: FastActivityAttributes(experiment: "S4"),
-                content: content,
-                pushType: nil,
-                style: .standard
-            )
-            RefreshSpike.log(.note, "actividad \(activity.id.prefix(4)) creada; desactualizada a las \(RefreshSpike.time(now.addingTimeInterval(60)))")
-        } catch {
-            RefreshSpike.log(.failed, "no se pudo crear la actividad: \(error)")
         }
     }
 

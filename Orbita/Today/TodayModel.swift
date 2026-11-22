@@ -6,8 +6,8 @@ import OrbitaData
 /// Los datos de Hoy: la línea de tiempo que viene de la base y las acciones
 /// de la pantalla. El estado de cada segundo lo calcula `TodayState`.
 ///
-/// Mientras no exista `StatePublisher` (#22), Hoy vuelve a leer la base
-/// después de cada comando. Ninguna vista publica nada (PLAN §7.1).
+/// Después de cada comando vuelve a leer la base y pide publicar a
+/// `StatePublisher` (#22, D-074). Ninguna vista publica nada (PLAN §7.1).
 @Observable
 final class TodayModel {
     /// `nil` hasta la primera lectura o si la base no abre.
@@ -34,10 +34,18 @@ final class TodayModel {
         let now = Moment.current()
         _ = try? await commands.settle(now: now)
         timeline = try? await commands.timeline(around: now)
-        // Después de cada lectura y de cada ajuste: los avisos siguen a la
-        // base (#21). Corre aparte para no retrasar la pantalla. #22 lo
-        // cambia por `publish()`.
-        Task { await ReminderSync.reconcile() }
+    }
+
+    /// Hoy vio cambiar la fase con la app abierta (empieza el ayuno, se
+    /// cumple la meta): asentar fija el ayuno (D-059) y eso se publica. La
+    /// primera lectura (`isFirstRead`) no es un cambio: al abrir ya publica la app.
+    func phaseChanged(isFirstRead: Bool) async {
+        await load()
+        guard !isFirstRead else { return }
+        #if DEBUG
+        if TodayDemo.requested != nil { return }
+        #endif
+        Task { await StatePublisher.publish(.phaseChange) }
     }
 
     /// "Sigo ayunando" (D-041).
@@ -91,5 +99,7 @@ final class TodayModel {
         }
         await load()
         isWorking = false
+        // Aparte, para no retrasar la pantalla: widgets y avisos siguen a la base.
+        Task { await StatePublisher.publish(.command) }
     }
 }

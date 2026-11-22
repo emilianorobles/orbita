@@ -9,7 +9,7 @@ import SwiftUI
 /// Pantalla de prueba del modelo de datos (#13): abre la base en el App
 /// Group, crea un horario, asienta y aplica los ajustes del día al ayuno en
 /// curso o al siguiente. Sirve para ver en el iPhone que los datos se guardan
-/// y sobreviven a cerrar la app. La app de verdad la conecta `StatePublisher` (#22).
+/// y sobreviven a cerrar la app. Cada acción publica como un comando (#22).
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct DataDebugView: View {
     /// En el simulador, `ORBITA_DATA_AUTORUN` crea el horario y asienta al
@@ -19,6 +19,7 @@ struct DataDebugView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var status: [String] = []
     @State private var records: [String] = []
+    @State private var published: [String] = []
     @State private var message: String?
     @State private var target: FastOccurrence?
 
@@ -67,6 +68,7 @@ struct DataDebugView: View {
                                     try OrbitaStore.deleteAll(in: container)
                                 }
                                 message = "base borrada; sal y vuelve a la app para ver el onboarding"
+                                await StatePublisher.publish(.command)
                             } catch {
                                 message = "no se pudo borrar: \(error)"
                             }
@@ -88,6 +90,16 @@ struct DataDebugView: View {
                     }
                 } header: {
                     Text(verbatim: "Ayunos asentados (el más nuevo arriba)")
+                }
+
+                Section {
+                    ForEach(Array(published.enumerated()), id: \.offset) { _, line in
+                        Text(verbatim: line).orbitaText(.footnote)
+                    }
+                } header: {
+                    Text(verbatim: "Publicaciones (#22)")
+                } footer: {
+                    Text(verbatim: "Lo que leen los widgets y las últimas pasadas de StatePublisher, la más nueva arriba.")
                 }
             }
             .navigationTitle(Text(verbatim: "Datos"))
@@ -155,6 +167,8 @@ struct DataDebugView: View {
                 } catch {
                     message = "\(title): \(error)"
                 }
+                // Como cualquier comando: widgets y avisos siguen a la base.
+                await StatePublisher.publish(.command)
                 await reload()
             }
         } label: {
@@ -168,6 +182,7 @@ struct DataDebugView: View {
     }
 
     private func reload() async {
+        published = PublishDebug.snapshotSummary() + PublishDebug.recent()
         guard let container = Self.container, let commands = Self.commands else {
             status = ["Base: no se pudo abrir en el App Group"]
             return
