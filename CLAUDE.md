@@ -104,4 +104,5 @@ IDs de las opciones de Status: Backlog `4b585497` · Ready `2c20715c` · In Prog
 - Fases 1 a 4 del relanzamiento (auditoría, preguntas, diseño, arquitectura) completas; su historia vive en `docs/AUDIT.md`, `docs/QUESTIONS.md` y `docs/HANDOFF.md`.
 - Fase 5 (repo, tablero, milestones, labels, 63 issues y este archivo) completa el 2026-11-11.
 - M0 · Fundaciones y spikes (#1 a #13) completo el 2026-11-14.
-- En curso: **M1 · Ayuno núcleo** (dial #14, onboarding #15 y Hoy #17). El avance al día vive en el tablero; aquí solo se anotan los hitos.
+- M1 · Ayuno núcleo (#12 a #21) completo el 2026-11-21.
+- En curso: **M2 · Superficies del ayuno** (StatePublisher #22, luego widgets #23, Live Activity #24 e intents #25). El avance al día vive en el tablero; aquí solo se anotan los hitos.
