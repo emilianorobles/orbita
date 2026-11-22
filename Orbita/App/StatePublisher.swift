@@ -2,6 +2,7 @@ import Foundation
 import OrbitaCore
 import OrbitaData
 import OrbitaSurface
+import UIKit
 import WidgetKit
 
 /// El único que reparte el estado del ayuno a las superficies (PLAN §7.1,
@@ -39,11 +40,20 @@ enum StatePublisher {
             WidgetCenter.shared.reloadAllTimelines()
         }
 
-        // 2. Live Activity: `LiveActivityScheduler.reconcile(snapshot)` llega con #24.
+        // 2. Live Activity (#24, D-076): pide las de los próximos cambios si
+        //    la app está en primer plano y termina las que sobran o ya se
+        //    desactualizaron, también desde el refresco en segundo plano.
+        let canRequest = UIApplication.shared.applicationState == .active
+        let live = await LiveActivityScheduler.reconcile(snapshot, now: now.date, timeZone: now.timeZone, canRequest: canRequest)
 
         // 3. Avisos (#21, D-072), calculados desde el snapshot como cualquier
-        //    otra superficie y en la zona de ahora.
-        let reminders = FastReminderPlan.reminders(for: snapshot.timeline(in: now.timeZone), now: now.date)
+        //    otra superficie y en la zona de ahora. Los de 30 min solo de los
+        //    cambios que no avisa una Live Activity.
+        let reminders = FastReminderPlan.reminders(
+            for: snapshot.timeline(in: now.timeZone),
+            now: now.date,
+            options: .init(liveActivityCovers: live.covered)
+        )
         let outcome = await ReminderReconciler.reconcile(reminders, using: NotificationCenterScheduler())
 
         // 4. Watch: `WatchBridge.send(snapshot)` llega con #50.
@@ -51,6 +61,7 @@ enum StatePublisher {
         #if DEBUG
         ReminderDebug.logPass(outcome, next: reminders.first)
         PublishDebug.log(reason, widgetsReloaded: changed, snapshot: snapshot)
+        LiveActivityDebug.log(live, canRequest: canRequest, now: now.date)
         #endif
     }
 }

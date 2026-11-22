@@ -75,6 +75,9 @@ public struct FastActivityGlance: Equatable, Sendable {
     /// El color de lo que se está contando.
     var tint: ColorToken { phase == .fasting ? .fastGlow : .window }
 
+    /// El color de lo que viene: la hora del cambio, como en la maqueta.
+    var nextTint: ColorToken { nextIsWindow ? .window : .fastGlow }
+
     /// El símbolo de lo que viene.
     var symbol: String {
         switch (phase, isStale) {
@@ -139,7 +142,7 @@ public struct FastActivityLockScreen<Done: View>: View {
                         Text(verbatim: GlanceFormat.time(target))
                             .orbitaText(.title)
                             .monospacedDigit()
-                            .foregroundStyle(.orbita(glance.tint))
+                            .foregroundStyle(.orbita(glance.nextTint))
                     }
                     ActivityStreak(streak: glance.streak)
                         .orbitaText(.bodyEmphasized)
@@ -452,5 +455,22 @@ struct ActivityStreak: View {
             .accessibilityElement()
             .accessibilityLabel(Text("Racha de \(streak) noches", bundle: .module))
         }
+    }
+}
+
+/// La etiqueta del botón "Listo" de la actividad desactualizada. El botón
+/// lo pone la extensión con su intent; la galería, con uno vacío.
+public struct FastActivityDoneLabel: View {
+    public init() {}
+
+    public var body: some View {
+        Text("Listo", bundle: .module)
+            .orbitaText(.bodyEmphasized)
+            .foregroundStyle(.orbita(.ink))
+            .padding(.horizontal, OrbitaSpace.m)
+            .frame(minHeight: OrbitaSpace.minControl)
+            .background(.orbita(.surfaceRaised), in: RoundedRectangle(cornerRadius: OrbitaSpace.controlRadius, style: .continuous))
+            .environment(\.colorScheme, .dark)
+            .dynamicTypeSize(...GlanceText.largestSize)
     }
 }

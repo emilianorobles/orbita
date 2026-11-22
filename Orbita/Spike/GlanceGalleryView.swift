@@ -6,7 +6,8 @@ import SwiftUI
 /// Solo Debug: los cuatro tamaños del widget del ayuno (#23) en cada estado
 /// de Hoy, con los demos de `TodayDemo`, para revisarlos en el simulador sin
 /// agregarlos a la pantalla de inicio. `ORBITA_TAB=widgets` abre esta pestaña
-/// y `ORBITA_GLANCE=<estado>` deja solo ese estado (los de `TodayDemo` o `app`).
+/// y `ORBITA_GLANCE=<estado>` deja solo ese estado (los de `TodayDemo`, `app`
+/// o `live` para la Live Activity, #24).
 /// Los modos teñido y "vibrant" solo se ven en un widget de verdad.
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct GlanceGalleryView: View {
@@ -39,8 +40,12 @@ struct GlanceGalleryView: View {
                     if only == nil || only == "app" {
                         section("Sin datos", .needsApp)
                     }
+                    // La Live Activity (#24): bloqueo, isla y watch.
+                    if only == nil || only == "live" {
+                        LiveActivityGallery()
+                    }
                     // Para comparar: la cuenta con todo del mismo tamaño.
-                    if let only, let glance = glance(only) {
+                    if let only, only != "live", let glance = glance(only) {
                         section("\(only) · segundos del mismo tamaño", glance)
                             .environment(\.glanceSeconds, nil)
                     }

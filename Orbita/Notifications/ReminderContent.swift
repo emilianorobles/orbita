@@ -76,13 +76,13 @@ nonisolated enum ReminderContent {
 
     /// "16 h" o "16 h 30 min" en el idioma del teléfono
     /// [Docs Apple: `Duration.UnitsFormatStyle`, iOS 16].
-    private static func duration(_ seconds: TimeInterval) -> String {
+    static func duration(_ seconds: TimeInterval) -> String {
         Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
     }
 
     /// La hora en el formato del usuario, en la zona de ahora. En un aviso
     /// flotante coincide con la hora de reloj a la que suena.
-    private static func time(_ date: Date) -> String {
+    static func time(_ date: Date) -> String {
         date.formatted(date: .omitted, time: .shortened)
     }
 }

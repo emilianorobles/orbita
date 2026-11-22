@@ -84,14 +84,14 @@ private struct MainView: View {
     @State private var tab: MainTab = Self.initialTab
 
     /// En el simulador, `ORBITA_TAB=fasting` abre la pestaña Ayuno,
-    /// `ORBITA_SPIKE_AUTORUN` la del S1, `ORBITA_SPIKE_S7_AUTORUN` la del S7,
+    /// `ORBITA_TAB=live` la de la Live Activity, `ORBITA_SPIKE_S7_AUTORUN` la del S7,
     /// `ORBITA_DATA_AUTORUN` la de Datos, `ORBITA_DIAL` la del dial y
     /// `ORBITA_TAB=widgets` la galería de widgets.
     private static var initialTab: MainTab {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
         if environment["ORBITA_TAB"] == "fasting" || SchedulesDemo.requested != nil || HistoryDemo.requested != nil { return .fasting }
-        if environment["ORBITA_SPIKE_AUTORUN"] != nil { return .spike }
+        if environment["ORBITA_TAB"] == "live" { return .spike }
         if environment[NotificationSpikeView.autorunKey] != nil { return .notifications }
         if environment[DataDebugView.autorunKey] != nil { return .data }
         if environment["ORBITA_DIAL"] != nil { return .dial }
@@ -154,9 +154,9 @@ private struct MainView: View {
     @TabContentBuilder<MainTab>
     private var spikeTabs: some TabContent<MainTab> {
         Tab(value: MainTab.spike) {
-            LiveActivitySpikeView()
+            LiveActivityDebugView()
         } label: {
-            Label { Text(verbatim: "Spike S1") } icon: { Image(systemName: "bolt.horizontal") }
+            Label { Text(verbatim: "Live Activity") } icon: { Image(systemName: "bolt.horizontal") }
         }
         Tab(value: MainTab.refresh) {
             RefreshSpikeView()

@@ -128,6 +128,17 @@
         }
       }
     },
+    "Listo" : {
+      "comment" : "Live Activity: botón que la quita después del cambio, sin abrir la app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
     "Meta de %@ cumplida" : {
       "comment" : "Widget del ayuno: con horas extra; el argumento es la meta, como \"16 h\".",
       "localizations" : {
