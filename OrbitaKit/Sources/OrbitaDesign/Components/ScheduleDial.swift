@@ -32,6 +32,8 @@ public enum DialMetrics {
     /// Horas extra en Hoy: la estela dorada mide casi la mitad del arco, para
     /// que el ayuno cumplido siga siendo lo principal (D-068).
     public static let extraLineRatio: Double = 0.45
+    /// Parte del hueco del dial compacto (widgets) que usa la cifra del centro.
+    public static let compactCenterRatio: Double = 0.94
 
     /// Radio del aro (al centro del grosor) en un dial de `side` puntos.
     public static func radius(side: Double) -> Double {

@@ -15,6 +15,8 @@ public enum OrbitaTextStyle: Sendable, CaseIterable {
     case bodyEmphasized
     /// Detalle: Footnote.
     case footnote
+    /// Cuenta regresiva de un widget: Title 3 semibold, tabular (D-075).
+    case glance
 }
 
 extension View {
@@ -53,6 +55,12 @@ struct OrbitaTextModifier: ViewModifier {
             content.font(.subheadline.weight(.semibold))
         case .footnote:
             content.font(.footnote)
+        case .glance:
+            content
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
     }
 }

@@ -1,5 +1,7 @@
 import OrbitaCore
 import SwiftUI
+// `widgetAccentable` vive en WidgetKit [Docs Apple]; fuera de un widget no hace nada.
+import WidgetKit
 
 /// Dial de Hoy (brief I.3): solo se ve, no se arrastra.
 ///
@@ -11,21 +13,57 @@ import SwiftUI
 ///
 /// `center` es la cuenta regresiva. El dial en sí es decorativo para
 /// VoiceOver: lo que importa lo dice el texto del centro.
+///
+/// `.compact` es el de los widgets (brief I.3, D-075): sin números ni
+/// marcas y con aro de 14 pt. Con `glows: false` no lleva brillos, para los
+/// modos teñido y "vibrant", donde iOS pinta todo de un color según la
+/// opacidad. Lo hecho del ayuno, la ventana llena y el sol van en el grupo
+/// que iOS tiñe (`widgetAccentable` [Docs Apple]); lo pendiente, en el otro.
 public struct TodayDialView<Center: View>: View {
+    public enum Style: Sendable, Equatable {
+        /// Hoy: marcas, números y aro de 22 pt.
+        case full
+        /// Widgets: solo el aro, de 14 pt.
+        case compact(glows: Bool)
+    }
+
     private let dial: TodayDial
+    private let style: Style
     private let center: Center
 
-    public init(dial: TodayDial, @ViewBuilder center: () -> Center) {
+    public init(dial: TodayDial, style: Style = .full, @ViewBuilder center: () -> Center) {
         self.dial = dial
+        self.style = style
         self.center = center()
+    }
+
+    private var thickness: Double {
+        style == .full ? ArcMetrics.thickness : ArcMetrics.compactThickness
+    }
+
+    /// En el compacto la cifra usa casi todo el hueco: un widget es chico.
+    private var centerRatio: Double {
+        style == .full ? DialMetrics.centerRatio : DialMetrics.compactCenterRatio
+    }
+
+    private var glows: Bool {
+        if case .compact(let glows) = style { return glows }
+        return true
     }
 
     public var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
-            let radius = DialMetrics.radius(side: side)
+            let radius = side / 2 - thickness / 2 - DialMetrics.edgeInset
             ZStack {
-                DialFace(radius: radius)
+                if style == .full {
+                    DialFace(radius: radius)
+                } else {
+                    Circle()
+                        .stroke(.white.opacity(DialMetrics.trackOpacity), lineWidth: thickness)
+                        .frame(width: radius * 2, height: radius * 2)
+                        .accessibilityHidden(true)
+                }
                 Group {
                     window(radius: radius)
                     fast(radius: radius)
@@ -34,7 +72,7 @@ public struct TodayDialView<Center: View>: View {
                 }
                 .accessibilityHidden(true)
                 center
-                    .frame(width: DialMetrics.centerWidth(radius: radius))
+                    .frame(width: max(0, (radius - thickness) * 2 * centerRatio))
             }
             .frame(width: side, height: side)
             .frame(width: geo.size.width, height: geo.size.height)
@@ -45,7 +83,7 @@ public struct TodayDialView<Center: View>: View {
     // MARK: - Capas
 
     private var windowLine: StrokeStyle {
-        StrokeStyle(lineWidth: ArcMetrics.thickness * DialMetrics.windowLineRatio, lineCap: .round)
+        StrokeStyle(lineWidth: thickness * DialMetrics.windowLineRatio, lineCap: .round)
     }
 
     @ViewBuilder
@@ -58,7 +96,8 @@ public struct TodayDialView<Center: View>: View {
         if dial.windowProgress > 0 {
             DialArc(fromMinute: start, toMinute: start + dial.windowMinutes * dial.windowProgress, radius: radius)
                 .stroke(.orbita(.window), style: windowLine)
-                .glow(Glow.window, color: .orbita(.window))
+                .glow(glows ? Glow.window : Glow.none, color: .orbita(.window))
+                .widgetAccentable()
         }
     }
 
@@ -70,7 +109,7 @@ public struct TodayDialView<Center: View>: View {
         let done = total * dial.fastProgress
         Circle()
             .trim(from: 0, to: total)
-            .stroke(.orbita(.fast).opacity(ArcMetrics.pendingOpacity), style: StrokeStyle(lineWidth: ArcMetrics.thickness, lineCap: .round))
+            .stroke(.orbita(.fast).opacity(ArcMetrics.pendingOpacity), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
             .frame(width: radius * 2, height: radius * 2)
             .rotationEffect(Self.rotation(forMinute: dial.fastStartMinute))
         if done > 0 {
@@ -78,11 +117,12 @@ public struct TodayDialView<Center: View>: View {
                 .trim(from: 0, to: done)
                 .stroke(
                     AngularGradient(colors: [.orbita(.fast), .orbita(.fastGlow)], center: .center, startAngle: .zero, endAngle: .degrees(360 * done)),
-                    style: StrokeStyle(lineWidth: ArcMetrics.thickness, lineCap: .round)
+                    style: StrokeStyle(lineWidth: thickness, lineCap: .round)
                 )
                 .frame(width: radius * 2, height: radius * 2)
                 .rotationEffect(Self.rotation(forMinute: dial.fastStartMinute))
-                .glow(Glow.arc, color: .orbita(.fastGlow))
+                .glow(glows ? Glow.arc : Glow.none, color: .orbita(.fastGlow))
+                .widgetAccentable()
         }
     }
 
@@ -98,18 +138,20 @@ public struct TodayDialView<Center: View>: View {
                 .trim(from: 0, to: fraction)
                 .stroke(
                     AngularGradient(colors: [.orbita(.fastGlow), .orbita(.sun)], center: .center, startAngle: .zero, endAngle: .degrees(360 * fraction)),
-                    style: StrokeStyle(lineWidth: ArcMetrics.thickness * DialMetrics.extraLineRatio, lineCap: .round)
+                    style: StrokeStyle(lineWidth: thickness * DialMetrics.extraLineRatio, lineCap: .round)
                 )
                 .frame(width: radius * 2, height: radius * 2)
                 .rotationEffect(Self.rotation(forMinute: dial.fastStartMinute + dial.fastMinutes))
-                .glow(Glow.sun, color: .orbita(.sun))
+                .glow(glows ? Glow.sun : Glow.none, color: .orbita(.sun))
+                .widgetAccentable()
         }
     }
 
     private func sun(radius: Double) -> some View {
         let p = DialGeometry.point(forMinute: dial.nowMinute, radius: radius)
-        return SunMarker()
+        return SunMarker(diameter: thickness * ArcMetrics.sunDiameterRatio, glows: glows)
             .offset(x: p.x, y: p.y)
+            .widgetAccentable()
     }
 
     private static func rotation(forMinute minute: Double) -> Angle {

@@ -25,6 +25,9 @@ public enum Glow {
     public static let sun = GlowSpec(radius: 9, opacity: 0.9)
     /// `glow.window`: línea de la ventana, radio 10 al 60 %.
     public static let window = GlowSpec(radius: 10, opacity: 0.6)
+    /// Sin resplandor: widgets teñidos o "vibrant", donde iOS pinta todo de
+    /// un color y la sombra solo ensucia (D-075).
+    public static let none = GlowSpec(radius: 0, opacity: 0)
 
     /// `glow.star`: radio 4 a 6 y opacidad 70 a 80 %. Las estrellas recientes
     /// brillan más: `brightness` 0 es la más vieja, 1 la de anoche.

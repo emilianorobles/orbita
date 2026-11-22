@@ -29,10 +29,13 @@ public nonisolated struct Sparkle: Shape {
 /// arriba, borde blanco al 90 % de 2 pt y halo dorado.
 public struct SunMarker: View {
     private let diameter: CGFloat
+    private let glows: Bool
 
-    /// Por defecto, el 78 % del grosor del arco.
-    public init(diameter: CGFloat = ArcMetrics.thickness * ArcMetrics.sunDiameterRatio) {
+    /// Por defecto, el 78 % del grosor del arco. Sin brillo en los widgets
+    /// teñidos o "vibrant" (D-075).
+    public init(diameter: CGFloat = ArcMetrics.thickness * ArcMetrics.sunDiameterRatio, glows: Bool = true) {
         self.diameter = diameter
+        self.glows = glows
     }
 
     public var body: some View {
@@ -40,7 +43,7 @@ public struct SunMarker: View {
             .fill(LinearGradient(colors: [.orbita(.starLight), .orbita(.sun)], startPoint: .top, endPoint: .bottom))
             .overlay(Circle().strokeBorder(.white.opacity(ArcMetrics.sunBorderOpacity), lineWidth: ArcMetrics.sunBorderWidth))
             .frame(width: diameter, height: diameter)
-            .glow(Glow.sun, color: .orbita(.sun))
+            .glow(glows ? Glow.sun : Glow.none, color: .orbita(.sun))
             .accessibilityHidden(true)
     }
 }
