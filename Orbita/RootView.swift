@@ -1,4 +1,5 @@
 import OrbitaDesign
+import OrbitaIntents
 import SwiftUI
 
 /// La entrada de la app: sin ningún horario abre el onboarding (#15, D-004);
@@ -116,6 +117,14 @@ private struct MainView: View {
             toolTabs
             spikeTabs
             #endif
+        }
+        // El control "Ayuno" del Centro de Control (#26) abre esta pestaña.
+        .onChange(of: AppNavigation.shared.pending, initial: true) { _, screen in
+            guard let screen else { return }
+            switch screen {
+            case .fasting: tab = .fasting
+            }
+            AppNavigation.shared.handled()
         }
     }
 
