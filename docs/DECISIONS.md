@@ -84,6 +84,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-072 | Avisos del ayuno: identificadores por ayuno, hora flotante hasta fijarlo y acciones sin abrir la app | Aceptada (#21, 2026-11-21) |
 | D-073 | Historial: corregir un ayuno pasado en un solo paso, "No ayuné" como día sin ayuno y navegación con la barra de pestañas | Aceptada (#20, 2026-11-21) |
 | D-074 | `StatePublisher` y `SurfaceSnapshot`: una pasada a la vez, la fase se calcula en cada superficie y versiones que se agregan sin romper | Aceptada (#22, 2026-11-21) |
+| D-075 | Widget del ayuno: pantallas exactas más una cada 10 minutos, cuenta con segundos y vistas en `OrbitaDesign` | Aceptada (#23, 2026-11-21) |
 
 ---
 
@@ -765,6 +766,27 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** esperar un tiempo fijo antes de publicar (cada cambio tardaría en verse y haría falta un reloj; la pasada pendiente ya junta los pedidos); guardar la fase o "estado del ayuno" (se vuelve vieja y lo prohíbe D-026); usar los tipos de `OrbitaCore` como formato del archivo; recargar los widgets en cada pasada (gasta el presupuesto sin cambiar nada); fechas en ISO 8601 (pierden las fracciones de segundo y una pasada idéntica parecería distinta); compartir el snapshot por `UserDefaults` (PLAN §2.2 pide que viaje dentro del snapshot); publicar desde cada vista (lo que D-028 elimina).
 - **Consecuencias:** #23 lee `SnapshotStore` en su `TimelineProvider` y pone una entrada por cada cambio de `transitions`. #24 suma `LiveActivityScheduler.reconcile(snapshot)` a la pasada, completa `FastActivityContent` (el test de tamaño la sigue cuidando) y termina las desactualizadas desde el refresco. #25 publica después de cada intent. #50 manda el snapshot al watch. M3 y M4 agregan racha, nivel y pilares como campos opcionales, sin subir la versión.
 
+### D-075 · Widget del ayuno: pantallas exactas más una cada 10 minutos, cuenta con segundos y vistas en `OrbitaDesign`
+- **Fecha:** 2026-11-21. **Fuente:** #23. Lleva a código los widgets de PLAN §11 M2, el brief (I.3 dial compacto, I.8 widgets) y la maqueta `partB/widgets-*.png`.
+- **Contexto:** el widget no corre código cada segundo. Recibe una lista de pantallas con su hora y el sistema las cambia solo, aunque la app esté cerrada. Tiene que cambiar de ayuno a ventana a tiempo y verse bien teñido y en "vibrant".
+- **Decisión:**
+  1. **Un solo widget "Ayuno"** con cuatro tamaños: pequeño y mediano de inicio, circular y rectangular de la pantalla de bloqueo. La app ya los recarga al publicar (D-074).
+  2. **`GlanceTimeline` en `OrbitaCore`** decide las horas de las pantallas para las próximas 12 h:
+     - **exactas** en cada cambio de fase, al empezar y terminar un "Hoy no ayuno", al acabar "Ayunaste" (una hora después de cumplir) y en la meta de "Sigo ayunando";
+     - **una cada 10 minutos de reloj** (las :00, :10...) para que el dial y el medidor avancen.
+
+     Al acabarse, WidgetKit pide otra lista (`.atEnd` [Docs Apple]) y el widget la arma del mismo snapshot, sin la app. Cada pantalla se calcula con `TodayState.make`, que usa `phase(at:)`: widget y Hoy nunca se contradicen. Una prueba revisa minuto a minuto que ninguna pantalla se quede vieja.
+  3. **La cuenta va con segundos** ("2:19:08", como Hoy) con `SystemFormatStyle.Timer`, que el sistema cuenta solo [Docs Apple, iOS 18]. Con menos campos o sin segundos el sistema la escribe en palabras ("2 horas y 19 minutos"), probado con el SDK 27.2. Por eso no queda "2:19" como en la maqueta.
+  4. **Las vistas viven en `OrbitaDesign`** (`FastGlance` y sus cuatro vistas), no en la extensión. Así las reusan las complicaciones del watch (#53) y una galería en Debug (pestaña Widgets, `ORBITA_TAB=widgets` y `ORBITA_GLANCE=<estado>`) las muestra en el simulador sin agregar widgets a mano.
+  5. **Dial compacto** (brief I.3): `TodayDialView(style: .compact(glows:))` sin números ni marcas y con aro de 14 pt (`ArcMetrics.compactThickness`). La cifra usa casi todo el hueco (`compactCenterRatio`). Fuera del modo a todo color va sin brillos (`Glow.none`): en teñido y "vibrant" iOS pinta todo de un color según la opacidad y la sombra solo ensucia. Lo hecho del ayuno, la ventana llena, el sol y los símbolos van en el grupo que iOS tiñe (`widgetAccentable` [Docs Apple]); lo pendiente, al 28 %, queda en el otro, así que se distingue sin color.
+  6. **Circular:** un medidor (`accessoryCircularCapacity` [Docs Apple]) con la cuenta en el centro; avanza con las pantallas de cada 10 minutos. **Rectangular:** qué pasa, la cuenta y la hora del cambio. **Mediano:** dial y, al lado, qué pasa, cuándo cambia y una barra que se llena sola (`ProgressView(timerInterval:)` [Docs Apple]). Racha, agua y movimiento de la maqueta llegan con M3 y M4.
+  7. **Sin snapshot**, dañado o de una versión más nueva: "Abre Órbita para empezar". En la galería de widgets del sistema, sin datos, se ve un ejemplo de 16 h con 2:19 por delante.
+  8. **Textos** en el String Catalog de `OrbitaDesign` (es y en), con "a las 12:00", "mañana a las 12:00" o "el lunes a las 12:00" según el día de cada pantalla.
+  9. **De paso:** después de un "Hoy no ayuno", Hoy mostraba "Ayunaste" y el arco lleno durante una hora. Ahora es una ventana normal (`TodayState`); lo encontró la prueba minuto a minuto.
+- **Por qué:** con pantallas exactas el cambio llega a su hora sin depender del refresco, que iOS corre cuando quiere (D-061). Una cada 10 minutos basta para que el dial no se vea detenido; cada minuto serían 720 pantallas cada 12 h sin ganar nada a la vista.
+- **Descartado:** una pantalla por minuto (demasiadas); recargar el widget cada pocos minutos (gasta el presupuesto, D-074); `ProgressView(timerInterval:)` en el circular (fuera de un widget dibuja un indicador de carga y no se puede revisar en la galería); "2:19" sin segundos con texto fijo (se quedaría hasta 10 minutos atrás); vistas solo en la extensión (el watch las volvería a escribir); un widget por tamaño (cuatro nombres en la galería para lo mismo).
+- **Consecuencias:** #53 usa las mismas vistas para las complicaciones. M3 agrega racha y luna de la semana al mediano y al rectangular (y el circular de la luna, #30). M4 agrega agua y movimiento al mediano. El watch (#50) puede usar `GlanceTimeline` para las entradas de sus complicaciones.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -791,6 +813,9 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | Presupuesto de recargas de widgets | De 40 a 70 al día por widget; no cuentan las que se piden con la app en primer plano | [Docs Apple] |
 | `scenePhase` leído en la `App` | iOS 14.0; junta todas las escenas: `active` si alguna lo está; `Scene.onChange(of:initial:_:)`: iOS 17.0 | [Docs Apple] |
 | Refresco con el SDK 27.2 | `submitTaskRequest(_:)` async reemplaza a `submit(_:)`; `pendingTaskRequests()` async; `WidgetCenter.reloadAllTimelines()`: iOS 14.0 | SDK 27.2 y [Docs Apple] |
+| `SystemFormatStyle.Timer` | iOS 18.0, watchOS 11.0; cuenta sola en widgets con `Text(.currentDate, format:)`. Con `maxFieldCount` menor a 3 o `maxPrecision` de minutos escribe "13 horas y 45 minutos"; solo con los valores por omisión da "13:45:20" | [Docs Apple] y SDK 27.2 [Mac] |
+| Widgets: modos y fondo | `widgetAccentable`, `WidgetRenderingMode` y `AccessoryWidgetBackground`: iOS 16.0; `containerBackground(for:alignment:content:)`: iOS 17.0; `TimelineReloadPolicy.atEnd`: iOS 14.0; `accessoryCircularCapacity`: iOS 16.0 | [Docs Apple] |
+| `ProgressView(timerInterval:)` fuera de un widget | En la app el estilo circular dibuja un indicador de carga, no el medidor | Simulador, 2026-11-21 |
 | `Date.FormatStyle(... capitalizationContext:)` | iOS 15.0; mayúscula al inicio de frase | [Docs Apple] |
 | Historial recortado | `earliestAuthorizedSampleDate(for:)`, iOS 27.0: fecha por tipo si la persona limita el historial; sin entrada si es completo o sin acceso. La hoja ofrece "últimos 30 días" o "todo"; con 30 días la consulta no devuelve lo anterior | [Docs Apple] y spike S6 [Device] |
 | Límite de notificaciones locales pendientes | 64 por app; al pasarse no da error y se queda con las **últimas 64 programadas**, no con las más próximas; lo descartado no vuelve; una que se repite ocupa un lugar; sin permiso `add` falla; el mismo identificador reemplaza | Spike S7, 2026-11-14 [Device] y [Docs Apple] |
