@@ -290,6 +290,23 @@ struct PublishCoalescerTests {
         #expect(probe.runs.last == 5)
     }
 
+    @Test("Con merge, los pedidos que esperan se juntan y no se pierde ninguno")
+    func merges() async {
+        let probe = Probe()
+        let queue = PublishCoalescer<Int>(merge: { $0 + $1 }) { reason in
+            probe.runs.append(reason)
+            if probe.runs.count == 1 { await withCheckedContinuation { probe.gate = $0 } }
+        }
+        let first = Task { await queue.publish(1) }
+        await settle { probe.gate != nil }
+        let others = [10, 100].map { n in Task { await queue.publish(n) } }
+        await settle()
+        probe.gate?.resume()
+        await first.value
+        for other in others { await other.value }
+        #expect(probe.runs == [1, 110])
+    }
+
     @Test("Sin pedidos de en medio hay una sola pasada; después, otra pasada nueva")
     func separatePasses() async {
         let probe = Probe()
