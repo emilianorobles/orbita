@@ -21,7 +21,7 @@ struct GlanceGalleryView: View {
     }
 
     private static let states: [(name: String, title: String)] = [
-        ("fasting", "Ayunando"), ("extra", "Horas extra"), ("goal", "Ayuno cumplido"),
+        ("fasting", "Ayunando"), ("lastHour", "Última hora"), ("extra", "Horas extra"), ("goal", "Ayuno cumplido"),
         ("window", "Ventana"), ("first", "Primer ayuno"), ("rest", "Hoy no ayuno"), ("none", "Sin horario"),
     ]
 
@@ -38,6 +38,11 @@ struct GlanceGalleryView: View {
                     }
                     if only == nil || only == "app" {
                         section("Sin datos", .needsApp)
+                    }
+                    // Para comparar: la cuenta con todo del mismo tamaño.
+                    if let only, let glance = glance(only) {
+                        section("\(only) · segundos del mismo tamaño", glance)
+                            .environment(\.glanceSeconds, nil)
                     }
                 }
                 .padding(OrbitaSpace.margin)

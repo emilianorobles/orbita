@@ -12,6 +12,22 @@ import WidgetKit
 /// no se puede reacomodar (D-075). Los tamaños de accesibilidad se ven en la app.
 public enum GlanceText {
     public static let largestSize: DynamicTypeSize = .xxLarge
+
+    /// Qué tan chicos van los segundos en cada widget.
+    public struct Seconds: Sendable, Equatable {
+        public var center: GlanceTimerStyle.SecondsSize
+        public var circular: GlanceTimerStyle.SecondsSize
+        public var rectangular: GlanceTimerStyle.SecondsSize
+
+        /// Horas y minutos grandes, segundos en chico (D-075).
+        public static let small = Seconds(center: .footnote, circular: .caption2, rectangular: .footnote)
+    }
+}
+
+extension EnvironmentValues {
+    /// Los segundos de la cuenta en chico; `nil`, todo del mismo tamaño. La
+    /// galería de Debug lo cambia para comparar.
+    @Entry public var glanceSeconds: GlanceText.Seconds? = .small
 }
 
 // MARK: - Cielo
@@ -126,6 +142,7 @@ public struct FastGlanceMedium: View {
 public struct FastGlanceCircular: View {
     private let glance: FastGlance
     private let now: Date
+    @Environment(\.glanceSeconds) private var seconds
 
     public init(_ glance: FastGlance, now: Date) {
         self.glance = glance
@@ -138,11 +155,12 @@ public struct FastGlanceCircular: View {
                 Gauge(value: fraction) {
                     GlanceTitle(glance: glance)
                 } currentValueLabel: {
-                    GlanceNumber(glance: glance)
-                        .font(.caption2.weight(.semibold))
+                    GlanceNumber(glance: glance, secondsSize: seconds?.circular)
+                        .font(seconds == nil ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
                 }
                 .gaugeStyle(.accessoryCircularCapacity)
                 .widgetAccentable()
@@ -153,10 +171,11 @@ public struct FastGlanceCircular: View {
                         Image(systemName: GlanceSymbol.name(glance))
                             .font(.footnote.weight(.semibold))
                             .widgetAccentable()
-                        GlanceNumber(glance: glance)
-                            .font(.caption2.weight(.semibold))
+                        GlanceNumber(glance: glance, secondsSize: seconds?.circular)
+                            .font(seconds == nil ? .caption2.weight(.semibold) : .subheadline.weight(.semibold))
                             .monospacedDigit()
                             .minimumScaleFactor(0.5)
+                            .multilineTextAlignment(.center)
                     }
                     .padding(OrbitaSpace.xs)
                 }
@@ -171,6 +190,7 @@ public struct FastGlanceCircular: View {
 public struct FastGlanceRectangular: View {
     private let glance: FastGlance
     private let now: Date
+    @Environment(\.glanceSeconds) private var seconds
 
     public init(_ glance: FastGlance, now: Date) {
         self.glance = glance
@@ -188,7 +208,7 @@ public struct FastGlanceRectangular: View {
             .widgetAccentable()
             if glance.timer != nil || glance.fixedDuration != nil {
                 HStack(alignment: .firstTextBaseline, spacing: OrbitaSpace.xs) {
-                    GlanceNumber(glance: glance)
+                    GlanceNumber(glance: glance, secondsSize: seconds?.rectangular)
                         .font(.headline)
                         .monospacedDigit()
                         .fixedSize()
@@ -212,16 +232,22 @@ public struct FastGlanceRectangular: View {
 /// La cifra: la cuenta que corre sola o una duración fija.
 struct GlanceNumber: View {
     let glance: FastGlance
+    /// Los segundos en chico; `nil`, todo del mismo tamaño.
+    var secondsSize: GlanceTimerStyle.SecondsSize?
 
     var body: some View {
         if let timer = glance.timer {
             // Como reloj ("2:19:08"), igual que Hoy. Con menos campos o sin
             // segundos el sistema lo escribe en palabras ("2 horas y 19
             // minutos"), probado con el SDK 27.2.
-            let format: SystemFormatStyle.Timer = timer.countsDown
-                ? .timer(countingDownIn: timer.range)
-                : .timer(countingUpIn: timer.range)
-            Text(.currentDate, format: format)
+            if let secondsSize {
+                Text(.currentDate, format: GlanceTimerStyle(timer, secondsSize: secondsSize))
+            } else {
+                let format: SystemFormatStyle.Timer = timer.countsDown
+                    ? .timer(countingDownIn: timer.range)
+                    : .timer(countingUpIn: timer.range)
+                Text(.currentDate, format: format)
+            }
         } else if let duration = glance.fixedDuration {
             Text(verbatim: GlanceFormat.clock(duration))
         } else if glance.kind == .restDay, let target = glance.target {
@@ -290,11 +316,15 @@ struct GlanceDetail: View {
 struct GlanceCenter: View {
     let glance: FastGlance
     let now: Date
+    @Environment(\.glanceSeconds) private var seconds
 
     var body: some View {
         VStack(spacing: 0) {
-            GlanceNumber(glance: glance)
-                .orbitaText(.glance)
+            GlanceNumber(glance: glance, secondsSize: seconds?.center)
+                .orbitaText(seconds == nil ? .glance : .glanceLarge)
+                // En un widget la cuenta ocupa todo el ancho que tiene [Docs
+                // Apple: `Text(timerInterval:)`]: sin esto "45:20" queda a la izquierda.
+                .multilineTextAlignment(.center)
                 .onSkyPrimary()
             GlanceLabel(glance: glance)
                 .orbitaText(.footnote)

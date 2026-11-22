@@ -131,7 +131,7 @@ public struct FastGlance: Equatable, Sendable {
 
 /// Una cifra que el sistema cuenta solo, sin recargar el widget
 /// [Docs Apple: `SystemFormatStyle.Timer`, iOS 18, watchOS 11].
-public struct GlanceTimer: Equatable, Sendable {
+public struct GlanceTimer: Hashable, Sendable {
     public var range: Range<Date>
     public var countsDown: Bool
 

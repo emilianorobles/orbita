@@ -17,6 +17,8 @@ public enum OrbitaTextStyle: Sendable, CaseIterable {
     case footnote
     /// Cuenta regresiva de un widget: Title 3 semibold, tabular (D-075).
     case glance
+    /// Cuenta de un widget con los segundos aparte: Title 2 semibold, tabular.
+    case glanceLarge
 }
 
 extension View {
@@ -55,9 +57,9 @@ struct OrbitaTextModifier: ViewModifier {
             content.font(.subheadline.weight(.semibold))
         case .footnote:
             content.font(.footnote)
-        case .glance:
+        case .glance, .glanceLarge:
             content
-                .font(.title3.weight(.semibold))
+                .font((style == .glance ? Font.title3 : Font.title2).weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
