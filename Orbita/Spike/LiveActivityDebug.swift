@@ -105,7 +105,15 @@ struct LiveActivityDebugView: View {
             .navigationTitle(Text(verbatim: "Live Activity"))
             .refreshable { refresh() }
         }
-        .task { refresh() }
+        .task {
+            refresh()
+            // En el simulador, `ORBITA_LIVE_REHEARSE=window|fast` pide una de
+            // prueba que aparece ya, para revisarla en capturas sin tocar la pantalla.
+            if let auto = ProcessInfo.processInfo.environment["ORBITA_LIVE_REHEARSE"] {
+                kind = auto == "fast" ? .fastStarts : .fastEnds
+                rehearse(immediately: true)
+            }
+        }
     }
 
     private func refresh() {
@@ -123,9 +131,9 @@ struct LiveActivityDebugView: View {
 
     /// Una actividad de prueba: aparece en `appearsIn` minutos y el cambio
     /// llega `changeAfter` minutos después. No toca la bitácora de lo pedido.
-    private func rehearse() {
+    private func rehearse(immediately: Bool = false) {
         let now = Date.now
-        let start = now.addingTimeInterval(Double(appearsIn) * 60)
+        let start = immediately ? now : now.addingTimeInterval(Double(appearsIn) * 60)
         let change = start.addingTimeInterval(Double(changeAfter) * 60)
         let cue = switch kind {
         case .fastEnds:
@@ -134,7 +142,7 @@ struct LiveActivityDebugView: View {
             LiveActivityCue(kind: .fastStarts, date: change, fastStart: change, fastEnd: change.addingTimeInterval(16 * 3600), windowStart: change.addingTimeInterval(-8 * 3600))
         }
         do {
-            try LiveActivityScheduler.request(cue, start: start, staleDate: change, isRehearsal: true)
+            try LiveActivityScheduler.request(cue, start: immediately ? nil : start, staleDate: change, isRehearsal: true)
             message = "Pedida: aparece a las \(start.formatted(date: .omitted, time: .standard)), cambia a las \(change.formatted(date: .omitted, time: .standard))."
         } catch {
             message = "No se pudo: \(error)"

@@ -88,8 +88,7 @@ public struct FastActivityGlance: Equatable, Sendable {
         }
     }
 
-    /// ¿Lleva horas la cuenta? Solo cambia el ancho de la cuenta compacta:
-    /// los segundos en chico los decide `GlanceTimerStyle` mientras cuenta.
+    /// ¿Lleva horas la cuenta? Solo cambia el ancho de la cuenta compacta.
     func hasHours(at date: Date) -> Bool {
         guard let target else { return false }
         return target.timeIntervalSince(max(date, range?.lowerBound ?? date)) >= 3600
@@ -128,7 +127,7 @@ public struct FastActivityLockScreen<Done: View>: View {
                         .orbitaText(.bodyEmphasized)
                         .foregroundStyle(.orbita(.ink))
                     if let timer = glance.timer {
-                        GlanceTimerText(timer: timer, secondsSize: .title3)
+                        ActivityTimerText(timer: timer)
                             .orbitaText(.activity)
                             .foregroundStyle(.orbita(.ink))
                     }
@@ -218,7 +217,7 @@ public struct FastActivityExpandedTrailing: View {
     public var body: some View {
         VStack(alignment: .trailing, spacing: OrbitaSpace.xxs) {
             if let timer = glance.timer {
-                GlanceTimerText(timer: timer, secondsSize: .footnote)
+                ActivityTimerText(timer: timer)
                     .orbitaText(.glanceLarge)
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(.orbita(glance.tint))
@@ -282,7 +281,7 @@ public struct FastActivityCompactTrailing: View {
     public var body: some View {
         Group {
             if let timer = glance.timer {
-                GlanceTimerText(timer: timer, secondsSize: .caption2)
+                ActivityTimerText(timer: timer)
             } else {
                 Image(systemName: glance.symbol)
             }
@@ -325,7 +324,7 @@ public struct FastActivitySmall<Done: View>: View {
                     .orbitaText(.footnote)
                     .foregroundStyle(.orbita(.inkSecondary))
                 if let timer = glance.timer {
-                    GlanceTimerText(timer: timer, secondsSize: .caption2)
+                    ActivityTimerText(timer: timer)
                         .orbitaText(.glance)
                         .foregroundStyle(.orbita(glance.tint))
                 }
@@ -357,6 +356,20 @@ public enum FastActivityMetrics {
     public static let compactTimerWide: CGFloat = 64
     /// Alto de la barra de la fase.
     public static let barHeight: CGFloat = 6
+}
+
+/// La cuenta de la actividad con el contador del sistema [Docs Apple:
+/// `Text(timerInterval:pauseTime:countsDown:showsHours:)`, iOS 16], que se
+/// detiene en cero (S1). No usa `GlanceTimerStyle` como los widgets: con un
+/// formato propio (`DiscreteFormatStyle`) el sistema no puede reconstruir la
+/// vista de una Live Activity y la dibuja entera como plantilla gris
+/// (probado en device, D-076). Por eso aquí los segundos van del mismo tamaño.
+struct ActivityTimerText: View {
+    let timer: GlanceTimer
+
+    var body: some View {
+        Text(timerInterval: timer.range.lowerBound...timer.range.upperBound, countsDown: timer.countsDown)
+    }
 }
 
 /// El dial mini a la hora de la actividad.
