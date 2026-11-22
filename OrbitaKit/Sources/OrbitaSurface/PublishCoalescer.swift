@@ -6,19 +6,30 @@
 /// pasadas, no diez, y dos pasadas nunca se enciman, así que una vieja no
 /// puede escribir encima de una nueva. Quien pide vuelve cuando ya se
 /// publicó lo que había al pedir.
+///
+/// Con `merge`, los pedidos que esperan se juntan en vez de quedarse solo
+/// con el último: así un pedido con algo extra ("mostrar la Live Activity",
+/// #25) no se pierde si después llega otro sin eso.
 @MainActor
 public final class PublishCoalescer<Reason: Sendable> {
     private let pass: @MainActor (Reason) async -> Void
+    private let merge: @MainActor (_ waiting: Reason, _ new: Reason) -> Reason
     private var running: Task<Void, Never>?
     private var pendingReason: Reason?
 
-    public init(pass: @escaping @MainActor (Reason) async -> Void) {
+    /// - `merge`: cómo se juntan el pedido que espera y uno nuevo. Por
+    ///   omisión gana el nuevo.
+    public init(
+        merge: @escaping @MainActor (_ waiting: Reason, _ new: Reason) -> Reason = { _, new in new },
+        pass: @escaping @MainActor (Reason) async -> Void
+    ) {
+        self.merge = merge
         self.pass = pass
     }
 
     public func publish(_ reason: Reason) async {
         if let running {
-            pendingReason = reason
+            pendingReason = pendingReason.map { merge($0, reason) } ?? reason
             await running.value
             return
         }

@@ -43,6 +43,8 @@ public struct SpikeLog: Sendable {
     public static let publisher = SpikeLog(fileName: "publisher.json")
     /// Cada pasada de `LiveActivityScheduler` (#24): qué pidió, terminó y actualizó.
     public static let liveActivity = SpikeLog(fileName: "live-activity.json")
+    /// Cada App Intent que corre: en qué proceso y modo, y qué contestó (#25, D-077).
+    public static let intents = SpikeLog(fileName: "intents.json")
 
     /// Una noche de pruebas cabe de sobra; las más viejas se descartan.
     public static let maxEntries = 200

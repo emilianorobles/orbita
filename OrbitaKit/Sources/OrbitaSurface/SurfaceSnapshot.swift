@@ -112,6 +112,8 @@ public enum PublishReason: String, Sendable, CaseIterable {
     case notificationAction
     /// iOS despertó la app con el refresco en segundo plano (S4, D-061).
     case backgroundRefresh
+    /// Un App Intent: Atajos, Siri, la Live Activity o un control (#25, D-077).
+    case intent
 }
 
 // MARK: - Piezas

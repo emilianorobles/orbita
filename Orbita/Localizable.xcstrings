@@ -230,6 +230,24 @@
         }
       }
     },
+    "Abre Órbita para hacer este ajuste." : {
+      "comment" : "Respuesta de un intent si corre fuera de la app",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Orbit to make this change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Órbita para hacer este ajuste."
+          }
+        }
+      }
+    },
     "Activa un horario para volver a ayunar." : {
       "comment" : "Hoy sin horario activo",
       "extractionState" : "manual",
@@ -938,6 +956,42 @@
         }
       }
     },
+    "Elige una hora entre las %@ y las %@." : {
+      "comment" : "Respuesta de Empecé más tarde con una hora imposible",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a time between %1$@ and %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una hora entre las %1$@ y las %2$@."
+          }
+        }
+      }
+    },
+    "Empecé mi ayuno a las ${start}" : {
+      "comment" : "App Intent (#25): resumen en Atajos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I started my fast at ${start}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empecé mi ayuno a las ${start}"
+          }
+        }
+      }
+    },
     "Empecé más tarde" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1274,6 +1328,24 @@
         }
       }
     },
+    "Hoy es día de descanso. Tu racha no se rompe y lo puedes deshacer en la app mientras dure." : {
+      "comment" : "Respuesta de Hoy no ayuno durante el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today is a rest day. Your streak stays intact and you can undo it in the app while it lasts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy es día de descanso. Tu racha no se rompe y lo puedes deshacer en la app mientras dure."
+          }
+        }
+      }
+    },
     "Hoy no ayunas y tu racha sigue intacta." : {
       "comment" : "Hoy en día de descanso",
       "extractionState" : "manual",
@@ -1282,6 +1354,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No fast today, and your streak stays safe."
+          }
+        }
+      }
+    },
+    "Hoy no ayunas: el ayuno de las %@ queda como día de descanso. Tu racha no se rompe." : {
+      "comment" : "Respuesta de Hoy no ayuno antes de empezar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fast today: the %@ fast becomes a rest day. Your streak stays intact."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy no ayunas: el ayuno de las %@ queda como día de descanso. Tu racha no se rompe."
           }
         }
       }
@@ -1299,6 +1389,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy no ayuno"
+          }
+        }
+      }
+    },
+    "Hoy ya es día de descanso, hasta %@." : {
+      "comment" : "Respuesta si el día ya está marcado como descanso",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today is already a rest day, until %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy ya es día de descanso, hasta %@."
+          }
+        }
+      }
+    },
+    "Hoy ya no tienes un ayuno por empezar." : {
+      "comment" : "Respuesta de Hoy no ayuno sin ayunos por delante",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no fast left to start today."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy ya no tienes un ayuno por empezar."
+          }
+        }
+      }
+    },
+    "Hoy ya no tienes un ayuno por empezar. El siguiente empieza %@." : {
+      "comment" : "Respuesta de Hoy no ayuno si ya no queda ayuno hoy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no fast left to start today. The next one starts %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy ya no tienes un ayuno por empezar. El siguiente empieza %@."
           }
         }
       }
@@ -1356,6 +1500,24 @@
         }
       }
     },
+    "Las Live Activities de Órbita están apagadas. Actívalas en Ajustes > Órbita." : {
+      "comment" : "Respuesta de Mostrar la Live Activity si están apagadas",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit’s Live Activities are turned off. Turn them on in Settings > Orbit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las Live Activities de Órbita están apagadas. Actívalas en Ajustes > Órbita."
+          }
+        }
+      }
+    },
     "Las reservas de glucógeno van bajando." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1386,6 +1548,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listo"
+          }
+        }
+      }
+    },
+    "Listo: en tu pantalla de bloqueo ves cuánto falta para que tu ayuno empiece a las %@." : {
+      "comment" : "Respuesta de Mostrar la Live Activity antes de empezar el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done: your Lock Screen shows how long until your fast starts at %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo: en tu pantalla de bloqueo ves cuánto falta para que tu ayuno empiece a las %@."
+          }
+        }
+      }
+    },
+    "Listo: en tu pantalla de bloqueo ves cuánto falta para que tu ventana abra a las %@." : {
+      "comment" : "Respuesta de Mostrar la Live Activity antes de abrir la ventana",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done: your Lock Screen shows how long until your window opens at %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo: en tu pantalla de bloqueo ves cuánto falta para que tu ventana abra a las %@."
+          }
+        }
+      }
+    },
+    "Listo: tu ayuno cuenta desde las %@." : {
+      "comment" : "Respuesta de Empecé más tarde",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done: your fast counts from %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo: tu ayuno cuenta desde las %@."
           }
         }
       }
@@ -1485,6 +1701,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los dos tienen %@. Un día solo puede tener un horario: quítalo de uno de los dos."
+          }
+        }
+      }
+    },
+    "Marca hoy como día de descanso. Tu racha no se rompe y lo puedes deshacer en la app mientras dure." : {
+      "comment" : "App Intent (#25)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marks today as a rest day. Your streak stays intact and you can undo it in the app while it lasts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca hoy como día de descanso. Tu racha no se rompe y lo puedes deshacer en la app mientras dure."
           }
         }
       }
@@ -1644,6 +1878,60 @@
         }
       }
     },
+    "Mostrar el ayuno" : {
+      "comment" : "App Intent (#25): título corto del atajo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el ayuno"
+          }
+        }
+      }
+    },
+    "Mostrar la Live Activity del ayuno" : {
+      "comment" : "App Intent (#25)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show fast Live Activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la Live Activity del ayuno"
+          }
+        }
+      }
+    },
+    "Muestra en la pantalla de bloqueo cuánto falta para tu siguiente cambio de fase." : {
+      "comment" : "App Intent (#25)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows on the Lock Screen how long until your next phase change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra en la pantalla de bloqueo cuánto falta para tu siguiente cambio de fase."
+          }
+        }
+      }
+    },
     "Mueve el inicio a tu último bocado real." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1657,6 +1945,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mueve el inicio a tu último bocado real."
+          }
+        }
+      }
+    },
+    "Mueve el inicio de tu ayuno a la hora en que empezaste. Si no das una hora, es ahora." : {
+      "comment" : "App Intent (#25)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves the start of your fast to when you actually began. With no time, it’s now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve el inicio de tu ayuno a la hora en que empezaste. Si no das una hora, es ahora."
           }
         }
       }
@@ -1732,6 +2038,60 @@
         }
       }
     },
+    "No cabe otra Live Activity. Quita alguna de tu pantalla de bloqueo y vuelve a intentarlo." : {
+      "comment" : "Respuesta de Mostrar la Live Activity sin lugar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no room for another Live Activity. Remove one from your Lock Screen and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cabe otra Live Activity. Quita alguna de tu pantalla de bloqueo y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "No estás ayunando." : {
+      "comment" : "Respuesta de Terminar el ayuno sin ayuno en curso ni por delante",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re not fasting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás ayunando."
+          }
+        }
+      }
+    },
+    "No estás ayunando. Tu próximo ayuno empieza %@." : {
+      "comment" : "Respuesta de Terminar el ayuno sin ayuno en curso; la hora viene como «a las 20:00» o «mañana a las 20:00»",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re not fasting. Your next fast starts %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás ayunando. Tu próximo ayuno empieza %@."
+          }
+        }
+      }
+    },
     "No se pudo guardar el cambio" : {
       "comment" : "Aviso de error en Hoy",
       "extractionState" : "manual",
@@ -1752,6 +2112,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your schedule couldn't be saved"
+          }
+        }
+      }
+    },
+    "No se pudo hacer el ajuste. Ábrelo en Órbita para revisarlo." : {
+      "comment" : "Respuesta de un intent cuando falla la base",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t make the change. Open Orbit to check it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo hacer el ajuste. Ábrelo en Órbita para revisarlo."
+          }
+        }
+      }
+    },
+    "No tienes un ayuno por delante. Revisa tu horario en Órbita." : {
+      "comment" : "Respuesta de Mostrar la Live Activity sin cambios por delante",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no fast coming up. Check your schedule in Orbit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes un ayuno por delante. Revisa tu horario en Órbita."
           }
         }
       }
@@ -2321,6 +2717,24 @@
         }
       }
     },
+    "Termina tu ayuno a esta hora. Lo puedes corregir después en Historial." : {
+      "comment" : "App Intent (#25)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends your fast now. You can fix it later in History."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina tu ayuno a esta hora. Lo puedes corregir después en Historial."
+          }
+        }
+      }
+    },
     "Terminado antes" : {
       "comment" : "Un ayuno con \"Terminé antes\"",
       "extractionState" : "manual",
@@ -2392,6 +2806,60 @@
         }
       }
     },
+    "Terminar el ayuno" : {
+      "comment" : "App Intent (#25): título y atajo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar el ayuno"
+          }
+        }
+      }
+    },
+    "Terminaste tu ayuno con el %@ de tu plan. Puedes corregirlo en Historial." : {
+      "comment" : "Respuesta de Terminar el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You ended your fast at %@ of your plan. You can fix it in History."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminaste tu ayuno con el %@ de tu plan. Puedes corregirlo en Historial."
+          }
+        }
+      }
+    },
+    "Terminaste tus horas extra: %@ después de tu meta." : {
+      "comment" : "Respuesta de Terminar el ayuno en horas extra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You ended your extra hours: %@ past your goal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminaste tus horas extra: %@ después de tu meta."
+          }
+        }
+      }
+    },
     "Tiempo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2422,6 +2890,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía no llegas"
+          }
+        }
+      }
+    },
+    "Todavía no tienes un horario de ayuno. Créalo en Órbita." : {
+      "comment" : "Respuesta de un intent sin horario",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don’t have a fasting schedule yet. Create one in Orbit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no tienes un horario de ayuno. Créalo en Órbita."
           }
         }
       }
@@ -2478,6 +2964,24 @@
         }
       }
     },
+    "Tu ayuno empieza %@. Usa «Empecé más tarde» cuando ya hayas empezado." : {
+      "comment" : "Respuesta de Empecé más tarde antes de que empiece el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast starts %@. Use “I started later” once you’ve begun."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno empieza %@. Usa «Empecé más tarde» cuando ya hayas empezado."
+          }
+        }
+      }
+    },
     "Tu ayuno empieza en" : {
       "comment" : "Hoy en ventana: encima de la cuenta regresiva",
       "extractionState" : "manual",
@@ -2527,6 +3031,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your fast hasn't started yet"
+          }
+        }
+      }
+    },
+    "Tu ayuno ya contaba desde las %@." : {
+      "comment" : "Respuesta de Empecé más tarde si no cambió nada",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast already counted from %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno ya contaba desde las %@."
+          }
+        }
+      }
+    },
+    "Tu ayuno ya pasó su meta. Corrige el inicio en Historial." : {
+      "comment" : "Respuesta de Empecé más tarde en horas extra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast is already past its goal. Fix the start in History."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno ya pasó su meta. Corrige el inicio en Historial."
           }
         }
       }
@@ -2842,6 +3382,24 @@
         }
       }
     },
+    "Ya está en tu pantalla de bloqueo." : {
+      "comment" : "Respuesta de Mostrar la Live Activity si ya está",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s already on your Lock Screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya está en tu pantalla de bloqueo."
+          }
+        }
+      }
+    },
     "Ya llegaste" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2971,6 +3529,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "h"
+          }
+        }
+      }
+    },
+    "iOS la quita después de 8 horas; el aviso de 30 min te llega igual." : {
+      "comment" : "Segunda parte de la respuesta si el cambio está a más de 8 h",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS removes it after 8 hours; you’ll still get the 30-minute reminder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS la quita después de 8 horas; el aviso de 30 min te llega igual."
+          }
+        }
+      }
+    },
+    "iOS no dejó mostrarla ahora. Vuelve a intentarlo desde Órbita." : {
+      "comment" : "Respuesta de Mostrar la Live Activity si el sistema la rechaza",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS didn’t allow it right now. Try again from Orbit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no dejó mostrarla ahora. Vuelve a intentarlo desde Órbita."
           }
         }
       }

@@ -263,6 +263,114 @@ struct LiveActivityReconcileTests {
     }
 }
 
+@Suite("Live Activity · mostrar a mano (#25)")
+struct LiveActivityShowTests {
+    let schedule = Fixture.schedule(at: 20, fasting: 960)
+    /// Lunes 9 a las 13:00: ventana; el siguiente cambio es el inicio de las 20:00.
+    let noon = Fixture.date(2026, 11, 9, 13)
+
+    func cues(at now: Date) -> [LiveActivityCue] {
+        LiveActivityPlan.cues(for: Fixture.timeline([schedule]), now: now)
+    }
+
+    func existing(_ cue: LiveActivityCue, _ state: LiveActivityPlan.Existing.State, id: String) -> LiveActivityPlan.Existing {
+        .init(id: id, cue: cue, state: state)
+    }
+
+    @Test("Sin nada: se pide ya la del siguiente cambio, sin programar, y luego las demás")
+    func fromScratch() {
+        let cues = cues(at: noon)
+        let decision = LiveActivityPlan.reconcile(cues: cues, existing: [], requested: [], now: noon, canRequest: true, showNow: true)
+        #expect(decision.shown == .requested(cues[0]))
+        let first = decision.request.first
+        #expect(first?.cue == cues[0])
+        #expect(first?.start == nil)
+        #expect(first?.isManual == true)
+        #expect(first?.staleDate == cues[0].date)
+        // No se pide dos veces el mismo cambio.
+        #expect(decision.request.map(\.cue) == cues)
+        #expect(decision.request.dropFirst().allSatisfy { !$0.isManual })
+    }
+
+    @Test("La programada que espera se termina y la de ahora la reemplaza")
+    func replacesPending() {
+        let cues = cues(at: noon)
+        let decision = LiveActivityPlan.reconcile(
+            cues: cues,
+            existing: cues.enumerated().map { existing($1, .pending, id: "p\($0)") },
+            requested: Set(cues.map(\.key)), now: noon, canRequest: true, showNow: true
+        )
+        #expect(decision.end == ["p0"])
+        #expect(decision.request.map(\.cue) == [cues[0]])
+        #expect(decision.shown == .requested(cues[0]))
+        #expect(!decision.kept.contains(cues[0].key))
+    }
+
+    @Test("Si ya está en pantalla, no se pide otra")
+    func alreadyShowing() {
+        let now = Fixture.date(2026, 11, 9, 19, 40)
+        let cues = cues(at: now)
+        let decision = LiveActivityPlan.reconcile(
+            cues: cues, existing: [existing(cues[0], .active, id: "a")], requested: [cues[0].key], now: now, canRequest: true, showNow: true
+        )
+        #expect(decision.shown == .alreadyShowing(cues[0]))
+        #expect(decision.end.isEmpty)
+        #expect(!decision.request.contains { $0.cue == cues[0] })
+    }
+
+    @Test("Aunque la persona haya quitado la programada, a mano sí se pide")
+    func dismissedButAsked() {
+        let cues = cues(at: noon)
+        let decision = LiveActivityPlan.reconcile(
+            cues: cues, existing: [existing(cues[0], .ended, id: "x")], requested: [cues[0].key], now: noon, canRequest: true, showNow: true
+        )
+        #expect(decision.shown == .requested(cues[0]))
+    }
+
+    @Test("Puede usar el lugar libre; con las 5 ocupadas no cabe")
+    func room() {
+        let cues = cues(at: noon)
+        let rehearsals = (0..<4).map { index in
+            LiveActivityPlan.Existing(
+                id: "r\(index)",
+                cue: .init(kind: .fastEnds, date: noon.addingTimeInterval(Double(300 + index)), fastStart: noon, fastEnd: noon.addingTimeInterval(300)),
+                state: .active, isRehearsal: true
+            )
+        }
+        let fits = LiveActivityPlan.reconcile(cues: cues, existing: rehearsals, requested: [], now: noon, canRequest: true, showNow: true)
+        #expect(fits.shown == .requested(cues[0]))
+        #expect(fits.request.count == 1)
+
+        var full = rehearsals
+        full.append(.init(
+            id: "r4", cue: .init(kind: .fastEnds, date: noon.addingTimeInterval(310), fastStart: noon, fastEnd: noon.addingTimeInterval(310)),
+            state: .active, isRehearsal: true
+        ))
+        let noRoom = LiveActivityPlan.reconcile(cues: cues, existing: full, requested: [], now: noon, canRequest: true, showNow: true)
+        #expect(noRoom.shown == .noRoom)
+        #expect(noRoom.request.isEmpty)
+    }
+
+    @Test("Sin horario no hay nada que mostrar")
+    func nothingAhead() {
+        let decision = LiveActivityPlan.reconcile(cues: [], existing: [], requested: [], now: noon, canRequest: true, showNow: true)
+        #expect(decision.shown == .nothingAhead)
+    }
+
+    @Test("Sin poder pedir, no se contesta nada")
+    func cannotRequest() {
+        let decision = LiveActivityPlan.reconcile(cues: cues(at: noon), existing: [], requested: [], now: noon, canRequest: false, showNow: true)
+        #expect(decision.shown == nil)
+    }
+
+    @Test("La pedida a mano no cubre el aviso de 30 min")
+    func manualKeepsNotification() {
+        let cues = cues(at: noon)
+        let covered = LiveActivityPlan.covered(kept: [cues[1].key], requested: [cues[0].key, cues[1].key], manual: [cues[0].key], now: noon)
+        #expect(covered == [cues[1].key])
+    }
+}
+
 @Suite("Live Activity · dial")
 struct LiveActivityDialTests {
     let calendar = Fixture.calendar(Fixture.mexico)

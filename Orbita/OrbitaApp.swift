@@ -13,13 +13,17 @@ struct OrbitaApp: App {
     /// siguientes, como `foreground`.
     @State private var hasLaunched = false
 
-    #if DEBUG
     init() {
+        // Los App Intents (#25) llegan al publicador a través de este host.
+        // Va antes que nada: el sistema puede abrir la app solo para correr
+        // un intent [Docs Apple: `AppDependencyManager`, `LiveActivityIntent`].
+        AppIntentHost.register()
+        #if DEBUG
         // Spike S5 (#9): la consulta que vigila Salud debe existir en cuanto
         // arranca la app, antes de que Salud entregue el dato [Docs Apple].
         HealthSpike.start()
+        #endif
     }
-    #endif
 
     var body: some Scene {
         WindowGroup {

@@ -40,6 +40,8 @@ struct LiveActivityDebugView: View {
     @State private var rows: [String] = []
     @State private var ledger: [String] = []
     @State private var passes: [String] = []
+    @State private var manual: [String] = []
+    @State private var intents: [String] = []
     @State private var message: String?
 
     var body: some View {
@@ -90,10 +92,28 @@ struct LiveActivityDebugView: View {
                     ForEach(ledger, id: \.self) { Text(verbatim: $0).orbitaText(.footnote).monospacedDigit() }
                     Button(role: .destructive) {
                         LiveActivityScheduler.Ledger.save([])
+                        LiveActivityScheduler.Ledger.save([], LiveActivityScheduler.Ledger.manualKey)
                         refresh()
                     } label: { Text(verbatim: "Olvidar lo pedido") }
                 } header: {
                     Text(verbatim: "Ya pedidas (no se vuelven a pedir)")
+                } footer: {
+                    Text(verbatim: manual.isEmpty ? "Ninguna a mano." : "A mano (su aviso de 30 min va por notificación): \(manual.joined(separator: ", ")).")
+                }
+
+                Section {
+                    if intents.isEmpty {
+                        Text(verbatim: "Ninguno todavía").foregroundStyle(.orbita(.inkSecondary))
+                    }
+                    ForEach(intents, id: \.self) { Text(verbatim: $0).orbitaText(.footnote) }
+                    Button(role: .destructive) {
+                        if let container = AppGroup.containerURL() { try? SpikeLog.intents.clear(in: container) }
+                        refresh()
+                    } label: { Text(verbatim: "Borrar bitácora") }
+                } header: {
+                    Text(verbatim: "App Intents (#25)")
+                } footer: {
+                    Text(verbatim: "Cada intent: cuál, en qué proceso (bundle) y modo, y qué contestó. Con la app abierta, la pasada sale como «intent» en Últimas pasadas.")
                 }
 
                 Section {
@@ -127,6 +147,12 @@ struct LiveActivityDebugView: View {
             "\($0.kind == .fastEnds ? "ventana" : "ayuno") \(LiveActivityDebug.time($0.date))"
         }
         passes = LiveActivityDebug.recent()
+        manual = LiveActivityScheduler.Ledger.load(LiveActivityScheduler.Ledger.manualKey).sorted { $0.date < $1.date }.map {
+            "\($0.kind == .fastEnds ? "ventana" : "ayuno") \(LiveActivityDebug.time($0.date))"
+        }
+        intents = SpikeLog.intents.read(in: AppGroup.containerURL()).suffix(12).reversed().map {
+            "\(LiveActivityDebug.time($0.date)) · \($0.detail)"
+        }
     }
 
     /// Una actividad de prueba: aparece en `appearsIn` minutos y el cambio
