@@ -48,4 +48,14 @@ extension FastGlance {
         case .needsApp: "circle.dotted"
         }
     }
+
+    /// El tinte del estado: lila ayunando y en descanso, ámbar en la ventana.
+    /// El control lo usa en su ícono [Docs Apple: `tint(_:)` en controles].
+    public var accent: ColorToken {
+        switch kind {
+        case .fasting, .extraHours, .restDay: .fast
+        case .goalReached, .window, .firstFast: .window
+        case .noSchedule, .needsApp: .inkSecondary
+        }
+    }
 }
