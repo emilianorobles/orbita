@@ -178,7 +178,8 @@ public struct FastActivityLockScreen<Done: View>: View {
 
 // MARK: - Isla dinámica
 
-/// Isla expandida, a la izquierda: el dial y la fase en la que estás.
+/// Isla expandida, a la izquierda: solo el dial. La región de la izquierda
+/// es angosta (junto a la cámara): el texto va abajo, a todo lo ancho.
 public struct FastActivityExpandedLeading: View {
     private let glance: FastActivityGlance
 
@@ -187,22 +188,13 @@ public struct FastActivityExpandedLeading: View {
     }
 
     public var body: some View {
-        HStack(spacing: OrbitaSpace.s) {
-            ActivityDial(glance: glance, glows: true) { EmptyView() }
-                .frame(width: FastActivityMetrics.expandedDial, height: FastActivityMetrics.expandedDial)
-            VStack(alignment: .leading, spacing: 0) {
-                ActivityPhaseLabel(glance: glance)
-                    .orbitaText(.eyebrow)
-                    .foregroundStyle(.orbita(.inkSecondary))
-                ActivityNext(glance: glance)
-                    .orbitaText(.bodyEmphasized)
-                    .foregroundStyle(.orbita(.ink))
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+        ActivityDial(glance: glance, glows: true) {
+            Image(systemName: glance.symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.orbita(glance.tint))
         }
+        .frame(width: FastActivityMetrics.islandDial, height: FastActivityMetrics.islandDial)
         .environment(\.colorScheme, .dark)
-        .dynamicTypeSize(...GlanceText.largestSize)
     }
 }
 
@@ -231,7 +223,9 @@ public struct FastActivityExpandedTrailing: View {
     }
 }
 
-/// Isla expandida, abajo: la barra de la fase y, desactualizada, "Listo".
+/// Isla expandida, abajo, a todo lo ancho: la fase en la que estás y el
+/// cambio que viene ("AYUNANDO  Ventana a las 12:00"), la barra de la fase y,
+/// desactualizada, "Listo".
 public struct FastActivityExpandedBottom<Done: View>: View {
     private let glance: FastActivityGlance
     private let done: Done
@@ -242,10 +236,23 @@ public struct FastActivityExpandedBottom<Done: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: OrbitaSpace.m) {
-            ActivityBar(glance: glance)
-            if glance.isStale {
-                done
+        VStack(alignment: .leading, spacing: OrbitaSpace.s) {
+            HStack(alignment: .firstTextBaseline, spacing: OrbitaSpace.s) {
+                ActivityPhaseLabel(glance: glance)
+                    .orbitaText(.eyebrow)
+                    .foregroundStyle(.orbita(.inkSecondary))
+                ActivityNext(glance: glance)
+                    .orbitaText(.bodyEmphasized)
+                    .foregroundStyle(.orbita(.ink))
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .accessibilityElement(children: .combine)
+            HStack(spacing: OrbitaSpace.m) {
+                ActivityBar(glance: glance)
+                if glance.isStale {
+                    done
+                }
             }
         }
         .environment(\.colorScheme, .dark)
@@ -347,7 +354,9 @@ public struct FastActivitySmall<Done: View>: View {
 public enum FastActivityMetrics {
     /// Dial de la pantalla de bloqueo.
     public static let lockDial: CGFloat = 48
-    /// Dial de la isla expandida y del watch.
+    /// Dial de la isla expandida: la región de la izquierda solo lleva el dial.
+    public static let islandDial: CGFloat = 44
+    /// Dial del watch.
     public static let expandedDial: CGFloat = 36
     /// Aro de la isla compacta y mínima: cabe en el círculo de 28 pt [HIG].
     public static let compactDial: CGFloat = 22
