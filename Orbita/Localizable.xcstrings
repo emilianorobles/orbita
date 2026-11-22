@@ -18,6 +18,66 @@
         }
       }
     },
+    "%@ extra" : {
+      "comment" : "Horas extra de un ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ extra"
+          }
+        }
+      }
+    },
+    "%@ horas" : {
+      "comment" : "VoiceOver: horas con un decimal",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hours"
+          }
+        }
+      }
+    },
+    "%@ horas, con horas extra" : {
+      "comment" : "VoiceOver de una barra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hours, with extra hours"
+          }
+        }
+      }
+    },
+    "%@ horas, cumplido" : {
+      "comment" : "VoiceOver de una barra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hours, completed"
+          }
+        }
+      }
+    },
+    "%@ horas, terminado antes" : {
+      "comment" : "VoiceOver de una barra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hours, ended early"
+          }
+        }
+      }
+    },
     "%lld de %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31,6 +91,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "%lld de %lld cumplidos" : {
+      "comment" : "Historial: ayunos cumplidos de la semana",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld completed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld cumplidos"
           }
         }
       }
@@ -107,6 +185,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%@ extra"
+          }
+        }
+      }
+    },
+    "30 días" : {
+      "comment" : "Historial: periodo de la gráfica",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 days"
+          }
+        }
+      }
+    },
+    "7 días" : {
+      "comment" : "Historial: periodo de la gráfica",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 days"
           }
         }
       }
@@ -309,6 +411,30 @@
         }
       }
     },
+    "Ayuno · Historial" : {
+      "comment" : "Historial: encabezado sobre el cielo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting · History"
+          }
+        }
+      }
+    },
+    "Aún no hay ayunos" : {
+      "comment" : "Historial vacío",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fasts yet"
+          }
+        }
+      }
+    },
     "Bajan la insulina y el azúcar en sangre." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -452,6 +578,18 @@
         }
       }
     },
+    "Corregir" : {
+      "comment" : "Detalle del ayuno: tarjeta de correcciones",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        }
+      }
+    },
     "Cuando empiece, el arco se irá llenando." : {
       "comment" : "Hoy, primer día",
       "extractionState" : "manual",
@@ -460,6 +598,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Once it starts, the arc will fill up."
+          }
+        }
+      }
+    },
+    "Cuando termine el primero, aparece aquí con sus horas." : {
+      "comment" : "Historial vacío",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your first one ends, it shows up here with its hours."
+          }
+        }
+      }
+    },
+    "Cumplido" : {
+      "comment" : "Un ayuno que cumplió la meta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed"
+          }
+        }
+      }
+    },
+    "Cumplido con %@ extra." : {
+      "comment" : "Editar horas: horas extra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed with %@ extra."
+          }
+        }
+      }
+    },
+    "Cumplido: %@." : {
+      "comment" : "Editar horas: resultado con la duración del plan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed: %@."
+          }
+        }
+      }
+    },
+    "Cumplidos" : {
+      "comment" : "VoiceOver de los cumplidos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed"
           }
         }
       }
@@ -506,6 +704,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De %1$@ a %2$@, %3$@ de ayuno. %4$@."
+          }
+        }
+      }
+    },
+    "De %@ a %@, %@. %@" : {
+      "comment" : "VoiceOver de una fila: inicio, fin, duración y resultado",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@, %3$@. %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@, %3$@. %4$@"
           }
         }
       }
@@ -574,6 +790,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar horario"
+          }
+        }
+      }
+    },
+    "Editar horas" : {
+      "comment" : "Corregir inicio y fin de un ayuno pasado",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit times"
+          }
+        }
+      }
+    },
+    "Editar nota" : {
+      "comment" : "Detalle del ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit note"
           }
         }
       }
@@ -756,6 +996,18 @@
         }
       }
     },
+    "En total" : {
+      "comment" : "VoiceOver del total",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In total"
+          }
+        }
+      }
+    },
     "Es un día de descanso: tu racha no se rompe. Lo puedes deshacer mientras dure." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -853,6 +1105,18 @@
         }
       }
     },
+    "Fin" : {
+      "comment" : "Hora de fin del ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        }
+      }
+    },
     "Guarda tus horas extra. Terminar no quita nada." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -904,6 +1168,18 @@
         }
       }
     },
+    "Historial" : {
+      "comment" : "Pantalla del historial de ayunos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        }
+      }
+    },
     "Hora de inicio" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -934,6 +1210,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Horarios"
+          }
+        }
+      }
+    },
+    "Horas de ayuno por día" : {
+      "comment" : "VoiceOver de la gráfica",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting hours per day"
           }
         }
       }
@@ -1028,6 +1316,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inhala"
+          }
+        }
+      }
+    },
+    "Inicio" : {
+      "comment" : "Hora de inicio del ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         }
       }
@@ -1213,6 +1513,66 @@
         }
       }
     },
+    "Meta" : {
+      "comment" : "Detalle: duración del plan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal"
+          }
+        }
+      }
+    },
+    "Meta %@" : {
+      "comment" : "Meta del ayuno con su duración",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %@"
+          }
+        }
+      }
+    },
+    "Meta %@ · %@" : {
+      "comment" : "Detalle: meta y porcentaje",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Meta %@ · %@ extra" : {
+      "comment" : "Detalle: meta y horas extra",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %1$@ · %2$@ extra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta %1$@ · %2$@ extra"
+          }
+        }
+      }
+    },
     "Meta %@ · +%@ extra" : {
       "comment" : "Hoy, horas extra: Meta 16 h · +1 h 40 min extra",
       "extractionState" : "manual",
@@ -1227,6 +1587,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meta %1$@ · +%2$@ extra"
+          }
+        }
+      }
+    },
+    "Meta %@ · cumplida" : {
+      "comment" : "Detalle: meta cumplida",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %@ · completed"
           }
         }
       }
@@ -1318,6 +1690,48 @@
         }
       }
     },
+    "No ayunaste" : {
+      "comment" : "Un día marcado como sin ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You didn't fast"
+          }
+        }
+      }
+    },
+    "No ayunaste. Plan de %@ a %@." : {
+      "comment" : "VoiceOver de un día sin ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You didn't fast. Planned from %1$@ to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ayunaste. Plan de %1$@ a %2$@."
+          }
+        }
+      }
+    },
+    "No ayuné" : {
+      "comment" : "Marca un ayuno pasado como día sin ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I didn't fast"
+          }
+        }
+      }
+    },
     "No se pudo guardar el cambio" : {
       "comment" : "Aviso de error en Hoy",
       "extractionState" : "manual",
@@ -1355,6 +1769,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del horario"
+          }
+        }
+      }
+    },
+    "Nota" : {
+      "comment" : "Detalle del ayuno: tarjeta de la nota",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
           }
         }
       }
@@ -1424,6 +1850,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paso %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Periodo" : {
+      "comment" : "Historial: selector de 7 o 30 días",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period"
+          }
+        }
+      }
+    },
+    "Promedio" : {
+      "comment" : "VoiceOver del promedio",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average"
+          }
+        }
+      }
+    },
+    "Puedes haber empezado más tarde que tu horario, nunca antes. Si terminaste después de tu meta, las horas extra cuentan." : {
+      "comment" : "Editar horas: explicación",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You may have started later than your schedule, never earlier. If you finished after your goal, the extra hours count."
+          }
+        }
+      }
+    },
+    "Queda como día sin ayuno: no suma ni rompe tu racha." : {
+      "comment" : "Detalle: explicación de \"No ayuné\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It becomes a day without a fast: it doesn't add to or break your streak."
           }
         }
       }
@@ -1555,6 +2029,18 @@
         }
       }
     },
+    "Resultado" : {
+      "comment" : "Detalle: cómo terminó el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result"
+          }
+        }
+      }
+    },
     "Romper el ayuno" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1589,6 +2075,18 @@
         }
       }
     },
+    "Se borran sus horas y queda como día de descanso. Lo puedes deshacer." : {
+      "comment" : "Confirmación de \"No ayuné\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its hours are cleared and it becomes a rest day. You can undo it."
+          }
+        }
+      }
+    },
     "Seguir ayunando" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1619,6 +2117,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir respirando"
+          }
+        }
+      }
+    },
+    "Semana a semana, con tu gráfica de 7 y 30 días." : {
+      "comment" : "Ayuno: entrada al historial",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week by week, with your 7- and 30-day chart."
+          }
+        }
+      }
+    },
+    "Semana · %@" : {
+      "comment" : "Historial: fechas de la semana",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week · %@"
           }
         }
       }
@@ -1660,6 +2182,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next fast"
+          }
+        }
+      }
+    },
+    "Sin ayuno" : {
+      "comment" : "VoiceOver: día sin ningún ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fast"
           }
         }
       }
@@ -1734,6 +2268,18 @@
         }
       }
     },
+    "Sí ayuné" : {
+      "comment" : "Deshace \"No ayuné\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I did fast"
+          }
+        }
+      }
+    },
     "Te avisamos cuando cambie tu día" : {
       "comment" : "Onboarding, título del paso de avisos",
       "extractionState" : "manual",
@@ -1771,6 +2317,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Termina la digestión"
+          }
+        }
+      }
+    },
+    "Terminado antes" : {
+      "comment" : "Un ayuno con \"Terminé antes\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended early"
+          }
+        }
+      }
+    },
+    "Terminado antes · %@" : {
+      "comment" : "Resultado con porcentaje de la meta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended early · %@"
+          }
+        }
+      }
+    },
+    "Terminado antes: %@, el %@ de tu meta." : {
+      "comment" : "Editar horas: duración y porcentaje",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended early: %1$@, %2$@ of your goal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminado antes: %1$@, el %2$@ de tu meta."
           }
         }
       }
@@ -1955,6 +2543,18 @@
         }
       }
     },
+    "Tu gráfica aparece con el primer ayuno." : {
+      "comment" : "Gráfica vacía",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your chart appears with your first fast."
+          }
+        }
+      }
+    },
     "Tu meta de hoy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1968,6 +2568,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu meta de hoy"
+          }
+        }
+      }
+    },
+    "Tu meta termina a las %@." : {
+      "comment" : "Editar horas: fin natural",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your goal ends at %@."
           }
         }
       }
@@ -2069,6 +2681,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your last fast: %@."
+          }
+        }
+      }
+    },
+    "Tus ayunos" : {
+      "comment" : "Historial: título",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fasts"
           }
         }
       }
@@ -2194,6 +2818,30 @@
         }
       }
     },
+    "Ver mi horario" : {
+      "comment" : "Historial vacío: abre Horarios",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See my schedule"
+          }
+        }
+      }
+    },
+    "Vuelve a contar con las horas de tu plan. Luego puedes corregirlas." : {
+      "comment" : "Detalle: explicación de \"Sí ayuné\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It counts again with your plan's hours. You can correct them afterward."
+          }
+        }
+      }
+    },
     "Ya llegaste" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2228,6 +2876,18 @@
         }
       }
     },
+    "cumplidos" : {
+      "comment" : "Gráfica: debajo de los cumplidos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "completed"
+          }
+        }
+      }
+    },
     "de %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2241,6 +2901,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "de %@"
+          }
+        }
+      }
+    },
+    "de %lld" : {
+      "comment" : "Gráfica: cumplidos de cuántos ayunos",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %lld"
+          }
+        }
+      }
+    },
+    "en total" : {
+      "comment" : "Gráfica: debajo del total de horas",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in total"
           }
         }
       }
@@ -2279,6 +2963,18 @@
         }
       }
     },
+    "h" : {
+      "comment" : "Unidad de horas junto a un número",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "h"
+          }
+        }
+      }
+    },
     "nivel" : {
       "comment" : "Encabezado de Hoy, debajo del número de nivel (se ve en mayúsculas)",
       "extractionState" : "manual",
@@ -2299,6 +2995,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nights"
+          }
+        }
+      }
+    },
+    "promedio" : {
+      "comment" : "Gráfica: debajo del promedio de horas",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "average"
           }
         }
       }
@@ -2374,6 +3082,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Momento difícil?"
+          }
+        }
+      }
+    },
+    "¿No ayunaste ese día?" : {
+      "comment" : "Confirmación de \"No ayuné\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You didn't fast that day?"
           }
         }
       }
@@ -2462,6 +3182,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last call"
+          }
+        }
+      }
+    },
+    "Últimos 30 días · %@" : {
+      "comment" : "Gráfica: fechas del periodo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 30 days · %@"
+          }
+        }
+      }
+    },
+    "Últimos 7 días · %@" : {
+      "comment" : "Gráfica: fechas del periodo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 7 days · %@"
+          }
+        }
+      }
+    },
+    "Últimos días" : {
+      "comment" : "Gráfica sin fechas",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent days"
           }
         }
       }

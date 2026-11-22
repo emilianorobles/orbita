@@ -82,6 +82,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-070 | Pestaña Ayuno: ajustes del día según el momento, hitos aproximados y nota | Aceptada (#18, 2026-11-17) |
 | D-071 | Respira con la luna: vibración que respira con Core Haptics, luna 3D que gira y agua como recordatorio | Aceptada (#19, 2026-11-17) |
 | D-072 | Avisos del ayuno: identificadores por ayuno, hora flotante hasta fijarlo y acciones sin abrir la app | Aceptada (#21, 2026-11-21) |
+| D-073 | Historial: corregir un ayuno pasado en un solo paso, "No ayuné" como día sin ayuno y navegación con la barra de pestañas | Aceptada (#20, 2026-11-21) |
 
 ---
 
@@ -731,6 +732,21 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **[Por verificar]:** que un `UNCalendarNotificationTrigger` sin zona suene a la hora de reloj del lugar después de cambiar de zona sin abrir la app (no está documentado). Se prueba en device cambiando la zona a mano; si no funciona, todo pasa a hora absoluta y se corrige al abrir la app.
 - **Consecuencias:** #22 cambia las llamadas a `ReminderSync` por `publish()` y suma el refresco en segundo plano. #24 pone `liveActivityCovers` en `true` mientras la Live Activity esté encendida. Los avisos de agua, peso y medidas (M4, M6) se suman a la misma lista con su propio tipo y el mismo tope. Si la app no se abre en 7 días, los avisos se acaban hasta que corra el refresco o la abras (D-064).
 
+### D-073 · Historial: corregir un ayuno pasado en un solo paso, "No ayuné" como día sin ayuno y navegación con la barra de pestañas
+- **Fecha:** 2026-11-21. **Fuente:** #20. Lleva a código el historial de PLAN §11 M1 y el diseño "Historial · semana, detalle con nota y vacío".
+- **Contexto:** faltaba ver los ayunos pasados y corregirlos. El issue pide que corregir use los mismos comandos; D-070 dejó para aquí la nota de ayunos pasados. Con arranque automático (D-005) y el ayuno completo al llegar a la meta (D-041), un día en que no ayunaste queda como cumplido si no lo corriges. El diseño trae "Borrar ayuno".
+- **Decisión:**
+  1. **`FastHistory` en `OrbitaCore`**, puro y con pruebas: convierte los registros asentados en `PastFast` (cumplido, horas extra, terminado antes o sin ayuno), los agrupa por semana con el primer día del calendario de la persona y resume 7 o 30 días. Cada ayuno cuenta para el día en que termina (D-006). Si un día tiene dos ayunos, la barra suma las horas y muestra el que menos cumplió. Lo que está en curso o abierto por "Sigo ayunando" todavía no es historia.
+  2. **`PastFastEdit` en `OrbitaCore`** aplica a un ayuno terminado las reglas de los ajustes del día: el inicio entre el inicio y el fin del plan (más tarde sí, antes no, D-004 y D-008); el fin desde un minuto después del inicio hasta ahora o hasta que empieza el ayuno siguiente. Antes del fin natural queda "Terminé antes"; a menos de un minuto del natural, cumplido; después, cumplido con horas extra. Ponerlo tú cuenta como marcar "Sigo ayunando" (D-041).
+  3. **`editFast` corrige inicio y fin en un solo comando.** Con `startedLate` y luego `endFast` habría dos guardados: si el segundo fallaba, el primero quedaba a medias, y mover el inicio más allá del fin viejo obligaba a cuidar el orden. Usa lo mismo que los demás comandos: asentar primero, `commandID`, idempotencia y nada guardado si algo falla.
+  4. **"Borrar ayuno" es "No ayuné"** (elegido por el usuario): el ayuno queda como día sin ayuno, igual que "Hoy no ayuno". No da crédito ni rompe la racha (D-040), se confirma y se deshace con "Sí ayuné", que lo devuelve a las horas del plan. Nada se borra de la base.
+  5. **Navegación:** la pestaña Ayuno queda dentro de un `NavigationStack` con la barra oculta en la raíz; el historial y el detalle se empujan con el botón de regresar del sistema y la barra de pestañas a la vista, como en el diseño. El título se quita de la barra (`toolbar(removing: .title)` [Docs Apple, iOS 18]) porque ya va sobre el cielo. Horarios sigue a pantalla completa (D-069).
+  6. **Lo que se ve:** la lista sobre el cielo de día; el detalle sobre el cielo de noche que se entibia según lo que cumpliste. Las horas de cada ayuno se muestran en la zona donde pasó (D-059). La gráfica es propia (barras de SwiftUI): llena es cumplido, dorado arriba de la meta son horas extra (la estela de D-068), hueca es terminado antes. Los números de arriba de las barras se ocultan con 30 días y con texto de accesibilidad.
+  7. **Fuera por ahora:** XP y la estrella del detalle (M3), agua durante el ayuno (M4) y respiraciones (no se guardan). Sin "Empezar un ayuno ahora" en el vacío (`docs/design/README.md`).
+- **Por qué:** la parte difícil (semanas, días con dos ayunos, límites y estados al corregir) se prueba en segundos sin simulador. "No ayuné" mantiene el registro honesto sin castigar, que es lo que pide D-009.
+- **Descartado:** usar `startedLate` y `endFast` por separado para corregir (no es atómico); borrar el registro (el ayuno calculado volvería a aparecer o el día quedaría como si no hubiera horario); que "No ayuné" rompa la racha (contradice "Hoy no ayuno" y castigaría la honestidad); otra pantalla completa para el historial (taparía las pestañas que muestra el diseño); Swift Charts (las barras huecas y la estela dorada piden más ajustes que dibujarlas); permitir un inicio antes del horario (se ayuna por horario, D-004).
+- **Consecuencias:** M3 agrega XP, estrella y racha a la fila y al detalle, y el `ScoringEngine` recalcula el XP de un ayuno corregido (D-034). M4 agrega el agua durante el ayuno. #22 cambia la recarga de Hoy por `publish()` después de cada corrección. En Debug, `ORBITA_HISTORY=list|detail|empty` abre el historial y `ORBITA_HISTORY_DEMO` usa tres semanas falsas.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -752,6 +768,8 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | Entrega en segundo plano de Salud | Exige `com.apple.developer.healthkit.background-delivery`; en watch, 4 por hora con complicación | [Docs Apple] |
 | Entrega en segundo plano de Salud con cuenta gratuita | Firma e instala; avisa de 9 a 25 s después de cada registro de agua, sin límite por hora; despierta la app cerrada a la fuerza; con el iPhone bloqueado avisa al desbloquear | Spike S5, 2026-11-13 [Device] |
 | Fitness+ en datos reales | La clave del catálogo está en los 4 de Fitness+ y en ninguno de los 62 manuales; todos vienen del watch (`com.apple.health.<UUID>`); los de fuerza traen muchas `workoutActivities` | Spike S6, 2026-11-13 [Device] |
+| `toolbar(removing: .title)` | iOS 18.0; quita el título de la barra de navegación | [Docs Apple] |
+| `Date.FormatStyle(... capitalizationContext:)` | iOS 15.0; mayúscula al inicio de frase | [Docs Apple] |
 | Historial recortado | `earliestAuthorizedSampleDate(for:)`, iOS 27.0: fecha por tipo si la persona limita el historial; sin entrada si es completo o sin acceso. La hoja ofrece "últimos 30 días" o "todo"; con 30 días la consulta no devuelve lo anterior | [Docs Apple] y spike S6 [Device] |
 | Límite de notificaciones locales pendientes | 64 por app; al pasarse no da error y se queda con las **últimas 64 programadas**, no con las más próximas; lo descartado no vuelve; una que se repite ocupa un lugar; sin permiso `add` falla; el mismo identificador reemplaza | Spike S7, 2026-11-14 [Device] y [Docs Apple] |
 | `transferUserInfo` | En cola, en orden, continúa si la app se suspende; no funciona en simulador | [Docs Apple] |

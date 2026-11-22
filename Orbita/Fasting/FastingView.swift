@@ -10,6 +10,9 @@ import SwiftUI
 struct FastingView: View {
     let model: TodayModel
 
+    /// El historial (#20) se empuja aquí, con la barra de pestañas a la vista.
+    @State private var path: [HistoryRoute] = []
+    @State private var history: HistoryModel
     @State private var showsSchedules = false
     /// El ajuste que espera confirmación ("Terminar ahora", "Hoy no ayuno").
     /// Se guarda sin el crédito, que cambia cada segundo: así la hoja no se
@@ -21,24 +24,47 @@ struct FastingView: View {
     @State private var breathes = false
     @Environment(\.scenePhase) private var scenePhase
 
+    init(model: TodayModel) {
+        self.model = model
+        _history = State(initialValue: HistoryModel(today: model))
+    }
+
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = context.date
-            let state = model.timeline.map { TodayState.make(timeline: $0, now: now) }
-            content(state: state, now: now)
-                // Igual que Hoy: cada cambio de fase vuelve a asentar y leer.
-                .onChange(of: state.map { TodayView.Kind($0.status) }) { _, _ in
-                    Task { await model.load() }
+        // Un `NavigationStack` y no otra pantalla completa: el historial no
+        // tiene dial que compita con el gesto de regresar (D-069), y así la
+        // barra de pestañas sigue a la vista, como en el diseño.
+        NavigationStack(path: $path) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let now = context.date
+                let state = model.timeline.map { TodayState.make(timeline: $0, now: now) }
+                content(state: state, now: now)
+                    // Igual que Hoy: cada cambio de fase vuelve a asentar y leer.
+                    .onChange(of: state.map { TodayView.Kind($0.status) }) { _, _ in
+                        Task { await model.load() }
+                    }
+                    .task(id: state.flatMap(Self.noteKey)) {
+                        await model.loadNote(for: state.flatMap(Self.noteKey))
+                    }
+            }
+            // La raíz dibuja su propio encabezado sobre el cielo; el título
+            // solo le da nombre al botón de regresar.
+            .navigationTitle(Text("Ayuno"))
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: HistoryRoute.self) { route in
+                switch route {
+                case .list:
+                    HistoryView(model: history) { showsSchedules = true }
+                case .fast(let slotKey):
+                    FastDetailView(model: history, slotKey: slotKey)
                 }
-                .task(id: state.flatMap(Self.noteKey)) {
-                    await model.loadNote(for: state.flatMap(Self.noteKey))
-                }
+            }
         }
         .task {
             await model.load()
             #if DEBUG
             if SchedulesDemo.requested != nil { showsSchedules = true }
             if ProcessInfo.processInfo.environment[BreathView.demoKey] != nil { breathes = true }
+            await openRequestedHistory()
             #endif
         }
         .onChange(of: scenePhase) { _, phase in
@@ -132,6 +158,13 @@ struct FastingView: View {
                     ) { editsNote = true }
                 }
             }
+            FastingCard(title: Text("Historial")) {
+                CardRow(
+                    icon: "chart.bar",
+                    title: Text("Tus ayunos"),
+                    detail: Text("Semana a semana, con tu gráfica de 7 y 30 días.")
+                ) { path.append(.list) }
+            }
         }
         .padding(.horizontal, OrbitaSpace.margin)
         .padding(.top, OrbitaSpace.l)
@@ -150,6 +183,18 @@ struct FastingView: View {
                 .accessibilityHidden(true)
         }
     }
+
+    #if DEBUG
+    /// `ORBITA_HISTORY=list|empty` abre el historial y `detail`, el detalle del
+    /// ayuno más reciente.
+    private func openRequestedHistory() async {
+        guard let requested = HistoryDemo.requested else { return }
+        path = [.list]
+        guard requested == "detail" else { return }
+        await history.load()
+        if let fast = history.fasts.first(where: \.isFast) { path.append(.fast(fast.id)) }
+    }
+    #endif
 
     // MARK: - Reglas
 

@@ -336,7 +336,7 @@ public actor FastingCommands {
         try modelContext.fetch(FetchDescriptor<FastRecord>(predicate: #Predicate { $0.slotKey == slotKey })).first
     }
 
-    private func save(_ spec: RecordSpec, now: Moment) throws {
+    func save(_ spec: RecordSpec, now: Moment) throws {
         try save(spec, updatedAt: now.date)
     }
 
@@ -363,7 +363,7 @@ public actor FastingCommands {
 
     /// Horarios, planes y los registros que pueden tocar `from...to`, más los
     /// que siguen abiertos.
-    private func loadTimeline(in zone: TimeZone, from: Date, to: Date) throws -> FastingTimeline {
+    func loadTimeline(in zone: TimeZone, from: Date, to: Date) throws -> FastingTimeline {
         let lower = from.addingTimeInterval(-Self.lookback - 2 * 86_400)
         let upper = to.addingTimeInterval(Self.lookback + 2 * 86_400)
         let active = FastRecordStatus.active.rawValue

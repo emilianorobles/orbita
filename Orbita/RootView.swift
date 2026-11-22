@@ -89,7 +89,7 @@ private struct MainView: View {
     private static var initialTab: MainTab {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
-        if environment["ORBITA_TAB"] == "fasting" || SchedulesDemo.requested != nil { return .fasting }
+        if environment["ORBITA_TAB"] == "fasting" || SchedulesDemo.requested != nil || HistoryDemo.requested != nil { return .fasting }
         if environment["ORBITA_SPIKE_AUTORUN"] != nil { return .spike }
         if environment[NotificationSpikeView.autorunKey] != nil { return .notifications }
         if environment[DataDebugView.autorunKey] != nil { return .data }
