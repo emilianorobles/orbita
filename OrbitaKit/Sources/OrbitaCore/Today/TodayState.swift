@@ -77,7 +77,8 @@ public struct TodayState: Equatable, Sendable {
                 let dial = upcoming.map { TodayDial(pending: $0, now: now, calendar: calendar) }
                 return TodayState(status: .firstFast(startsAt: until), occurrence: upcoming, nextStart: until, dial: dial)
             }
-            let reachedGoal = previous.recordStatus != .endedEarly && (previous.completion ?? 0) >= 1
+            // Después de "Hoy no ayuno" no hay nada que celebrar: ventana normal.
+            let reachedGoal = !previous.isSkipped && previous.recordStatus != .endedEarly && (previous.completion ?? 0) >= 1
             let status: Status = reachedGoal && now.timeIntervalSince(end) < continueOffer
                 ? .goalReached(endedAt: end, windowUntil: until)
                 : .window(until: until)
@@ -169,7 +170,8 @@ public struct TodayDial: Equatable, Sendable {
     init(window previous: FastOccurrence, until: Date, now: Date, calendar: Calendar) {
         let start = Self.minute(of: previous.start, in: calendar)
         let planned = min(previous.plannedDuration / 60, Self.maxMinutes)
-        let done = (previous.duration ?? previous.plannedDuration) / 60
+        // Un "Hoy no ayuno" no se ayunó: el arco queda sin llenar.
+        let done = previous.isSkipped ? 0 : (previous.duration ?? previous.plannedDuration) / 60
         let end = previous.end ?? previous.plannedEnd
         let windowTotal = until.timeIntervalSince(end) / 60
         self.init(
