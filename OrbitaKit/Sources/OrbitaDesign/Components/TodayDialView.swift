@@ -25,6 +25,10 @@ public struct TodayDialView<Center: View>: View {
         case full
         /// Widgets: solo el aro, de 14 pt.
         case compact(glows: Bool)
+        /// Live Activity e isla dinámica (D-076): solo el aro, con grosor en
+        /// proporción al tamaño (`ArcMetrics.miniThicknessRatio`), porque va
+        /// de 22 a 48 pt y un aro fijo de 14 pt taparía el hueco.
+        case mini(glows: Bool)
     }
 
     private let dial: TodayDial
@@ -37,8 +41,12 @@ public struct TodayDialView<Center: View>: View {
         self.center = center()
     }
 
-    private var thickness: Double {
-        style == .full ? ArcMetrics.thickness : ArcMetrics.compactThickness
+    private func thickness(side: Double) -> Double {
+        switch style {
+        case .full: ArcMetrics.thickness
+        case .compact: ArcMetrics.compactThickness
+        case .mini: side * ArcMetrics.miniThicknessRatio
+        }
     }
 
     /// En el compacto la cifra usa casi todo el hueco: un widget es chico.
@@ -46,15 +54,24 @@ public struct TodayDialView<Center: View>: View {
         style == .full ? DialMetrics.centerRatio : DialMetrics.compactCenterRatio
     }
 
+    /// En el mini el aro llega casi a la orilla: no hay espacio que perder.
+    private var edgeInset: Double {
+        if case .mini = style { return 0 }
+        return DialMetrics.edgeInset
+    }
+
     private var glows: Bool {
-        if case .compact(let glows) = style { return glows }
-        return true
+        switch style {
+        case .full: true
+        case .compact(let glows), .mini(let glows): glows
+        }
     }
 
     public var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
-            let radius = side / 2 - thickness / 2 - DialMetrics.edgeInset
+            let thickness = thickness(side: side)
+            let radius = side / 2 - thickness / 2 - edgeInset
             ZStack {
                 if style == .full {
                     DialFace(radius: radius)
@@ -65,10 +82,10 @@ public struct TodayDialView<Center: View>: View {
                         .accessibilityHidden(true)
                 }
                 Group {
-                    window(radius: radius)
-                    fast(radius: radius)
-                    extra(radius: radius)
-                    sun(radius: radius)
+                    window(radius: radius, thickness: thickness)
+                    fast(radius: radius, thickness: thickness)
+                    extra(radius: radius, thickness: thickness)
+                    sun(radius: radius, thickness: thickness)
                 }
                 .accessibilityHidden(true)
                 center
@@ -82,20 +99,20 @@ public struct TodayDialView<Center: View>: View {
 
     // MARK: - Capas
 
-    private var windowLine: StrokeStyle {
+    private func windowLine(_ thickness: Double) -> StrokeStyle {
         StrokeStyle(lineWidth: thickness * DialMetrics.windowLineRatio, lineCap: .round)
     }
 
     @ViewBuilder
-    private func window(radius: Double) -> some View {
+    private func window(radius: Double, thickness: Double) -> some View {
         let start = dial.windowStartMinute
         if dial.windowMinutes > 0 {
             DialArc(fromMinute: start, toMinute: start + dial.windowMinutes, radius: radius)
-                .stroke(.orbita(.window).opacity(ArcMetrics.pendingOpacity), style: windowLine)
+                .stroke(.orbita(.window).opacity(ArcMetrics.pendingOpacity), style: windowLine(thickness))
         }
         if dial.windowProgress > 0 {
             DialArc(fromMinute: start, toMinute: start + dial.windowMinutes * dial.windowProgress, radius: radius)
-                .stroke(.orbita(.window), style: windowLine)
+                .stroke(.orbita(.window), style: windowLine(thickness))
                 .glow(glows ? Glow.window : Glow.none, color: .orbita(.window))
                 .widgetAccentable()
         }
@@ -104,7 +121,7 @@ public struct TodayDialView<Center: View>: View {
     /// Como en el dial editable: se dibuja desde las 3 en punto y se gira al
     /// inicio, así el degradado va del inicio a la punta.
     @ViewBuilder
-    private func fast(radius: Double) -> some View {
+    private func fast(radius: Double, thickness: Double) -> some View {
         let total = dial.fastMinutes / Double(DialGeometry.minutesPerDay)
         let done = total * dial.fastProgress
         Circle()
@@ -131,7 +148,7 @@ public struct TodayDialView<Center: View>: View {
     /// y se gira a la meta, igual que el ayuno, para que el degradado vaya de
     /// la meta a la punta.
     @ViewBuilder
-    private func extra(radius: Double) -> some View {
+    private func extra(radius: Double, thickness: Double) -> some View {
         if dial.extraMinutes > 0 {
             let fraction = dial.extraMinutes / Double(DialGeometry.minutesPerDay)
             Circle()
@@ -147,7 +164,7 @@ public struct TodayDialView<Center: View>: View {
         }
     }
 
-    private func sun(radius: Double) -> some View {
+    private func sun(radius: Double, thickness: Double) -> some View {
         let p = DialGeometry.point(forMinute: dial.nowMinute, radius: radius)
         return SunMarker(diameter: thickness * ArcMetrics.sunDiameterRatio, glows: glows)
             .offset(x: p.x, y: p.y)

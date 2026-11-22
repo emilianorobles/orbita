@@ -17,8 +17,9 @@ enum BackgroundRefresh {
     /// Lo que corre cuando iOS despierta la app. Un refresco corre una sola
     /// vez: desde aquí siempre se pide el siguiente.
     static func handle() async {
+        // La pasada también termina las Live Activities desactualizadas o que
+        // ya no corresponden (#24, D-076); en segundo plano no pide nuevas.
         await StatePublisher.publish(.backgroundRefresh)
-        // #24 terminará aquí las Live Activities desactualizadas (D-031).
         await submit(reason: "desde el refresco")
     }
 

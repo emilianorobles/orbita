@@ -41,6 +41,8 @@ public struct SpikeLog: Sendable {
     /// #22: cada pasada de `StatePublisher`, para ver en el iPhone cuándo y
     /// por qué se publicó (también desde el refresco en segundo plano).
     public static let publisher = SpikeLog(fileName: "publisher.json")
+    /// Cada pasada de `LiveActivityScheduler` (#24): qué pidió, terminó y actualizó.
+    public static let liveActivity = SpikeLog(fileName: "live-activity.json")
 
     /// Una noche de pruebas cabe de sobra; las más viejas se descartan.
     public static let maxEntries = 200

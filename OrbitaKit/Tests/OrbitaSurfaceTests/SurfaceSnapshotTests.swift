@@ -186,16 +186,21 @@ struct SurfaceSnapshotTests {
 
     // MARK: - Live Activity
 
-    @Test("El contenido de la Live Activity queda muy por debajo de 4 KB")
+    @Test("Atributos y contenido de la Live Activity quedan muy por debajo de 4 KB")
     func activityContentSize() throws {
         let snapshot = SurfaceSnapshot(timeline: timeline(), now: now, reason: .command)
-        let transition = try #require(snapshot.transitions.first)
-        let content = FastActivityContent(transition)
-        #expect(content.transition == .windowOpen)
-        #expect(content.transitionDate == transition.date)
-        // Apple cuenta juntos los atributos fijos y el contenido; 1 KB deja
-        // de sobra para los atributos y para lo que agregue #24.
-        let size = try JSONEncoder().encode(content).count
+        let cue = try #require(LiveActivityPlan.cues(for: snapshot.timeline(in: zone), now: now).first)
+        // Con todos los campos llenos, también la racha.
+        var full = cue
+        full.windowStart = cue.fastStart.addingTimeInterval(-8 * 3600)
+        full.windowEnd = cue.fastEnd.addingTimeInterval(8 * 3600)
+        let attributes = FastActivityAttributes(full, isRehearsal: true)
+        let content = FastActivityContent(full, streak: 1_000)
+        // Ida y vuelta: lo que se guarda en la actividad vuelve a dar el mismo cambio.
+        #expect(LiveActivityCue(attributes, content) == full)
+        // Apple cuenta juntos los atributos fijos y el contenido: 1 KB deja
+        // de sobra para lo que agreguen M3 y M4.
+        let size = try JSONEncoder().encode(attributes).count + JSONEncoder().encode(content).count
         #expect(size < 1_024, "pesa \(size) bytes")
     }
 }

@@ -14,15 +14,18 @@ public enum FastReminderPlan {
         public var cap: Int
         /// Cuánto antes avisan "Última llamada" y "Tu ventana abre pronto".
         public var lead: TimeInterval
-        /// La Live Activity ya da los avisos de 30 min (D-031). Hasta #24 es
-        /// siempre `false` y los dan las notificaciones.
-        public var liveActivityCovers: Bool
+        /// Los cambios cuyo aviso de 30 min ya da una Live Activity (D-031,
+        /// D-076): de esos no sale "Última llamada" ni "Tu ventana abre
+        /// pronto". Es por cambio y no un sí o no general: solo hay 4
+        /// actividades programadas a la vez (unos dos días) y los cambios que
+        /// siguen los avisan las notificaciones.
+        public var liveActivityCovers: Set<LiveActivityPlan.Key>
 
         public init(
             window: TimeInterval = 7 * 86_400,
             cap: Int = 48,
             lead: TimeInterval = 30 * 60,
-            liveActivityCovers: Bool = false
+            liveActivityCovers: Set<LiveActivityPlan.Key> = []
         ) {
             self.window = window
             self.cap = cap
@@ -35,7 +38,7 @@ public enum FastReminderPlan {
     ///
     /// - Por cada ayuno: "Última llamada" (`lead` antes de empezar) y "Tu
     ///   ventana abre pronto" (`lead` antes de terminar) solo si la Live
-    ///   Activity no los da; "¡Ayuno completo!" siempre, a la hora del fin.
+    ///   Activity de ese cambio no los da; "¡Ayuno completo!" siempre, a la hora del fin.
     /// - Nada que ya pasó, nada de los días de "Hoy no ayuno" y nada del fin
     ///   de un ayuno abierto con "Sigo ayunando" (no tiene fin todavía).
     /// - Si salen más que `cap`, se quitan los más lejanos.
@@ -52,10 +55,10 @@ public enum FastReminderPlan {
             guard let end = occurrence.end else { continue }
             switch transition.kind {
             case .fastStarts:
-                guard !options.liveActivityCovers else { continue }
+                guard !options.liveActivityCovers.contains(.init(kind: .fastStarts, date: transition.date)) else { continue }
                 result.append(reminder(.lastCall, at: occurrence.start.addingTimeInterval(-options.lead), for: occurrence, end: end, in: timeline.calendar))
             case .fastEnds:
-                if !options.liveActivityCovers {
+                if !options.liveActivityCovers.contains(.init(kind: .fastEnds, date: transition.date)) {
                     // Un ayuno que empezó tan tarde que su fin queda a menos de
                     // `lead` de su inicio no lleva este aviso: sonaría antes de empezar.
                     let soon = end.addingTimeInterval(-options.lead)
