@@ -237,21 +237,32 @@ struct GlanceNumber: View {
 
     var body: some View {
         if let timer = glance.timer {
-            // Como reloj ("2:19:08"), igual que Hoy. Con menos campos o sin
-            // segundos el sistema lo escribe en palabras ("2 horas y 19
-            // minutos"), probado con el SDK 27.2.
-            if let secondsSize {
-                Text(.currentDate, format: GlanceTimerStyle(timer, secondsSize: secondsSize))
-            } else {
-                let format: SystemFormatStyle.Timer = timer.countsDown
-                    ? .timer(countingDownIn: timer.range)
-                    : .timer(countingUpIn: timer.range)
-                Text(.currentDate, format: format)
-            }
+            GlanceTimerText(timer: timer, secondsSize: secondsSize)
         } else if let duration = glance.fixedDuration {
             Text(verbatim: GlanceFormat.clock(duration))
         } else if glance.kind == .restDay, let target = glance.target {
             Text(verbatim: GlanceFormat.time(target))
+        }
+    }
+}
+
+/// La cuenta que corre sola, como reloj ("2:19:08"), igual que Hoy. Con
+/// menos campos o sin segundos el sistema la escribe en palabras ("2 horas
+/// y 19 minutos"), probado con el SDK 27.2. La usan los widgets y la Live
+/// Activity.
+struct GlanceTimerText: View {
+    let timer: GlanceTimer
+    /// Los segundos en chico cuando hay horas; `nil`, todo del mismo tamaño.
+    var secondsSize: GlanceTimerStyle.SecondsSize?
+
+    var body: some View {
+        if let secondsSize {
+            Text(.currentDate, format: GlanceTimerStyle(timer, secondsSize: secondsSize))
+        } else {
+            let format: SystemFormatStyle.Timer = timer.countsDown
+                ? .timer(countingDownIn: timer.range)
+                : .timer(countingUpIn: timer.range)
+            Text(.currentDate, format: format)
         }
     }
 }

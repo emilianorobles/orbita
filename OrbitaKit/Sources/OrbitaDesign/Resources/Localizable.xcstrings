@@ -139,6 +139,47 @@
         }
       }
     },
+    "Racha de %lld noches" : {
+      "comment" : "Live Activity: VoiceOver de la racha junto a la cuenta.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-night streak"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld-night streak"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Racha de %lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Racha de %lld noches"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Siguiente ayuno %@" : {
       "comment" : "Widget del ayuno: en un día de descanso; el argumento es \"mañana a las 20:00\".",
       "localizations" : {
@@ -161,6 +202,17 @@
         }
       }
     },
+    "Tu ayuno empieza en" : {
+      "comment" : "Live Activity: encima de la cuenta regresiva hasta que empieza el ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your fast starts in"
+          }
+        }
+      }
+    },
     "Tu primer ayuno" : {
       "comment" : "Widget del ayuno: qué está pasando antes del primer ayuno.",
       "localizations" : {
@@ -168,6 +220,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your first fast"
+          }
+        }
+      }
+    },
+    "Tu ventana abre en" : {
+      "comment" : "Live Activity: encima de la cuenta regresiva hasta que termina el ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your window opens in"
           }
         }
       }

@@ -21,9 +21,12 @@ public struct GlanceTimerStyle: DiscreteFormatStyle {
         case caption2
         case footnote
         case subheadline
+        /// Para la cuenta grande de la Live Activity (Large Title).
+        case title3
 
         var font: Font {
             switch self {
+            case .title3: .title3.weight(.semibold).monospacedDigit()
             case .caption2: .caption2.weight(.semibold).monospacedDigit()
             case .footnote: .footnote.weight(.semibold).monospacedDigit()
             case .subheadline: .subheadline.weight(.semibold).monospacedDigit()

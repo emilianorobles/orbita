@@ -19,6 +19,9 @@ public enum OrbitaTextStyle: Sendable, CaseIterable {
     case glance
     /// Cuenta de un widget con los segundos aparte: Title 2 semibold, tabular.
     case glanceLarge
+    /// Cuenta de la Live Activity en la pantalla de bloqueo: Large Title
+    /// semibold, tabular (D-076).
+    case activity
 }
 
 extension View {
@@ -57,12 +60,22 @@ struct OrbitaTextModifier: ViewModifier {
             content.font(.subheadline.weight(.semibold))
         case .footnote:
             content.font(.footnote)
-        case .glance, .glanceLarge:
+        case .glance, .glanceLarge, .activity:
             content
-                .font((style == .glance ? Font.title3 : Font.title2).weight(.semibold))
+                .font(Self.glanceFont(style).weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+        }
+    }
+}
+
+extension OrbitaTextModifier {
+    static func glanceFont(_ style: OrbitaTextStyle) -> Font {
+        switch style {
+        case .glance: .title3
+        case .activity: .largeTitle
+        default: .title2
         }
     }
 }

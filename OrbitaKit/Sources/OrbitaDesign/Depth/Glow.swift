@@ -53,6 +53,9 @@ public enum ArcMetrics {
     public static let thickness: Double = 22
     /// Grosor en el dial compacto (widgets).
     public static let compactThickness: Double = 14
+    /// Grosor del aro del dial mini (Live Activity e isla) respecto a su
+    /// lado: 6 pt en el de 48 pt de la maqueta.
+    public static let miniThicknessRatio: Double = 0.125
     /// Opacidad de la parte del ayuno aún no recorrida.
     public static let pendingOpacity: Double = 0.28
     /// Diámetro del sol respecto al grosor del arco.
