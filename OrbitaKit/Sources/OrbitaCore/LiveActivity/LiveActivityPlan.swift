@@ -16,8 +16,16 @@ import Foundation
 ///   botón "Listo": el sistema no la quita solo;
 /// - nunca más de `maxActivities` (4) entre pendientes y activas; el límite
 ///   del sistema es 5;
-/// - solo se pide con la app en primer plano.
+/// - solo se pide con la app en primer plano, o desde un `LiveActivityIntent`.
+///
+/// "Mostrar la Live Activity" (#25, D-077) pide a mano la del siguiente
+/// cambio, al instante y sin aviso, en lugar de la programada.
 public enum LiveActivityPlan {
+    /// Lo más que dura una actividad activa: después el sistema la termina,
+    /// la quita de la isla y la deja hasta 4 h más en la pantalla de bloqueo
+    /// [Docs Apple: ActivityKit, "Displaying live data with Live Activities"].
+    public static let systemLifetime: TimeInterval = 8 * 3600
+
     public struct Options: Hashable, Sendable {
         /// Cuánto antes del cambio aparece. Es también el aviso de 30 min
         /// (D-032): sale a la misma hora que "Última llamada".
@@ -79,6 +87,8 @@ public enum LiveActivityPlan {
         public var start: Date?
         /// A la hora del cambio: la vista muestra el estado nuevo.
         public var staleDate: Date
+        /// Pedida a mano ("Mostrar la Live Activity"): aparece ya, sin aviso.
+        public var isManual = false
     }
 
     /// Lo que hay que hacer, en este orden: terminar, actualizar y pedir.
@@ -88,11 +98,25 @@ public enum LiveActivityPlan {
         public var request: [Request] = []
         /// Los cambios que ya tienen actividad y se quedan.
         public var kept: Set<Key> = []
+        /// Qué pasó con el pedido a mano; `nil` si no se pidió.
+        public var shown: Shown?
 
         public struct Update: Hashable, Sendable {
             public var id: String
             public var cue: LiveActivityCue
         }
+    }
+
+    /// El resultado de "Mostrar la Live Activity".
+    public enum Shown: Hashable, Sendable {
+        /// Se pidió la del siguiente cambio; reemplaza a la programada.
+        case requested(LiveActivityCue)
+        /// La del siguiente cambio ya está en pantalla.
+        case alreadyShowing(LiveActivityCue)
+        /// No hay ningún cambio por delante (sin horario o sin plan).
+        case nothingAhead
+        /// No cabe otra: el sistema admite 5 y todas están ocupadas.
+        case noRoom
     }
 
     // MARK: - Qué cambios
@@ -123,14 +147,21 @@ public enum LiveActivityPlan {
     ///
     /// - `requested`: los cambios que ya se pidieron antes (bitácora de la
     ///   app). Uno que la persona quitó de la pantalla no se vuelve a pedir.
-    /// - `canRequest`: la app está en primer plano. Fuera de ella solo se
-    ///   termina y se actualiza (el refresco en segundo plano).
+    /// - `canRequest`: la app está en primer plano o corre un
+    ///   `LiveActivityIntent`. Si no, solo se termina y se actualiza (el
+    ///   refresco en segundo plano).
+    /// - `showNow`: "Mostrar la Live Activity". La del siguiente cambio se
+    ///   pide al instante y reemplaza a la programada (se termina la
+    ///   pendiente): así nunca hay dos del mismo cambio. Puede usar el lugar
+    ///   que se deja libre. No trae aviso, así que el de 30 min lo da la
+    ///   notificación (`covered(kept:requested:manual:now:)`).
     public static func reconcile(
         cues: [LiveActivityCue],
         existing: [Existing],
         requested: Set<Key>,
         now: Date,
         canRequest: Bool,
+        showNow: Bool = false,
         options: Options = Options()
     ) -> Decision {
         var decision = Decision()
@@ -169,7 +200,37 @@ public enum LiveActivityPlan {
         }
 
         guard canRequest else { return decision }
-        for cue in cues where cue.date > now && !decision.kept.contains(cue.key) {
+
+        var taken = decision.kept
+        if showNow {
+            if let target = cues.first(where: { $0.date > now }) {
+                let key = target.key
+                let live = existing.filter { $0.cue.key == key && $0.state != .ended && !$0.isRehearsal && !decision.end.contains($0.id) }
+                if decision.kept.contains(key), live.contains(where: { $0.state == .active || $0.state == .stale }) {
+                    decision.shown = .alreadyShowing(target)
+                } else {
+                    // La programada que espera se cambia por la de ahora.
+                    for pending in live where pending.state == .pending {
+                        decision.end.append(pending.id)
+                        slots -= 1
+                    }
+                    decision.kept.remove(key)
+                    reRequest.removeAll { $0.key == key }
+                    if slots < options.maxActivities + 1 {
+                        decision.request.append(Request(cue: target, start: nil, staleDate: target.date, isManual: true))
+                        slots += 1
+                        taken.insert(key)
+                        decision.shown = .requested(target)
+                    } else {
+                        decision.shown = .noRoom
+                    }
+                }
+            } else {
+                decision.shown = .nothingAhead
+            }
+        }
+
+        for cue in cues where cue.date > now && !taken.contains(cue.key) {
             let isReplacement = reRequest.contains(cue)
             guard isReplacement || !requested.contains(cue.key) else { continue }
             guard slots < options.maxActivities else { break }
@@ -191,8 +252,12 @@ public enum LiveActivityPlan {
     /// pendiente o activa y los que se pidieron antes (si la persona la
     /// quitó, ya la vio). Los demás los avisan las notificaciones
     /// (`FastReminderPlan.Options.liveActivityCovers`, D-032).
-    public static func covered(kept: Set<Key>, requested: Set<Key>, now: Date) -> Set<Key> {
-        kept.union(requested).filter { $0.date > now }
+    ///
+    /// `manual`: los pedidos a mano. Aparecen sin aviso y el sistema los
+    /// termina a las 8 h, así que su aviso de 30 min sigue siendo la
+    /// notificación (D-077).
+    public static func covered(kept: Set<Key>, requested: Set<Key>, manual: Set<Key> = [], now: Date) -> Set<Key> {
+        kept.union(requested).subtracting(manual).filter { $0.date > now }
     }
 }
 
