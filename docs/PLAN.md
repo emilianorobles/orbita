@@ -274,7 +274,7 @@ Confirmado [Docs Apple]: `Activity.request(attributes:content:pushType:style:ale
 
 Diseño:
 - En cada `reconcile`, por cada transición de las próximas horas (inicio de ayuno y apertura de ventana): `request(... start: transición − 30 min)` (minutos configurables, P10.1).
-- `staleDate = transición + 15 min`; la vista muestra el estado posterior ("Tu ventana está abierta") cuando el sistema la marca desactualizada, sin depender de `Date()`.
+- `staleDate = transición` (D-076; D-031 decía + 15 min); la vista muestra el estado posterior ("Tu ventana está abierta") cuando el sistema la marca desactualizada, sin depender de `Date()`.
 - Contenido: cuenta regresiva (`Text(timerInterval:)`), fase y racha (P10.2).
 - El aviso de inicio (`alertConfiguration`) **es** el recordatorio de los 30 minutos: no hay notificación duplicada de ese cambio (P14).
 - `reconcile` termina las actividades que ya no correspondan (por un ajuste del día) y nunca programa más de las que permite el límite.
@@ -282,6 +282,7 @@ Diseño:
   - `reconcile` pide solo con la app en primer plano, una actividad por transición, **4 como máximo** entre `pending` y activas (el límite es 5).
   - La cuenta regresiva usa `Text(timerInterval:countsDown:)`, que se detiene en cero.
   - Al desactualizarse, la vista muestra el estado nuevo con un botón "Listo" (`LiveActivityIntent`) que la termina sin abrir la app; `reconcile` termina las desactualizadas, también desde el refresco en segundo plano, que llega cuando iOS quiere (S4, D-061).
+- **Implementado en #24 (D-076):** `LiveActivityPlan` en `OrbitaCore` decide qué cambios llevan actividad y qué terminar, actualizar o pedir; `LiveActivityScheduler` en la app lo ejecuta dentro de la pasada de `StatePublisher` y entrega a los avisos los cambios que ya cubre (`liveActivityCovers`, por cambio). `staleDate` es la hora del cambio y la actividad se termina 15 min después. Las vistas (`FastActivityGlance`) viven en `OrbitaDesign`; "Listo" es `EndFastActivityIntent` en `OrbitaIntents`. La racha va vacía hasta #29.
 
 ### 7.4 Notificaciones locales (D-032)
 
@@ -439,6 +440,7 @@ Ves y ajustas el ayuno sin abrir la app.
 - Widgets de inicio (pequeño, mediano) y de pantalla de bloqueo (circular, rectangular), modo teñido y "vibrant".
   - **Implementado en #23 (D-075):** `GlanceTimeline` en `OrbitaCore` (pantallas exactas más una cada 10 minutos) y las vistas `FastGlance` en `OrbitaDesign`, que reusarán las complicaciones. Racha, agua y movimiento del mediano llegan con M3 y M4.
 - Live Activity programada (o el respaldo, según S1); isla dinámica compacta, mínima y expandida.
+  - **Implementado en #24 (D-076):** programada con `start:`, desactualizada a la hora del cambio con "Listo", vistas de bloqueo, isla y watch en `OrbitaDesign`.
 - App Intents y control del Centro de Control.
 
 ### M3 · Gamificación del ayuno
