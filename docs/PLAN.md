@@ -554,7 +554,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | ~~Entrega en segundo plano de Salud con cuenta gratuita~~ | Resuelto en S5 (D-062) |
 | ~~Metadatos reales de Fitness+~~ | Resuelto en S6 (D-063) |
 | ~~Límite de notificaciones locales pendientes~~ | Resuelto en S7 (D-064) |
-| Proceso en el que corre cada App Intent | M2 (documentado en D-077; desde Atajos y Siri, en device con la bitácora) |
+| ~~Proceso en el que corre cada App Intent~~ | Resuelto en #25 (D-077) |
 | Nombre exacto de los tipos de controles de WidgetKit | M2 |
 | Haiku 5.5 con imágenes (API de modelos) | M4 |
 | Factor `α` del peso de tendencia | M6 |

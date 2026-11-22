@@ -86,7 +86,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-074 | `StatePublisher` y `SurfaceSnapshot`: una pasada a la vez, la fase se calcula en cada superficie y versiones que se agregan sin romper | Aceptada (#22, 2026-11-21) |
 | D-075 | Widget del ayuno: pantallas exactas más una cada 10 minutos, cuenta con segundos y vistas en `OrbitaDesign` | Aceptada (#23, 2026-11-21) |
 | D-076 | Live Activity: regla pura, desactualizada a la hora del cambio, avisos cubiertos por cambio y vistas en `OrbitaDesign` | Aceptada (#24, 2026-11-21) |
-| D-077 | App Intents: todos `LiveActivityIntent` en el proceso de la app, `IntentHost` con `@Dependency`, misma regla que la pestaña Ayuno y Live Activity a mano | Aceptada (#25, 2026-11-21; proceso por confirmar en device) |
+| D-077 | App Intents: todos `LiveActivityIntent` en el proceso de la app, `IntentHost` con `@Dependency`, misma regla que la pestaña Ayuno y Live Activity a mano | Aceptada (#25, 2026-11-21) |
 
 ---
 
@@ -256,7 +256,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Decisión:** las acciones fuera de la app (widgets, controles, Live Activity, Atajos, notificaciones) son App Intents en `OrbitaIntents`, que llaman a los mismos comandos. El store de SwiftData vive en el contenedor del App Group.
 - **Por qué:** `LiveActivityIntent` permite iniciar una Live Activity sin abrir la app ("launches your app process without opening the app" [Docs Apple]); con el store en el App Group, el intent puede escribir corra donde corra.
 - **Descartado:** acciones que abren la app (fricción); store en el contenedor privado de la app (las extensiones no podrían escribir).
-- **Por verificar (M2):** en qué proceso corre cada intent según desde dónde se dispare. *(Resuelto en la documentación por D-077: todos son `LiveActivityIntent` y corren en la app; la bitácora `intents.json` lo confirma en device.)*
+- **Por verificar (M2):** en qué proceso corre cada intent según desde dónde se dispare. *(Resuelto por D-077: todos son `LiveActivityIntent` y corren en la app, confirmado en device con la bitácora `intents.json`.)*
 
 ### D-030 · Espejo con Salud por anclas
 - **Fuente:** P5 (opción B).
@@ -825,7 +825,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
   10. **Textos:** títulos, descripciones y parámetros guardan solo la llave en los metadatos de la app, sin tabla, así que iOS los busca en el `Localizable` de la app; ahí van, a mano, en es y en. Las respuestas las arma la app ya traducidas.
 - **Por qué:** con todos en el proceso de la app no hay un segundo publicador ni dos caminos. La regla pura es la parte difícil y se prueba en segundos. Reemplazar la programada en vez de sumar otra evita dos actividades del mismo cambio y un aviso doble.
 - **Descartado:** intents `AppIntent` normales (desde un widget correrían en la extensión, sin publicador); mover los intents al target de la app (#26 y los widgets interactivos los necesitan también en la extensión); una variable estática global en lugar de `@Dependency` (hace lo mismo sin el mecanismo de Apple); `@Dependency` sin `default` (podría tronar si corre fuera de la app); pedir confirmación (un botón no puede mostrarla, D-072); una actividad a mano además de la programada (dos del mismo cambio en pantalla y aviso doble); que la pedida a mano cubra el aviso de 30 min (aparece sin aviso y puede terminarse antes del cambio); `LogWater` ahora (ver punto 1).
-- **[Por verificar en device]:** en qué proceso y modo corren desde Atajos, Siri y la Live Activity (bitácora); que títulos y respuestas salgan traducidos y no como llave (el reporte del foro); que pedir una actividad programada desde un intent en segundo plano funcione.
+- **Verificado en device (iPhone 17, iOS 27.2, 2026-11-21; las 15 pruebas del PR #89):** desde Siri, Atajos y el "Listo" de la Live Activity, la bitácora anota el proceso de la app (`com.emilianorobles.orbita`) en segundo plano, sin abrirla. Títulos, atajos y respuestas salen traducidos en es y en (el reporte del foro no aplica: las llaves están en el catálogo de la app). "Mostrar" aparece al instante, sin duplicado, y el aviso de 30 min llega aparte. Los casos raros contestan con su texto sin cambiar nada.
 - **Consecuencias:** #26 usa estos intents en el control del Centro de Control: al ser `LiveActivityIntent` corren en la app aunque los dibuje la extensión; como ahí los textos se buscarían en el catálogo de la extensión, #26 revisa que salgan traducidos. #35 agrega `LogWater(ml:)` con la misma forma. Si un intent se tiene que mover a la app por un problema de textos, la regla y el host no cambian.
 
 ---
