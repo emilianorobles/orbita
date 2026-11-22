@@ -40,7 +40,7 @@ struct FastingView: View {
                 content(state: state, now: now)
                     // Igual que Hoy: cada cambio de fase vuelve a asentar y leer.
                     .onChange(of: state.map { TodayView.Kind($0.status) }) { _, _ in
-                        Task { await model.load() }
+                        Task { await model.phaseChanged() }
                     }
                     .task(id: state.flatMap(Self.noteKey)) {
                         await model.loadNote(for: state.flatMap(Self.noteKey))

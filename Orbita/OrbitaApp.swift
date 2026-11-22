@@ -1,3 +1,4 @@
+import OrbitaSurface
 import SwiftUI
 
 @main
@@ -6,9 +7,13 @@ struct OrbitaApp: App {
     /// [Docs Apple: `UIApplicationDelegateAdaptor`, iOS 14].
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
-    #if DEBUG
+    /// En una `App`, la fase junta la de todas sus escenas [Docs Apple: `scenePhase`].
     @Environment(\.scenePhase) private var scenePhase
+    /// La primera vez que la app queda activa publica como `launch`; las
+    /// siguientes, como `foreground`.
+    @State private var hasLaunched = false
 
+    #if DEBUG
     init() {
         // Spike S5 (#9): la consulta que vigila Salud debe existir en cuanto
         // arranca la app, antes de que Salud entregue el dato [Docs Apple].
@@ -20,19 +25,24 @@ struct OrbitaApp: App {
         WindowGroup {
             RootView()
         }
-        #if DEBUG
-        // Spike S4 (#8): el sistema llama esto al despertar la app para el
-        // refresco [Docs Apple: `backgroundTask(_:action:)`, iOS 16].
-        .backgroundTask(.appRefresh(RefreshSpike.taskIdentifier)) {
-            await RefreshSpike.handle()
+        // El sistema llama esto al despertar la app para el refresco
+        // (S4, D-061) [Docs Apple: `backgroundTask(_:action:)`, iOS 16].
+        .backgroundTask(.appRefresh(BackgroundRefresh.taskIdentifier)) {
+            await BackgroundRefresh.handle()
         }
-        // Se pide cada vez que la app pasa a segundo plano, para que siempre
-        // haya uno pendiente.
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background {
-                Task { await RefreshSpike.schedule(reason: "al salir de la app") }
+        // Al abrir y al volver: se publica (PLAN §7.1). Al salir: se pide el
+        // refresco si no hay uno pendiente.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            switch phase {
+            case .active:
+                let reason: PublishReason = hasLaunched ? .foreground : .launch
+                hasLaunched = true
+                Task { await StatePublisher.publish(reason) }
+            case .background:
+                Task { await BackgroundRefresh.scheduleIfNeeded() }
+            default:
+                break
             }
         }
-        #endif
     }
 }

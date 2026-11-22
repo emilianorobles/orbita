@@ -38,6 +38,9 @@ public struct SpikeLog: Sendable {
     public static let health = SpikeLog(fileName: "spike-s5.json")
     /// S7 (#11): límite de notificaciones pendientes.
     public static let notifications = SpikeLog(fileName: "spike-s7.json")
+    /// #22: cada pasada de `StatePublisher`, para ver en el iPhone cuándo y
+    /// por qué se publicó (también desde el refresco en segundo plano).
+    public static let publisher = SpikeLog(fileName: "publisher.json")
 
     /// `kind` del widget del S4; la tarea de refresco lo recarga al correr.
     public static let refreshWidgetKind = "SpikeRefresh"

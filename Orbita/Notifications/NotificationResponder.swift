@@ -64,7 +64,7 @@ enum ReminderActions {
         case .endNow:
             _ = try? await commands.endFast(slotKey: slotKey, at: now.date, now: now, commandID: UUID())
         }
-        await ReminderSync.reconcile()
+        await StatePublisher.publish(.notificationAction)
     }
 
     /// Vuelve a mostrar el aviso con la acción, sin esperar

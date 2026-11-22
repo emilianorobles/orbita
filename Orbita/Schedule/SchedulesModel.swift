@@ -4,7 +4,7 @@ import OrbitaCore
 import OrbitaData
 
 /// Los horarios guardados y las acciones del editor (#16, D-069). Lee la
-/// base después de cada cambio; ninguna vista publica nada (PLAN §7.1).
+/// base y publica después de cada cambio; ninguna vista publica nada (PLAN §7.1).
 @Observable
 final class SchedulesModel {
     private(set) var schedules: [ScheduleSummary] = []
@@ -57,8 +57,8 @@ final class SchedulesModel {
         do {
             _ = try await command(commands)
             await load()
-            // Un horario nuevo, editado o borrado cambia los avisos (#21, D-069).
-            Task { await ReminderSync.reconcile() }
+            // Un horario nuevo, editado o borrado cambia widgets y avisos (D-069, D-074).
+            Task { await StatePublisher.publish(.command) }
             return true
         } catch {
             actionFailed = true

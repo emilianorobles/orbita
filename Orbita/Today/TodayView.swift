@@ -18,7 +18,7 @@ struct TodayView: View {
                 // Cada cambio de estado (empieza el ayuno, se cumple la meta)
                 // vuelve a asentar y leer la base.
                 .onChange(of: state.map { Kind($0.status) }) { _, _ in
-                    Task { await model.load() }
+                    Task { await model.phaseChanged() }
                 }
                 .orbitaHaptic(trigger: state.map { Kind($0.status) }) { old, new in
                     old == .fasting && new == .goalReached ? .goalReached : nil

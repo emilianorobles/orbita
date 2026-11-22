@@ -41,7 +41,7 @@ struct NotificationSpikeView: View {
                                 .foregroundStyle(.orbita(.inkSecondary))
                         }
                     }
-                    action("Reprogramar ahora") { await ReminderSync.reconcile() }
+                    action("Reprogramar ahora") { await StatePublisher.publish(.command) }
                 } header: {
                     Text(verbatim: "Avisos de Órbita pendientes (#21)")
                 } footer: {

@@ -3,9 +3,9 @@ import Observation
 import OrbitaCore
 import OrbitaData
 
-/// Los datos del historial (#20) y sus acciones. Lee la base después de cada
-/// cambio y avisa a Hoy, que vuelve a asentar y reprograma los avisos (#21).
-/// Ninguna vista publica nada (PLAN §7.1).
+/// Los datos del historial (#20) y sus acciones. Después de cada cambio lee
+/// la base, avisa a Hoy y pide publicar (#22, D-074). Ninguna vista publica
+/// nada (PLAN §7.1).
 @Observable
 final class HistoryModel {
     /// El periodo de la gráfica.
@@ -122,6 +122,7 @@ final class HistoryModel {
         await load()
         await todayModel.load()
         isWorking = false
+        Task { await StatePublisher.publish(.command) }
     }
 }
 
