@@ -383,15 +383,15 @@ enum GlanceSymbol {
     }
 }
 
-/// Fechas y duraciones de los widgets.
-enum GlanceFormat {
+/// Fechas y duraciones de los widgets (y de las respuestas de los intents, #25).
+public enum GlanceFormat {
     /// "12:00" en el formato del usuario.
     static func time(_ date: Date) -> String {
         date.formatted(date: .omitted, time: .shortened)
     }
 
     /// "a las 12:00", "mañana a las 12:00" o "el lunes a las 12:00".
-    static func when(_ date: Date, now: Date) -> String {
+    public static func when(_ date: Date, now: Date) -> String {
         let calendar = Calendar.current
         let time = time(date)
         if calendar.isDate(date, inSameDayAs: now) {
