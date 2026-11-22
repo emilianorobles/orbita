@@ -309,6 +309,8 @@ Diseño:
 
 `EndFastNow`, `StartedLate(at:)`, `SkipToday`, `LogWater(ml:)`, `ShowFastLiveActivity` (`LiveActivityIntent`). Se usan desde widgets interactivos, controles del Centro de Control, la Live Activity, Atajos y Siri. Cada `perform()` llama a un comando y termina en `publish()`. **Por verificar al construir M2:** en qué proceso corre cada intent según desde dónde se dispare; por eso el store vive en el App Group (funciona en cualquiera de los dos).
 
+**Implementado en #25 (D-077):** `EndFastNowIntent`, `StartedLateIntent`, `SkipTodayIntent` y `ShowFastLiveActivityIntent` en `OrbitaIntents`, todos `LiveActivityIntent` con `supportedModes = .background`, así corren en el proceso de la app [Docs Apple]. Llegan al publicador por `IntentHost`, que la app registra con `AppDependencyManager`. Deciden con `FastIntentPlan` (`OrbitaCore`, la misma regla que la pestaña Ayuno) y contestan con texto en los casos raros. "Mostrar" pide la actividad del siguiente cambio en lugar de la programada. App Shortcuts en la app (`OrbitaShortcuts`). `LogWater(ml:)` pasa a #35. La bitácora `intents.json` (pestaña Live Activity en Debug) anota proceso y modo de cada intent.
+
 ### 7.6 Watch (D-044)
 
 - Recibe el `SurfaceSnapshot` por `updateApplicationContext`, lo guarda en un archivo y **calcula la fase localmente** con `OrbitaCore`. Nunca se queda en "En ayuno 0:00".
@@ -442,6 +444,7 @@ Ves y ajustas el ayuno sin abrir la app.
 - Live Activity programada (o el respaldo, según S1); isla dinámica compacta, mínima y expandida.
   - **Implementado en #24 (D-076):** programada con `start:`, desactualizada a la hora del cambio con "Listo", vistas de bloqueo, isla y watch en `OrbitaDesign`.
 - App Intents y control del Centro de Control.
+  - **Intents implementados en #25 (D-077).** El control llega con #26.
 
 ### M3 · Gamificación del ayuno
 
@@ -551,7 +554,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | ~~Entrega en segundo plano de Salud con cuenta gratuita~~ | Resuelto en S5 (D-062) |
 | ~~Metadatos reales de Fitness+~~ | Resuelto en S6 (D-063) |
 | ~~Límite de notificaciones locales pendientes~~ | Resuelto en S7 (D-064) |
-| Proceso en el que corre cada App Intent | M2 |
+| Proceso en el que corre cada App Intent | M2 (documentado en D-077; desde Atajos y Siri, en device con la bitácora) |
 | Nombre exacto de los tipos de controles de WidgetKit | M2 |
 | Haiku 5.5 con imágenes (API de modelos) | M4 |
 | Factor `α` del peso de tendencia | M6 |
