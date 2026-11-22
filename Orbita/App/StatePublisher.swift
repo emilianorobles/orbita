@@ -12,34 +12,13 @@ import WidgetKit
 /// Se publica después de cada comando, al abrir la app, al volver a primer
 /// plano, cuando Hoy ve cambiar la fase y en el refresco en segundo plano.
 enum StatePublisher {
-    private static var running: Task<Void, Never>?
-    /// Alguien pidió publicar mientras corría una pasada.
-    private static var pendingReason: PublishReason?
+    /// Una pasada a la vez; los pedidos que llegan mientras corre se juntan
+    /// en una sola pasada más (`PublishCoalescer`).
+    private static let queue = PublishCoalescer<PublishReason>(pass: pass)
 
-    /// Una sola pasada a la vez (coalescencia). Si llegan más pedidos mientras
-    /// corre, se juntan en **una** pasada más al terminar, con lo más nuevo de
-    /// la base: diez cambios seguidos dan dos publicaciones, no diez, y dos
-    /// pasadas encimadas nunca escriben datos viejos encima de los nuevos.
     /// Vuelve cuando ya se publicó lo que había al llamar.
     static func publish(_ reason: PublishReason) async {
-        if let running {
-            pendingReason = reason
-            await running.value
-            return
-        }
-        let task = Task {
-            var next: PublishReason? = reason
-            while let current = next {
-                pendingReason = nil
-                await pass(current)
-                next = pendingReason
-            }
-            // En el mismo paso que la última revisión: nadie queda esperando
-            // una pasada que ya no se va a hacer.
-            running = nil
-        }
-        running = task
-        await task.value
+        await queue.publish(reason)
     }
 
     private static func pass(_ reason: PublishReason) async {

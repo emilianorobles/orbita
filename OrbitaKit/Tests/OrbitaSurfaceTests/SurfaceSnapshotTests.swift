@@ -242,3 +242,77 @@ struct SnapshotStoreTests {
         #expect(try store.read() == snapshot)
     }
 }
+
+/// Una pasada a la vez y los pedidos de en medio juntos (#22, D-074).
+@Suite("Superficies · coalescencia")
+@MainActor
+struct PublishCoalescerTests {
+    /// Anota cada pasada y deja la primera abierta hasta que el test la suelte.
+    @MainActor
+    final class Probe {
+        var runs: [Int] = []
+        var gate: CheckedContinuation<Void, Never>?
+        var holdsFirst = true
+    }
+
+    func coalescer(_ probe: Probe) -> PublishCoalescer<Int> {
+        PublishCoalescer { reason in
+            probe.runs.append(reason)
+            if probe.holdsFirst, probe.runs.count == 1 {
+                await withCheckedContinuation { probe.gate = $0 }
+            }
+        }
+    }
+
+    /// Deja correr a las otras tareas del MainActor hasta que se cumpla `condition`.
+    func settle(until condition: () -> Bool = { false }) async {
+        for _ in 0..<50 where !condition() { await Task.yield() }
+    }
+
+    @Test("Cuatro pedidos durante una pasada dan una sola pasada más, con el último motivo")
+    func coalesces() async {
+        let probe = Probe()
+        let queue = coalescer(probe)
+        let first = Task { await queue.publish(1) }
+        await settle { probe.gate != nil }
+        let others = (2...5).map { n in Task { await queue.publish(n) } }
+        await settle()
+        #expect(probe.runs == [1])
+        probe.gate?.resume()
+        await first.value
+        for other in others { await other.value }
+        #expect(probe.runs.count == 2)
+        #expect(probe.runs.last == 5)
+    }
+
+    @Test("Sin pedidos de en medio hay una sola pasada; después, otra pasada nueva")
+    func separatePasses() async {
+        let probe = Probe()
+        probe.holdsFirst = false
+        let queue = coalescer(probe)
+        await queue.publish(1)
+        #expect(probe.runs == [1])
+        await queue.publish(2)
+        #expect(probe.runs == [1, 2])
+    }
+
+    @Test("Quien pide durante una pasada vuelve hasta que su pedido ya se publicó")
+    func waitsForOwnPass() async {
+        let probe = Probe()
+        let queue = coalescer(probe)
+        let first = Task { await queue.publish(1) }
+        await settle { probe.gate != nil }
+        var secondReturned = false
+        let second = Task {
+            await queue.publish(2)
+            secondReturned = true
+            #expect(probe.runs == [1, 2])
+        }
+        await settle()
+        #expect(!secondReturned)
+        probe.gate?.resume()
+        await first.value
+        await second.value
+        #expect(secondReturned)
+    }
+}

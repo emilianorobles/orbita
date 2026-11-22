@@ -17,8 +17,8 @@ struct TodayView: View {
             content(state: state, now: now)
                 // Cada cambio de estado (empieza el ayuno, se cumple la meta)
                 // vuelve a asentar y leer la base.
-                .onChange(of: state.map { Kind($0.status) }) { _, _ in
-                    Task { await model.phaseChanged() }
+                .onChange(of: state.map { Kind($0.status) }) { old, _ in
+                    phaseChanged(from: old)
                 }
                 .orbitaHaptic(trigger: state.map { Kind($0.status) }) { old, new in
                     old == .fasting && new == .goalReached ? .goalReached : nil
@@ -28,6 +28,12 @@ struct TodayView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.load() } }
         }
+    }
+
+    /// Cada cambio de fase vuelve a asentar y leer; la primera lectura no
+    /// cuenta como cambio (al abrir ya publica la app).
+    private func phaseChanged(from old: Kind?) {
+        Task { await model.phaseChanged(isFirstRead: old == nil) }
     }
 
     @ViewBuilder

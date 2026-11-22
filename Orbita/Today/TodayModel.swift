@@ -37,9 +37,11 @@ final class TodayModel {
     }
 
     /// Hoy vio cambiar la fase con la app abierta (empieza el ayuno, se
-    /// cumple la meta): asentar fija el ayuno (D-059) y eso se publica.
-    func phaseChanged() async {
+    /// cumple la meta): asentar fija el ayuno (D-059) y eso se publica. La
+    /// primera lectura (`isFirstRead`) no es un cambio: al abrir ya publica la app.
+    func phaseChanged(isFirstRead: Bool) async {
         await load()
+        guard !isFirstRead else { return }
         #if DEBUG
         if TodayDemo.requested != nil { return }
         #endif

@@ -39,8 +39,8 @@ struct FastingView: View {
                 let state = model.timeline.map { TodayState.make(timeline: $0, now: now) }
                 content(state: state, now: now)
                     // Igual que Hoy: cada cambio de fase vuelve a asentar y leer.
-                    .onChange(of: state.map { TodayView.Kind($0.status) }) { _, _ in
-                        Task { await model.phaseChanged() }
+                    .onChange(of: state.map { TodayView.Kind($0.status) }) { old, _ in
+                        phaseChanged(from: old)
                     }
                     .task(id: state.flatMap(Self.noteKey)) {
                         await model.loadNote(for: state.flatMap(Self.noteKey))
@@ -84,6 +84,12 @@ struct FastingView: View {
                 Task { await model.startedLate(request.slotKey, at: start) }
             }
         }
+    }
+
+    /// Cada cambio de fase vuelve a asentar y leer; la primera lectura no
+    /// cuenta como cambio (al abrir ya publica la app).
+    private func phaseChanged(from old: TodayView.Kind?) {
+        Task { await model.phaseChanged(isFirstRead: old == nil) }
     }
 
     @ViewBuilder
