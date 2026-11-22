@@ -408,7 +408,7 @@ Fuentes: [Materials](https://developer.apple.com/design/human-interface-guidelin
 - **Repetir**: tus comidas frecuentes y "lo mismo que ayer" arriba de todo (1 a 2 toques).
 - **Describir** con texto o voz ("2 tacos de pastor y una coca") → Claude estima (el modo solo-texto ya funcionaba en la app vieja).
 - **Foto** → Claude estima, con corrección rápida.
-- Accesos sin abrir la app: widget, Live Activity de "ventana abierta" y control del Centro de Control **[Por verificar: API de controles]**.
+- Accesos sin abrir la app: widget, Live Activity de "ventana abierta" y control del Centro de Control **[Docs Apple: `ControlWidget`, iOS 18; ver D-078]**.
 
 **Reemplazo del módulo de antojo (P8.6).** Propuesta: **"Momento difícil"**, una herramienta práctica, sin frases:
 - Muestra cuánto falta y cuánto llevas ("85%, faltan 2 h 19 min").

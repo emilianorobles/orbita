@@ -87,6 +87,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-075 | Widget del ayuno: pantallas exactas más una cada 10 minutos, cuenta con segundos y vistas en `OrbitaDesign` | Aceptada (#23, 2026-11-21) |
 | D-076 | Live Activity: regla pura, desactualizada a la hora del cambio, avisos cubiertos por cambio y vistas en `OrbitaDesign` | Aceptada (#24, 2026-11-21) |
 | D-077 | App Intents: todos `LiveActivityIntent` en el proceso de la app, `IntentHost` con `@Dependency`, misma regla que la pestaña Ayuno y Live Activity a mano | Aceptada (#25, 2026-11-21) |
+| D-078 | Control del Centro de Control: fase con hora fija, recarga en cada pasada y tres botones | Aceptada (#26, 2026-11-21) |
 
 ---
 
@@ -828,6 +829,27 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Verificado en device (iPhone 17, iOS 27.2, 2026-11-21; las 15 pruebas del PR #89):** desde Siri, Atajos y el "Listo" de la Live Activity, la bitácora anota el proceso de la app (`com.emilianorobles.orbita`) en segundo plano, sin abrirla. Títulos, atajos y respuestas salen traducidos en es y en (el reporte del foro no aplica: las llaves están en el catálogo de la app). "Mostrar" aparece al instante, sin duplicado, y el aviso de 30 min llega aparte. Los casos raros contestan con su texto sin cambiar nada.
 - **Consecuencias:** #26 usa estos intents en el control del Centro de Control: al ser `LiveActivityIntent` corren en la app aunque los dibuje la extensión; como ahí los textos se buscarían en el catálogo de la extensión, #26 revisa que salgan traducidos. #35 agrega `LogWater(ml:)` con la misma forma. Si un intent se tiene que mover a la app por un problema de textos, la regla y el host no cambian.
 
+### D-078 · Control del Centro de Control: fase con hora fija, recarga en cada pasada y tres botones
+- **Fecha:** 2026-11-21. **Fuente:** #26. Lleva a código el control de PLAN §11 M2 y cierra el pendiente "nombres de los tipos de controles" (PLAN §14).
+- **Contexto:** el control sirve en el Centro de Control, la pantalla de bloqueo y el botón de Acción. Tenía que mostrar la fase y abrir el ajuste del día o terminar el ayuno, sin contradecir al widget ni a Hoy.
+- **Verificado [Docs Apple, iOS 18; firmas en el SDK 27.2]:** `ControlWidget`, `StaticControlConfiguration(kind:provider:content:)` y `AppIntentControlConfiguration`, `ControlWidgetButton(action:label:)` y `ControlWidgetToggle`, `ControlValueProvider` (`previewValue` y `currentValue()`), `ControlCenter.shared.reloadControls(ofKind:)`, `displayName(_:)`, `description(_:)`, `controlWidgetActionHint(_:)` y `controlWidgetStatus(_:)`. Un botón abre la app con un `OpenIntent`, que debe estar en la app y en la extensión. **Un control no tiene línea de tiempo:** se actualiza cuando lo tocas, cuando la app lo recarga o con un push remoto ("Creating controls to perform actions across the system").
+- **Decisión:**
+  1. **Tres controles:**
+     - **"Ayuno"** muestra la fase y la **hora fija** del siguiente cambio ("Ayunando · Ventana a las 12:00") y abre la pestaña Ayuno, donde están los ajustes del día con su confirmación (`OpenFastingIntent`, un `OpenIntent` con destino `OrbitaScreen`).
+     - **"Terminar el ayuno"** y **"Mostrar el ayuno"** reusan los intents de #25. Son de un toque, pensados para el botón de Acción, y corren en la app (`LiveActivityIntent`, D-077).
+  2. **Hora fija y no cuenta:** sin línea de tiempo, una cuenta se congelaría. Una hora fija sigue siendo cierta aunque el control no se recargue ("la ventana era a las 12:00").
+  3. **Recarga en cada pasada de `StatePublisher`**, no solo cuando cambia el snapshot, porque la fase cambia con la hora aunque los datos sigan iguales. Entre pasadas, si la app no corre, el control puede mostrar la fase anterior hasta el siguiente refresco, intent o apertura (sin push con la cuenta gratuita, D-003).
+  4. **Los mismos textos que el widget:** título, detalle, símbolo y tinte salen de `FastGlance` (`title`, `detail(now:)`, `symbolName`, `accent`), así que control y widget nunca se contradicen. Los textos se movieron de las vistas del widget a esas funciones, con las mismas llaves del catálogo de `OrbitaDesign`. El tinte es lila ayunando y ámbar en la ventana.
+  5. **Botones y no interruptor:** un interruptor "Ayunando" necesitaría un "empezar ahora" que no existe como comando, y uno encendido que ya no es cierto confunde más que un botón.
+  6. **Sin ocultar en la pantalla de bloqueo** y sin pedir desbloqueo: la fase ya está en el widget de bloqueo y D-047 solo protege peso y fotos. "Terminar el ayuno" se corrige en Historial, como la acción del aviso (D-072). Pedir desbloqueo también cambiaría a Siri, porque es el mismo intent.
+  7. **Abrir la pestaña:** `AppNavigation` guarda el pedido y `MainView` cambia de pestaña al verlo, también si la app arrancó por el control.
+  8. **Textos:** nombres y descripciones de los controles, y los títulos de los intents por si el sistema los muestra desde la extensión, van en el catálogo de la extensión (es y en).
+  9. **Debug:** el control "Prueba: cuenta" revisa si el contador del sistema (`Text(timerInterval:)`) cuenta dentro de un control.
+- **Por qué:** con la misma regla y los mismos textos que el widget no hay dos verdades. Los intents de #25 ya corren en la app, así que los controles de acción no necesitan nada nuevo.
+- **Descartado:** cuenta regresiva (se congela sin línea de tiempo); interruptor (ver punto 5); recargar solo cuando cambia el snapshot (la fase se quedaría vieja con la app abierta); un control configurable con `AppIntentControlConfiguration` (tres controles simples se entienden mejor en la galería); una regla nueva en `OrbitaCore` (`FastGlance` ya decide la fase con `TodayState`).
+- **[Por verificar en device]:** que la plantilla muestre el detalle como segunda línea; si abrir el Centro de Control vuelve a pedir el valor; si el contador del sistema cuenta dentro de un control (si cuenta, "Ayuno" puede mostrar la cuenta); que los textos salgan traducidos desde la extensión.
+- **Consecuencias:** #35 puede sumar un control "Agua" con `LogWater`; #53 (complicaciones) y un control del watch pueden reusar `FastGlance`.
+
 ---
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
@@ -869,7 +891,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | String Catalog en un paquete local | `swift test` compila `Localizable.xcstrings` de `OrbitaDesign` en `es.lproj` y `en.lproj` | Tests de OrbitaDesign, 2026-11-14 [Mac] |
 | Store de SwiftData en el App Group | `ModelConfiguration(groupContainer: .identifier(_:))`, iOS 17; queda en `Library/Application Support/Orbita.store` del grupo y sobrevive a reabrir la app | [Docs Apple] y simulador, 2026-11-14 |
 | `tabViewBottomAccessory` | iOS 26.0 | [Docs Apple] |
-| Controles de WidgetKit | Existen (Centro de Control, bloqueo, botón de Acción); nombres de tipos por verificar | [Docs Apple] parcial |
+| Controles de WidgetKit | `ControlWidget`, `StaticControlConfiguration`, `ControlWidgetButton`, `ControlWidgetToggle`, `ControlValueProvider`, `ControlCenter.reloadControls(ofKind:)`: iOS 18; sin línea de tiempo (D-078) | [Docs Apple], 2026-11-21 |
 | Modelos de Claude | Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50, Sonnet 4.6 $3/$15, Opus 5.5 $4/$20 por millón de tokens; Structured Outputs en todos | Referencia de la API de Claude (tabla del 2026-10-06) |
 | Repo de gym | PWA, JSON con `id` estables, series en el Apple Watch, exporta JSON | [Leído] |
 
