@@ -437,6 +437,7 @@ Ves y ajustas el ayuno sin abrir la app.
 - `StatePublisher` + `SurfaceSnapshot`.
   - **Implementado en #22 (D-074).**
 - Widgets de inicio (pequeño, mediano) y de pantalla de bloqueo (circular, rectangular), modo teñido y "vibrant".
+  - **Implementado en #23 (D-075):** `GlanceTimeline` en `OrbitaCore` (pantallas exactas más una cada 10 minutos) y las vistas `FastGlance` en `OrbitaDesign`, que reusarán las complicaciones. Racha, agua y movimiento del mediano llegan con M3 y M4.
 - Live Activity programada (o el respaldo, según S1); isla dinámica compacta, mínima y expandida.
 - App Intents y control del Centro de Control.
 

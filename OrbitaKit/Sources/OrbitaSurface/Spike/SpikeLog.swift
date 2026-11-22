@@ -3,8 +3,8 @@ import Foundation
 
 /// Bitácora de los spikes que se prueban "sin abrir la app": cada vez que el
 /// sistema despierta la app, el spike anota qué pasó. Vive en el App Group
-/// para que un widget la lea sin abrir la app, y se comparte desde la
-/// pantalla del spike. La usan S4 (#8, refresco en segundo plano) y S5 (#9,
+/// para que lo escrito en segundo plano se lea al abrir la app, y se comparte
+/// desde la pantalla del spike. La usan S4 (#8, refresco en segundo plano) y S5 (#9,
 /// entrega en segundo plano de Salud), cada uno en su archivo.
 /// Herramienta de desarrollo: solo existe en Debug.
 public struct SpikeLogEntry: Codable, Equatable, Sendable {
@@ -42,8 +42,6 @@ public struct SpikeLog: Sendable {
     /// por qué se publicó (también desde el refresco en segundo plano).
     public static let publisher = SpikeLog(fileName: "publisher.json")
 
-    /// `kind` del widget del S4; la tarea de refresco lo recarga al correr.
-    public static let refreshWidgetKind = "SpikeRefresh"
     /// Una noche de pruebas cabe de sobra; las más viejas se descartan.
     public static let maxEntries = 200
 

@@ -1,41 +1,60 @@
 {
-  "sourceLanguage": "es",
-  "strings": {
-    "Widget temporal.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temporary widget."
+  "sourceLanguage" : "es",
+  "strings" : {
+    "Ayuno" : {
+      "comment" : "Nombre del widget del ayuno en la galería de widgets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget temporal."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuno"
           }
         }
       }
     },
-    "Órbita": {
-      "comment": "Nombre de la app (D-002)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Orbit"
+    "Cuánto falta para que cambie tu ayuno o tu ventana." : {
+      "comment" : "Descripción del widget del ayuno en la galería de widgets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long until your fast or your window changes."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Órbita"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto falta para que cambie tu ayuno o tu ventana."
+          }
+        }
+      }
+    },
+    "Órbita" : {
+      "comment" : "Nombre de la app (D-002)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

@@ -95,6 +95,14 @@ struct TodayStateTests {
         #expect(today.dial?.fastProgress == 0)
     }
 
+    @Test("Después de Hoy no ayuno es una ventana normal, sin \"Ayunaste\" ni arco lleno")
+    func afterRestDay() {
+        let today = state(at: at(10, 12, 30), records: [record(.skipped)])
+        #expect(today.status == .window(until: at(10, 20)))
+        #expect(today.dial?.fastProgress == 0)
+        #expect(today.dial?.extraMinutes == 0)
+    }
+
     @Test("Sin horario activo no hay dial")
     func noSchedule() {
         let inactive = Fixture.schedule(at: 20, fasting: 16 * 60, isActive: false)

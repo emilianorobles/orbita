@@ -18,6 +18,61 @@
         }
       }
     },
+    "Abre Órbita para empezar" : {
+      "comment" : "Widget del ayuno: la app todavía no publica datos.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Orbit to get started"
+          }
+        }
+      }
+    },
+    "Activa un horario en Órbita" : {
+      "comment" : "Widget del ayuno: qué hacer sin horarios activos.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on a schedule in Orbit"
+          }
+        }
+      }
+    },
+    "Ayunando" : {
+      "comment" : "Widget del ayuno: qué está pasando.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting"
+          }
+        }
+      }
+    },
+    "Ayuno %@" : {
+      "comment" : "Widget del ayuno: cuándo empieza el siguiente ayuno; el argumento es \"a las 20:00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast %@"
+          }
+        }
+      }
+    },
+    "Ayuno cumplido" : {
+      "comment" : "Widget del ayuno: qué está pasando, la primera hora después de cumplir.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast complete"
+          }
+        }
+      }
+    },
     "Duración del ayuno" : {
       "comment" : "VoiceOver del dial: el sol, que cambia cuánto dura el ayuno.",
       "localizations" : {
@@ -29,6 +84,39 @@
         }
       }
     },
+    "Empieza %@" : {
+      "comment" : "Widget del ayuno: cuándo empieza el primer ayuno; el argumento es \"a las 20:00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts %@"
+          }
+        }
+      }
+    },
+    "Horas extra" : {
+      "comment" : "Widget del ayuno: qué está pasando, después de la meta con Sigo ayunando.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra hours"
+          }
+        }
+      }
+    },
+    "Hoy no ayunas" : {
+      "comment" : "Widget del ayuno: qué está pasando con Hoy no ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest day"
+          }
+        }
+      }
+    },
     "Inicio del ayuno" : {
       "comment" : "VoiceOver del dial: la luna, que mueve la hora en que empieza el ayuno.",
       "localizations" : {
@@ -36,6 +124,188 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fast starts"
+          }
+        }
+      }
+    },
+    "Meta de %@ cumplida" : {
+      "comment" : "Widget del ayuno: con horas extra; el argumento es la meta, como \"16 h\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ goal reached"
+          }
+        }
+      }
+    },
+    "Siguiente ayuno %@" : {
+      "comment" : "Widget del ayuno: en un día de descanso; el argumento es \"mañana a las 20:00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next fast %@"
+          }
+        }
+      }
+    },
+    "Sin horario activo" : {
+      "comment" : "Widget del ayuno: no hay horarios activos.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active schedule"
+          }
+        }
+      }
+    },
+    "Tu primer ayuno" : {
+      "comment" : "Widget del ayuno: qué está pasando antes del primer ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first fast"
+          }
+        }
+      }
+    },
+    "Ventana %@" : {
+      "comment" : "Widget del ayuno: cuándo abre la ventana; el argumento es \"a las 12:00\" o \"mañana a las 12:00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window %@"
+          }
+        }
+      }
+    },
+    "Ventana abierta" : {
+      "comment" : "Widget del ayuno: qué está pasando.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window open"
+          }
+        }
+      }
+    },
+    "a las %@" : {
+      "comment" : "Widget del ayuno: una hora de hoy.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at %@"
+          }
+        }
+      }
+    },
+    "ayunaste" : {
+      "comment" : "Widget del ayuno: debajo de las horas del ayuno recién cumplido.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fasted"
+          }
+        }
+      }
+    },
+    "el %@ a las %@" : {
+      "comment" : "Widget del ayuno: una hora de otro día de la semana; primero el día y luego la hora.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on %1$@ at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el %1$@ a las %2$@"
+          }
+        }
+      }
+    },
+    "faltan" : {
+      "comment" : "Widget del ayuno: debajo de la cuenta regresiva mientras ayunas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "left"
+          }
+        }
+      }
+    },
+    "llevas" : {
+      "comment" : "Widget del ayuno: debajo de las horas que llevas con horas extra.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "so far"
+          }
+        }
+      }
+    },
+    "mañana a las %@" : {
+      "comment" : "Widget del ayuno: una hora de mañana.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow at %@"
+          }
+        }
+      }
+    },
+    "para ayunar" : {
+      "comment" : "Widget del ayuno: debajo de la cuenta regresiva de la ventana.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until your fast"
+          }
+        }
+      }
+    },
+    "para empezar" : {
+      "comment" : "Widget del ayuno: debajo de la cuenta hacia el primer ayuno.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until your first fast"
+          }
+        }
+      }
+    },
+    "siguiente ayuno" : {
+      "comment" : "Widget del ayuno: debajo de la hora del siguiente ayuno en un día de descanso.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "next fast"
+          }
+        }
+      }
+    },
+    "Órbita" : {
+      "comment" : "Widget del ayuno: nombre de la app (D-002) cuando no hay datos.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit"
           }
         }
       }
