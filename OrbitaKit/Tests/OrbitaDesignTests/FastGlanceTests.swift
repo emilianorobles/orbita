@@ -1,5 +1,6 @@
 import Foundation
 import OrbitaCore
+import SwiftUI
 import Testing
 @testable import OrbitaDesign
 
@@ -104,5 +105,36 @@ struct FastGlanceTests {
         #expect(GlanceFormat.clock(16 * 3600) == "16:00")
         #expect(GlanceFormat.clock(17 * 3600 + 5 * 60 + 40) == "17:05")
         #expect(GlanceFormat.clock(-30) == "0:00")
+    }
+}
+
+/// Los segundos en chico solo cuando la cuenta lleva horas (D-075).
+@Suite("Widgets · segundos de la cuenta")
+struct GlanceTimerStyleTests {
+    let now = Date(timeIntervalSinceReferenceDate: 816_000_000)
+
+    /// Qué partes de la cuenta llevan otra letra.
+    func smallFields(_ remaining: TimeInterval) -> [String] {
+        let style = GlanceTimerStyle(.countdown(from: now, to: now.addingTimeInterval(remaining), now: now), secondsSize: .footnote)
+        let output = style.format(now)
+        return output.runs.filter { $0.font != nil }.map { String(output[$0.range].characters) }
+    }
+
+    @Test("Con horas, los segundos y sus dos puntos van en chico")
+    func withHours() {
+        #expect(smallFields(13 * 3600 + 45 * 60 + 20).joined() == ":20")
+    }
+
+    @Test("Sin horas, todo del mismo tamaño")
+    func withoutHours() {
+        #expect(smallFields(45 * 60 + 20).isEmpty)
+    }
+
+    @Test("Cambia de cifra cuando el contador del sistema")
+    func sameTicks() {
+        let timer = GlanceTimer.countdown(from: now, to: now.addingTimeInterval(3_700), now: now)
+        let style = GlanceTimerStyle(timer, secondsSize: .footnote)
+        let base = SystemFormatStyle.Timer(countingDownIn: timer.range)
+        #expect(style.discreteInput(after: now) == base.discreteInput(after: now))
     }
 }

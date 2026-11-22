@@ -1,8 +1,10 @@
 import Foundation
 import SwiftUI
 
-/// La cuenta de los widgets con los segundos en chico ("2:19" grande y
-/// ":08" chico), como en Hoy (#23, D-075).
+/// La cuenta de los widgets con los segundos en chico cuando hay horas
+/// ("2:19" grande y ":08" chico), como en Hoy (#23, D-075). Sin horas
+/// ("45:20") todo va del mismo tamaño: sobra espacio y los segundos chicos
+/// se ven raros (lo eligió el usuario).
 ///
 /// Envuelve el contador del sistema (`SystemFormatStyle.Timer` [Docs Apple,
 /// iOS 18]), que marca cada parte de lo que escribe (horas, minutos,
@@ -43,7 +45,8 @@ public struct GlanceTimerStyle: DiscreteFormatStyle {
 
     public func format(_ input: Date) -> AttributedString {
         var output = base.format(input)
-        guard let seconds = output.runs.first(where: { $0.durationField == .seconds })?.range else { return output }
+        guard output.runs.contains(where: { $0.durationField == .hours }),
+              let seconds = output.runs.first(where: { $0.durationField == .seconds })?.range else { return output }
         // Los dos puntos antes de los segundos van del mismo tamaño que ellos.
         var start = seconds.lowerBound
         if start > output.startIndex {
