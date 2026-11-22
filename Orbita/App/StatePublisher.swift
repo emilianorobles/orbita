@@ -13,16 +13,49 @@ import WidgetKit
 /// Se publica después de cada comando, al abrir la app, al volver a primer
 /// plano, cuando Hoy ve cambiar la fase y en el refresco en segundo plano.
 enum StatePublisher {
+    /// Un pedido de publicar: el motivo y lo que puede hacer con las Live Activities.
+    struct Request: Sendable {
+        var reason: PublishReason
+        /// Corre dentro de un `LiveActivityIntent`: puede pedir actividades
+        /// aunque la app no esté en primer plano [Docs Apple: `LiveActivityIntent`].
+        var canRequestActivities = false
+        /// "Mostrar la Live Activity" (#25, D-077).
+        var showActivity = false
+
+        /// Dos pedidos que esperan se vuelven uno: el motivo más nuevo y
+        /// lo que pidió cualquiera de los dos, para no perder un "mostrar".
+        func merged(with new: Request) -> Request {
+            Request(
+                reason: new.reason,
+                canRequestActivities: canRequestActivities || new.canRequestActivities,
+                showActivity: showActivity || new.showActivity
+            )
+        }
+    }
+
     /// Una pasada a la vez; los pedidos que llegan mientras corre se juntan
     /// en una sola pasada más (`PublishCoalescer`).
-    private static let queue = PublishCoalescer<PublishReason>(pass: pass)
+    private static let queue = PublishCoalescer<Request>(merge: { $0.merged(with: $1) }, pass: pass)
+
+    /// Lo que hizo la Live Activity en la última pasada: lo lee el intent
+    /// para contestar.
+    private(set) static var lastLiveActivity: LiveActivityScheduler.Outcome?
 
     /// Vuelve cuando ya se publicó lo que había al llamar.
     static func publish(_ reason: PublishReason) async {
-        await queue.publish(reason)
+        await queue.publish(Request(reason: reason))
     }
 
-    private static func pass(_ reason: PublishReason) async {
+    /// Desde un App Intent (#25): todos son `LiveActivityIntent`, así que la
+    /// pasada puede pedir actividades. Devuelve lo que hizo con ellas.
+    static func publishFromIntent(showActivity: Bool = false) async -> LiveActivityScheduler.Outcome? {
+        lastLiveActivity = nil
+        await queue.publish(Request(reason: .intent, canRequestActivities: true, showActivity: showActivity))
+        return lastLiveActivity
+    }
+
+    private static func pass(_ request: Request) async {
+        let reason = request.reason
         guard let commands = LocalStore.commands else { return }
         let now = Moment.current()
         // Asentar primero: el ayuno en curso queda fijado (D-059) y lo que
@@ -43,8 +76,11 @@ enum StatePublisher {
         // 2. Live Activity (#24, D-076): pide las de los próximos cambios si
         //    la app está en primer plano y termina las que sobran o ya se
         //    desactualizaron, también desde el refresco en segundo plano.
-        let canRequest = UIApplication.shared.applicationState == .active
-        let live = await LiveActivityScheduler.reconcile(snapshot, now: now.date, timeZone: now.timeZone, canRequest: canRequest)
+        let canRequest = UIApplication.shared.applicationState == .active || request.canRequestActivities
+        let live = await LiveActivityScheduler.reconcile(
+            snapshot, now: now.date, timeZone: now.timeZone, canRequest: canRequest, showNow: request.showActivity
+        )
+        lastLiveActivity = live
 
         // 3. Avisos (#21, D-072), calculados desde el snapshot como cualquier
         //    otra superficie y en la zona de ahora. Los de 30 min solo de los

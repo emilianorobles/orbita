@@ -19,6 +19,9 @@ nonisolated enum LiveActivityScheduler {
         var updated = 0
         var failures: [String] = []
         var enabled = true
+        /// "Mostrar la Live Activity" (#25): qué pasó, y si iOS rechazó el pedido.
+        var shown: LiveActivityPlan.Shown?
+        var showFailed = false
     }
 
     /// - `canRequest`: la app está en primer plano. Solo así se puede pedir
@@ -26,7 +29,11 @@ nonisolated enum LiveActivityScheduler {
     ///   be in the foreground to start a Live Activity"]. Fuera de ella (el
     ///   refresco en segundo plano) solo se terminan y actualizan.
     @concurrent
-    static func reconcile(_ snapshot: SurfaceSnapshot, now: Date, timeZone: TimeZone, canRequest: Bool) async -> Outcome {
+    ///
+    /// - `showNow`: "Mostrar la Live Activity" (#25, D-077): la del
+    ///   siguiente cambio, ya. Los pedidos a mano se anotan aparte
+    ///   (`Ledger.manual`) para que su aviso de 30 min siga siendo notificación.
+    static func reconcile(_ snapshot: SurfaceSnapshot, now: Date, timeZone: TimeZone, canRequest: Bool, showNow: Bool = false) async -> Outcome {
         var outcome = Outcome()
         // Si la persona apagó las Live Activities de Órbita, no se pide nada
         // y todos los avisos van por notificación.
@@ -42,9 +49,11 @@ nonisolated enum LiveActivityScheduler {
             )
         }
         var ledger = Ledger.load()
+        var manual = Ledger.load(Ledger.manualKey)
         let decision = LiveActivityPlan.reconcile(
-            cues: cues, existing: existing, requested: ledger, now: now, canRequest: canRequest && outcome.enabled
+            cues: cues, existing: existing, requested: ledger, now: now, canRequest: canRequest && outcome.enabled, showNow: showNow
         )
+        outcome.shown = decision.shown
 
         for id in decision.end {
             guard let activity = activities.first(where: { $0.id == id }) else { continue }
@@ -60,15 +69,19 @@ nonisolated enum LiveActivityScheduler {
             do {
                 try Self.request(request.cue, start: request.start, staleDate: request.staleDate)
                 ledger.insert(request.cue.key)
+                if request.isManual { manual.insert(request.cue.key) }
                 outcome.requested += 1
             } catch {
+                if request.isManual { outcome.showFailed = true }
                 outcome.failures.append("\(request.cue.date.formatted(date: .omitted, time: .shortened)): \(error)")
             }
         }
 
         ledger = LiveActivityPlan.prune(ledger, now: now)
+        manual = LiveActivityPlan.prune(manual, now: now)
         Ledger.save(ledger)
-        outcome.covered = outcome.enabled ? LiveActivityPlan.covered(kept: decision.kept, requested: ledger, now: now) : []
+        Ledger.save(manual, Ledger.manualKey)
+        outcome.covered = outcome.enabled ? LiveActivityPlan.covered(kept: decision.kept, requested: ledger, manual: manual, now: now) : []
         return outcome
     }
 
@@ -139,13 +152,17 @@ nonisolated enum LiveActivityScheduler {
     /// `UserDefaults`.
     enum Ledger {
         static let key = "liveActivity.requested"
+        /// Los pedidos a mano ("Mostrar la Live Activity", #25). También
+        /// están en `key`; aquí solo para saber que su aviso de 30 min va
+        /// por notificación.
+        static let manualKey = "liveActivity.manual"
 
-        static func load() -> Set<LiveActivityPlan.Key> {
+        static func load(_ key: String = Ledger.key) -> Set<LiveActivityPlan.Key> {
             let raw = UserDefaults.standard.stringArray(forKey: key) ?? []
             return Set(raw.compactMap(decode))
         }
 
-        static func save(_ keys: Set<LiveActivityPlan.Key>) {
+        static func save(_ keys: Set<LiveActivityPlan.Key>, _ key: String = Ledger.key) {
             UserDefaults.standard.set(keys.map(encode).sorted(), forKey: key)
         }
 
