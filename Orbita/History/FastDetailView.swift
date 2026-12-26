@@ -32,6 +32,9 @@ struct FastDetailView: View {
                     } label: {
                         Text("Editar horas")
                     }
+                    // El vidrio toma el color del cielo: el índigo del acento
+                    // se pierde sobre el lila (D-081).
+                    .tint(.orbita(.ink))
                     .disabled(model.isWorking)
                 }
             }
@@ -49,8 +52,9 @@ struct FastDetailView: View {
     }
 
     private func content(_ fast: PastFast) -> some View {
-        ZStack {
-            AnimatedSkyView(phase: fast.isFast ? .fasting(progress: min(1, fast.completion ?? 0)) : .window)
+        let sky: SkyPhase = fast.isFast ? .fasting(progress: min(1, fast.completion ?? 0)) : .window
+        return ZStack {
+            AnimatedSkyView(phase: sky)
                 .ignoresSafeArea()
             GeometryReader { geo in
                 ScrollView {
@@ -64,6 +68,7 @@ struct FastDetailView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
+        .skyPhase(sky)
     }
 
     private func scheduleName(_ fast: PastFast) -> String? {

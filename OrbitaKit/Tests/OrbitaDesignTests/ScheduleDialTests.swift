@@ -51,3 +51,25 @@ struct ScheduleDialTests {
         #expect(DialMetrics.knobReach * 2 >= Double(OrbitaSpace.minControl))
     }
 }
+
+@Suite("Línea de la ventana en el dial")
+struct WindowInsetTests {
+    /// Las tres medidas de arco: Hoy, widgets y Live Activity.
+    @Test("Toca las puntas redondas del ayuno sin encimarse", arguments: [(150.0, 22.0), (55.0, 14.0), (21.0, 6.0)])
+    func touchesTheCaps(radius: Double, thickness: Double) {
+        let inset = DialMetrics.windowInset(windowMinutes: 480, radius: radius, thickness: thickness)
+        let points = inset / 1440 * 2 * .pi * radius
+        // La esquina de la línea cae justo en el borde de la punta.
+        let halfLine = thickness * DialMetrics.windowLineRatio / 2
+        let corner = (points * points + halfLine * halfLine).squareRoot()
+        #expect(abs(corner - thickness / 2) < 0.001)
+        #expect(inset < 240)
+    }
+
+    @Test("Si las puntas se tocan, no queda línea que dibujar")
+    func shortWindow() {
+        #expect(DialMetrics.windowInset(windowMinutes: 10, radius: 150, thickness: 22) == 5)
+        #expect(DialMetrics.windowInset(windowMinutes: 0, radius: 150, thickness: 22) == 0)
+        #expect(DialMetrics.windowInset(windowMinutes: 480, radius: 0, thickness: 22) == 0)
+    }
+}

@@ -34,6 +34,7 @@ struct HistoryView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
+        .skyPhase(.window)
         .navigationTitle(Text("Historial"))
         // El título ya está sobre el cielo; en la barra solo queda el botón
         // de regresar [Docs Apple: `toolbar(removing: .title)`, iOS 18].
@@ -87,6 +88,9 @@ struct HistoryView: View {
             Text("Periodo")
         }
         .pickerStyle(.segmented)
+        // Va sobre el cielo, que es oscuro también en modo claro: con el
+        // texto negro del sistema, lo no elegido se pierde (D-081).
+        .environment(\.colorScheme, .dark)
     }
 
     // MARK: - Panel

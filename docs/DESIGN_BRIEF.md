@@ -52,8 +52,9 @@ Prototipo de referencia: `prototypes/DesignLab/DesignLab.xcodeproj` (SwiftUI, iO
 - **Ayunando, oscuro:** `#070A1E` `#0C1030` `#161A48` / `#141A45` `#241F5E` `#2B2370` / fila inferior que va de la fila media hacia el amanecer `#5A3570` `#B8655E` `#E8A062` según el progreso del ayuno (0 a 100%).
 - **Ayunando, claro:** `#1E2A6B` `#2B3384` `#3C3F9E` / `#3C3F9E` `#5A4CB8` `#6E5BC7` / hacia `#C97FA0` `#F2A08A` `#FFC48A`.
 - **Ventana, oscuro:** `#0E2445` `#123058` `#1A3D6E` / `#1D4E86` `#2A5F98` `#3A6FA6` / `#6E6A7A` `#B5875A` `#D99A55`.
-- **Ventana, claro:** `#1F6CC8` `#2C78D4` `#3A86DD` / `#3F8FE0` `#4E9BE6` `#66AAEC` / `#D8E9F7` `#FFE3B0` `#FFD08A`.
-- Sobre el cielo, el texto es blanco (secundario al 75%) con sombra suave (negro 12%, radio 8).
+- **Ventana, claro:** `#174F9C` `#1C5CB0` `#2468BE` / `#1F5FB4` `#2565BA` `#2D6DC0` / `#BFDDF5` `#FFE3B0` `#FFD08A` (D-081).
+- En la ventana, y de noche en claro, la fila de en medio va al 64% de la altura (no al 50%), para que el texto bajo el dial no quede sobre el horizonte (D-081).
+- Sobre el cielo, el texto es blanco (secundario completo de día y en claro, y al 75% de noche en oscuro, D-081) con sombra suave (negro 12%, radio 8).
 
 ### Tipografía (SF Pro; cifras siempre tabulares)
 
@@ -82,7 +83,7 @@ El relieve de Órbita viene de **luz** (degradados, resplandores y vidrio), no d
 
 | Token | Dónde se usa | Especificación |
 |---|---|---|
-| `glow.arc` | Arco de ayuno del dial | Grosor 22 pt (14 pt en el dial compacto), extremos redondos, degradado angular `fast` → `fastGlow`, resplandor del mismo color del arco: sombra de color, radio 10, opacidad 55% (45% en el editor). Parte aún no recorrida al 28%. |
+| `glow.arc` | Arco de ayuno del dial | Grosor 22 pt (14 pt en el dial compacto), extremos redondos, degradado angular `fast` → `fastGlow`, resplandor del mismo color del arco: sombra de color, radio 10, opacidad 55% (45% en el editor). Sobre el cielo, los colores son siempre los de oscuro, y la parte aún no recorrida es una banda blanca al 26% (D-081). |
 | `glow.sun` | Sol (hora actual) | Círculo con degradado de `sun` (más claro arriba), borde blanco al 90% de 2 pt, halo dorado de radio 9 al 90%. Diámetro = 78% del grosor del arco. |
 | `glow.star` | Estrellas de racha, destello del encabezado, luna | Relleno con degradado dorado (`#FFE8B0` a `#FFC860`) y halo dorado de radio 4 a 6 al 70-80%. Las recientes brillan más. |
 | `glow.window` | Ventana de comida en el dial | Línea `window` con resplandor del mismo color, radio 10 al 60%. |
@@ -97,7 +98,7 @@ El relieve de Órbita viene de **luz** (degradados, resplandores y vidrio), no d
 
 | Componente | Descripción | Estados |
 |---|---|---|
-| **Dial de 24 h** | Aro con medianoche arriba, sentido horario. Marcas cada 15 min, números cada 3 h (tabulares, 11 pt). Arco de ayuno según `glow.arc`; línea fina `window` para la ventana (`glow.window`); **sol** en la hora actual según `glow.sun`. | **Editable**: luna = inicio, sol = fin; arrastrar extremo cambia duración, arrastrar el arco lo mueve completo; snap 5 min; háptica en cada paso; VoiceOver ajustable. **Hoy · ayunando**: parte recorrida brillante, resto al 28%. **Hoy · ventana**: ayuno completo y la ventana se llena en ámbar. **Compacto** (widgets): sin números ni marcas, aro de 14 pt. |
+| **Dial de 24 h** | Aro con medianoche arriba, sentido horario. Marcas cada 15 min, números cada 3 h (tabulares, 11 pt). Arco de ayuno según `glow.arc`; línea fina `window` para la ventana (`glow.window`); **sol** en la hora actual según `glow.sun`. | **Editable**: luna = inicio, sol = fin; arrastrar extremo cambia duración, arrastrar el arco lo mueve completo; snap 5 min; háptica en cada paso; VoiceOver ajustable. **Hoy · ayunando**: parte recorrida brillante, resto como banda blanca al 26% (D-081). **Hoy · ventana**: ayuno completo y la ventana se llena en ámbar. **Compacto** (widgets): sin números ni marcas, aro de 14 pt. |
 | **Encabezado de cielo** | Etiqueta + título en blanco; a la derecha el indicador de racha y el de nivel. | |
 | **Indicador de racha** | Destello de 4 puntas dorado + número + "NOCHES". | |
 | **Indicador de nivel** | Planeta (degradado índigo) con el número; órbita elíptica inclinada −18°; **luna** dorada en la posición del XP (pasa por detrás y por delante). | Normal; vuelta completa = subida de nivel. |

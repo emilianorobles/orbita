@@ -25,8 +25,13 @@ public struct FastGlanceSky: View {
     }
 
     public var body: some View {
-        SkyView(phase: glance.isFasting ? .fasting(progress: glance.fastProgress ?? 0) : .window)
+        SkyView(phase: glance.skyPhase)
     }
+}
+
+extension FastGlance {
+    /// El cielo de los widgets de inicio.
+    var skyPhase: SkyPhase { isFasting ? .fasting(progress: fastProgress ?? 0) : .window }
 }
 
 // MARK: - Pequeño
@@ -52,6 +57,7 @@ public struct FastGlanceSmall: View {
                 GlanceMessage(glance: glance, now: now)
             }
         }
+        .skyPhase(glance.skyPhase)
         .dynamicTypeSize(...GlanceText.largestSize)
         .accessibilityElement(children: .combine)
     }
@@ -71,7 +77,9 @@ public struct FastGlanceMedium: View {
     }
 
     public var body: some View {
-        content.dynamicTypeSize(...GlanceText.largestSize)
+        content
+            .skyPhase(glance.skyPhase)
+            .dynamicTypeSize(...GlanceText.largestSize)
     }
 
     @ViewBuilder

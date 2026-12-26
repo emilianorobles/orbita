@@ -35,6 +35,22 @@ public enum DialMetrics {
     /// Parte del hueco del dial compacto (widgets) que usa la cifra del centro.
     public static let compactCenterRatio: Double = 0.94
 
+    /// Cuántos minutos del dial se recorta la línea de la ventana en cada
+    /// lado para que toque las puntas redondas del ayuno sin encimarse: lo
+    /// pendiente es translúcido y la línea se vería por debajo (D-081).
+    ///
+    /// La punta es medio círculo del grosor del arco. A media línea de altura,
+    /// su borde está a √(r² - h²) del centro (Pitágoras), y ahí se corta la
+    /// línea. Si la ventana es tan corta que las puntas se tocan, no hay línea.
+    public static func windowInset(windowMinutes: Double, radius: Double, thickness: Double) -> Double {
+        guard radius > 0 else { return 0 }
+        let tip = thickness / 2
+        let halfLine = thickness * windowLineRatio / 2
+        let points = (tip * tip - halfLine * halfLine).squareRoot()
+        let minutes = points / (2 * .pi * radius) * Double(DialGeometry.minutesPerDay)
+        return min(minutes, max(0, windowMinutes) / 2)
+    }
+
     /// Radio del aro (al centro del grosor) en un dial de `side` puntos.
     public static func radius(side: Double) -> Double {
         side / 2 - ArcMetrics.thickness / 2 - edgeInset
@@ -123,8 +139,8 @@ public struct ScheduleDial<Center: View>: View {
             toMinute: Double(start + DialGeometry.minutesPerDay),
             radius: radius
         )
-            .stroke(.orbita(.window), style: StrokeStyle(lineWidth: ArcMetrics.thickness * DialMetrics.windowLineRatio, lineCap: .round))
-            .glow(Glow.window, color: .orbita(.window))
+            .stroke(.orbita(.window.onSky), style: StrokeStyle(lineWidth: ArcMetrics.thickness * DialMetrics.windowLineRatio, lineCap: .round))
+            .glow(Glow.window, color: .orbita(.window.onSky))
             .accessibilityHidden(true)
     }
 
@@ -134,7 +150,7 @@ public struct ScheduleDial<Center: View>: View {
     private func fastArc(radius: Double) -> some View {
         let fraction = Double(selection.durationMinutes) / Double(DialGeometry.minutesPerDay)
         let gradient = AngularGradient(
-            colors: [.orbita(.fast), .orbita(.fastGlow)],
+            colors: [.orbita(.fast.onSky), .orbita(.fastGlow.onSky)],
             center: .center,
             startAngle: .zero,
             endAngle: .degrees(360 * fraction)
@@ -144,7 +160,7 @@ public struct ScheduleDial<Center: View>: View {
             .stroke(gradient, style: StrokeStyle(lineWidth: ArcMetrics.thickness, lineCap: .round))
             .frame(width: radius * 2, height: radius * 2)
             .rotationEffect(Self.rotation(forMinute: selection.startMinute))
-            .glow(Glow.arcEditor, color: .orbita(.fastGlow))
+            .glow(Glow.arcEditor, color: .orbita(.fastGlow.onSky))
             .accessibilityHidden(true)
     }
 

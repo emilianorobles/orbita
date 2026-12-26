@@ -131,7 +131,7 @@ public struct MotionCatalog: View {
         HStack(spacing: OrbitaSpace.l) {
             ZStack {
                 Circle()
-                    .stroke(.orbita(.fast).opacity(ArcMetrics.pendingOpacity), lineWidth: ArcMetrics.compactThickness)
+                    .stroke(.orbita(.surfaceRaised), lineWidth: ArcMetrics.compactThickness)
                 Circle()
                     .trim(from: 0, to: Double(presetHours) / 24)
                     .stroke(.orbita(.fast), style: StrokeStyle(lineWidth: ArcMetrics.compactThickness, lineCap: .round))

@@ -6,10 +6,11 @@ import WidgetKit
 /// Dial de Hoy (brief I.3): solo se ve, no se arrastra.
 ///
 /// - Ayunando: la parte recorrida del arco brilla con `glow.arc` y el resto
-///   queda al 28 % (`pendingOpacity`).
+///   es una banda blanca (`pendingOpacity`, D-081).
 /// - Ventana: el ayuno completo y la línea ámbar se llena hasta el siguiente.
 /// - Horas extra: una estela dorada después de la meta (D-068).
 /// - El sol marca la hora actual.
+/// - Va sobre el cielo, así que los colores son siempre los brillantes (`onSky`).
 ///
 /// `center` es la cuenta regresiva. El dial en sí es decorativo para
 /// VoiceOver: lo que importa lo dice el texto del centro.
@@ -34,6 +35,7 @@ public struct TodayDialView<Center: View>: View {
     private let dial: TodayDial
     private let style: Style
     private let center: Center
+    @Environment(\.colorSchemeContrast) private var contrast
 
     public init(dial: TodayDial, style: Style = .full, @ViewBuilder center: () -> Center) {
         self.dial = dial
@@ -99,21 +101,27 @@ public struct TodayDialView<Center: View>: View {
 
     // MARK: - Capas
 
+    /// Corte recto: la línea termina justo donde empieza la punta del ayuno, y
+    /// el sol tapa el extremo de lo que ya pasó (D-081).
     private func windowLine(_ thickness: Double) -> StrokeStyle {
-        StrokeStyle(lineWidth: thickness * DialMetrics.windowLineRatio, lineCap: .round)
+        StrokeStyle(lineWidth: thickness * DialMetrics.windowLineRatio, lineCap: .butt)
     }
 
     @ViewBuilder
     private func window(radius: Double, thickness: Double) -> some View {
         let start = dial.windowStartMinute
+        let inset = DialMetrics.windowInset(windowMinutes: dial.windowMinutes, radius: radius, thickness: thickness)
+        let from = start + inset
+        let to = start + dial.windowMinutes - inset
+        let filled = min(to, start + dial.windowMinutes * dial.windowProgress)
         if dial.windowMinutes > 0 {
-            DialArc(fromMinute: start, toMinute: start + dial.windowMinutes, radius: radius)
-                .stroke(.orbita(.window).opacity(ArcMetrics.pendingOpacity), style: windowLine(thickness))
+            DialArc(fromMinute: from, toMinute: to, radius: radius)
+                .stroke(.orbita(.window.onSky).opacity(ArcMetrics.windowPendingOpacity), style: windowLine(thickness))
         }
-        if dial.windowProgress > 0 {
-            DialArc(fromMinute: start, toMinute: start + dial.windowMinutes * dial.windowProgress, radius: radius)
-                .stroke(.orbita(.window), style: windowLine(thickness))
-                .glow(glows ? Glow.window : Glow.none, color: .orbita(.window))
+        if dial.windowProgress > 0, filled > from {
+            DialArc(fromMinute: from, toMinute: filled, radius: radius)
+                .stroke(.orbita(.window.onSky), style: windowLine(thickness))
+                .glow(glows ? Glow.window : Glow.none, color: .orbita(.window.onSky))
                 .widgetAccentable()
         }
     }
@@ -126,19 +134,19 @@ public struct TodayDialView<Center: View>: View {
         let done = total * dial.fastProgress
         Circle()
             .trim(from: 0, to: total)
-            .stroke(.orbita(.fast).opacity(ArcMetrics.pendingOpacity), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
+            .stroke(.white.opacity(contrast == .increased ? ArcMetrics.pendingOpacityIncreasedContrast : ArcMetrics.pendingOpacity), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
             .frame(width: radius * 2, height: radius * 2)
             .rotationEffect(Self.rotation(forMinute: dial.fastStartMinute))
         if done > 0 {
             Circle()
                 .trim(from: 0, to: done)
                 .stroke(
-                    AngularGradient(colors: [.orbita(.fast), .orbita(.fastGlow)], center: .center, startAngle: .zero, endAngle: .degrees(360 * done)),
+                    AngularGradient(colors: [.orbita(.fast.onSky), .orbita(.fastGlow.onSky)], center: .center, startAngle: .zero, endAngle: .degrees(360 * done)),
                     style: StrokeStyle(lineWidth: thickness, lineCap: .round)
                 )
                 .frame(width: radius * 2, height: radius * 2)
                 .rotationEffect(Self.rotation(forMinute: dial.fastStartMinute))
-                .glow(glows ? Glow.arc : Glow.none, color: .orbita(.fastGlow))
+                .glow(glows ? Glow.arc : Glow.none, color: .orbita(.fastGlow.onSky))
                 .widgetAccentable()
         }
     }
@@ -154,7 +162,7 @@ public struct TodayDialView<Center: View>: View {
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(
-                    AngularGradient(colors: [.orbita(.fastGlow), .orbita(.sun)], center: .center, startAngle: .zero, endAngle: .degrees(360 * fraction)),
+                    AngularGradient(colors: [.orbita(.fastGlow.onSky), .orbita(.sun)], center: .center, startAngle: .zero, endAngle: .degrees(360 * fraction)),
                     style: StrokeStyle(lineWidth: thickness * DialMetrics.extraLineRatio, lineCap: .round)
                 )
                 .frame(width: radius * 2, height: radius * 2)
