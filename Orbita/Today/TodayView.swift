@@ -56,6 +56,10 @@ struct TodayView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             TodayPanel(card: TodayCard.make(state: state, timeline: timeline, now: now), openFasting: openFasting)
                         }
+                        // Al entrar o salir del descanso, textos y panel cambian
+                        // rápido para no encimarse; la órbita se transforma en
+                        // el dial a su propio ritmo (D-082).
+                        .orbitaAnimation(.reveal, value: Self.dialStyle(for: state.status))
                         // El panel llega al fondo aunque su tarjeta sea corta.
                         .frame(minHeight: geo.size.height, alignment: .top)
                     }

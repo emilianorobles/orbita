@@ -40,9 +40,6 @@ public struct TodayDialView<Center: View>: View {
     private let dial: TodayDial
     private let style: TodayDialStyle
     private let center: Center
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.skyPhase) private var skyPhase
 
     public init(dial: TodayDial, style: TodayDialStyle = .full, @ViewBuilder center: () -> Center) {
         self.dial = dial
@@ -85,26 +82,8 @@ public struct TodayDialView<Center: View>: View {
             let thickness = thickness(side: side)
             let radius = side / 2 - thickness / 2 - edgeInset
             ZStack {
-                switch style {
-                case .full:
-                    DialFace(radius: radius)
-                case .rest:
-                    orbit(radius: radius)
-                case .compact, .mini:
-                    Circle()
-                        .stroke(.white.opacity(DialMetrics.trackOpacity), lineWidth: thickness)
-                        .frame(width: radius * 2, height: radius * 2)
-                        .accessibilityHidden(true)
-                }
-                Group {
-                    if style != .rest {
-                        window(radius: radius, thickness: thickness)
-                        fast(radius: radius, thickness: thickness)
-                        extra(radius: radius, thickness: thickness)
-                    }
-                    sun(radius: radius, thickness: thickness)
-                }
-                .accessibilityHidden(true)
+                layers(radius: radius, thickness: thickness)
+                    .accessibilityHidden(true)
                 center
                     .frame(width: max(0, (radius - thickness) * 2 * centerRatio))
             }
@@ -114,20 +93,116 @@ public struct TodayDialView<Center: View>: View {
         .aspectRatio(1, contentMode: .fit)
     }
 
-    // MARK: - Capas
+    @ViewBuilder
+    private func layers(radius: Double, thickness: Double) -> some View {
+        switch style {
+        case .full, .rest:
+            // Un solo caso para los dos: así la vista es la misma y SwiftUI
+            // anima el paso de uno a otro en lugar de cambiarla.
+            MorphingDialLayers(progress: style == .rest ? 0 : 1, dial: dial, radius: radius, thickness: thickness)
+                // A la par del cielo, que cambia de día a noche con el mismo token.
+                .orbitaAnimation(.phase, value: style)
+        case .compact, .mini:
+            ZStack {
+                Circle()
+                    .stroke(.white.opacity(DialMetrics.trackOpacity), lineWidth: thickness)
+                    .frame(width: radius * 2, height: radius * 2)
+                TodayDialLayers(dial: dial, radius: radius, thickness: thickness, glows: glows)
+            }
+        }
+    }
+}
 
-    /// Día de descanso: puntos en el centro de donde iría el arco. Cada punto
-    /// es una raya de largo casi cero con puntas redondas, y la separación
-    /// sale de la circunferencia para que la vuelta cierre pareja.
-    private func orbit(radius: Double) -> some View {
-        let opacity = OnSky.secondaryOpacity(on: skyPhase, appearance: Appearance(colorScheme), increasedContrast: contrast == .increased)
+/// El dial de Hoy, que pasa de la órbita punteada del descanso al dial del
+/// ayuno (D-082). `progress` es lo único que se anima; SwiftUI vuelve a pedir
+/// `body` en cada cuadro con el valor intermedio (`Animatable` [Docs Apple]).
+///
+/// Con Reduce Motion nada crece ni gira: es un fundido entre los dos dibujos.
+private struct MorphingDialLayers: View, Animatable {
+    var progress: Double
+    let dial: TodayDial
+    let radius: Double
+    let thickness: Double
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.skyPhase) private var skyPhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        ZStack {
+            if reduceMotion {
+                orbit(DialMorph(progress: 0)).opacity(1 - progress)
+                DialFace(radius: radius).opacity(progress)
+                layers(.complete).opacity(progress)
+            } else {
+                let morph = DialMorph(progress: progress)
+                if morph.ring < 1 { orbit(morph) }
+                DialFace(radius: radius, marks: morph.face, showsTrack: morph.ring >= 1)
+                layers(morph)
+            }
+            // Fuera del cambio: el sol es la hora actual y no se mueve.
+            DialSun(minute: dial.nowMinute, radius: radius, thickness: thickness, glows: true)
+        }
+        // Cada cuadro ya trae su valor: que nada de adentro se anime otra vez.
+        .transaction { $0.animation = nil }
+    }
+
+    private func layers(_ morph: DialMorph) -> some View {
+        TodayDialLayers(dial: dial, radius: radius, thickness: thickness, glows: true, morph: morph, showsSun: false)
+    }
+
+    /// Descanso: puntos en el centro de donde iría el arco. Cada punto es una
+    /// raya de largo casi cero con puntas redondas, y la separación sale de la
+    /// circunferencia para que la vuelta cierre pareja.
+    private func orbit(_ morph: DialMorph) -> some View {
+        let dots = OnSky.secondaryOpacity(on: skyPhase, appearance: Appearance(colorScheme), increasedContrast: contrast == .increased)
         return Circle()
             .stroke(
-                .white.opacity(opacity),
-                style: StrokeStyle(lineWidth: DialMetrics.restDot, lineCap: .round, dash: DialMetrics.restDash(radius: radius))
+                .white.opacity(DialMorph.mix(dots, DialMetrics.trackOpacity, morph.ring)),
+                style: StrokeStyle(lineWidth: morph.ringWidth(thickness: thickness), lineCap: .round, dash: morph.ringDash(radius: radius))
             )
             .frame(width: radius * 2, height: radius * 2)
-            .accessibilityHidden(true)
+    }
+}
+
+/// El sol en la hora actual.
+private struct DialSun: View {
+    let minute: Double
+    let radius: Double
+    let thickness: Double
+    let glows: Bool
+
+    var body: some View {
+        let p = DialGeometry.point(forMinute: minute, radius: radius)
+        SunMarker(diameter: thickness * ArcMetrics.sunDiameterRatio, glows: glows)
+            .offset(x: p.x, y: p.y)
+            .widgetAccentable()
+    }
+}
+
+/// La ventana, el ayuno, las horas extra y el sol. `morph` dice cuánto se
+/// dibuja de cada uno; los widgets siempre los dibujan completos.
+private struct TodayDialLayers: View {
+    let dial: TodayDial
+    let radius: Double
+    let thickness: Double
+    let glows: Bool
+    var morph = DialMorph.complete
+    var showsSun = true
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        ZStack {
+            window(radius: radius, thickness: thickness)
+            fast(radius: radius, thickness: thickness)
+            extra(radius: radius, thickness: thickness)
+            if showsSun { DialSun(minute: dial.nowMinute, radius: radius, thickness: thickness, glows: glows) }
+        }
     }
 
     /// Corte recto: la línea termina justo donde empieza la punta del ayuno, y
@@ -141,9 +216,10 @@ public struct TodayDialView<Center: View>: View {
         let start = dial.windowStartMinute
         let inset = DialMetrics.windowInset(windowMinutes: dial.windowMinutes, radius: radius, thickness: thickness)
         let from = start + inset
-        let to = start + dial.windowMinutes - inset
+        let end = start + dial.windowMinutes - inset
+        let to = from + (end - from) * morph.window
         let filled = min(to, start + dial.windowMinutes * dial.windowProgress)
-        if dial.windowMinutes > 0 {
+        if dial.windowMinutes > 0, morph.window > 0 {
             DialArc(fromMinute: from, toMinute: to, radius: radius)
                 .stroke(.orbita(.window.onSky).opacity(ArcMetrics.windowPendingOpacity), style: windowLine(thickness))
         }
@@ -159,13 +235,16 @@ public struct TodayDialView<Center: View>: View {
     /// inicio, así el degradado va del inicio a la punta.
     @ViewBuilder
     private func fast(radius: Double, thickness: Double) -> some View {
-        let total = dial.fastMinutes / Double(DialGeometry.minutesPerDay)
-        let done = total * dial.fastProgress
+        let plan = dial.fastMinutes / Double(DialGeometry.minutesPerDay)
+        let total = plan * morph.fast
+        let done = min(plan * dial.fastProgress, total)
+        // Con largo 0, las puntas redondas dejarían un punto suelto.
         Circle()
             .trim(from: 0, to: total)
             .stroke(.white.opacity(contrast == .increased ? ArcMetrics.pendingOpacityIncreasedContrast : ArcMetrics.pendingOpacity), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
             .frame(width: radius * 2, height: radius * 2)
             .rotationEffect(Self.rotation(forMinute: dial.fastStartMinute))
+            .opacity(total > 0 ? 1 : 0)
         if done > 0 {
             Circle()
                 .trim(from: 0, to: done)
@@ -186,7 +265,7 @@ public struct TodayDialView<Center: View>: View {
     /// la meta a la punta.
     @ViewBuilder
     private func extra(radius: Double, thickness: Double) -> some View {
-        if dial.extraMinutes > 0 {
+        if dial.extraMinutes > 0, morph.fast >= 1 {
             let fraction = dial.extraMinutes / Double(DialGeometry.minutesPerDay)
             Circle()
                 .trim(from: 0, to: fraction)
@@ -199,13 +278,6 @@ public struct TodayDialView<Center: View>: View {
                 .glow(glows ? Glow.sun : Glow.none, color: .orbita(.sun))
                 .widgetAccentable()
         }
-    }
-
-    private func sun(radius: Double, thickness: Double) -> some View {
-        let p = DialGeometry.point(forMinute: dial.nowMinute, radius: radius)
-        return SunMarker(diameter: thickness * ArcMetrics.sunDiameterRatio, glows: glows)
-            .offset(x: p.x, y: p.y)
-            .widgetAccentable()
     }
 
     private static func rotation(forMinute minute: Double) -> Angle {
