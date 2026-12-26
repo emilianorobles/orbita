@@ -38,8 +38,9 @@ struct TodayView: View {
 
     @ViewBuilder
     private func content(state: TodayState?, now: Date) -> some View {
+        let sky = state.map { Self.sky(for: $0, now: now) } ?? .window
         ZStack {
-            AnimatedSkyView(phase: state.map { Self.sky(for: $0, now: now) } ?? .window)
+            AnimatedSkyView(phase: sky)
                 .ignoresSafeArea()
             if let state {
                 ScrollView {
@@ -67,6 +68,7 @@ struct TodayView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
+        .skyPhase(sky)
     }
 
     // MARK: - Reglas de la pantalla

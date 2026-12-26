@@ -16,7 +16,8 @@ extension View {
         foregroundStyle(.white).shadowOnSky()
     }
 
-    /// Texto secundario sobre el cielo: blanco al 75 % (90 % con Increase Contrast).
+    /// Texto secundario sobre el cielo: blanco al 75 % de noche (90 % con
+    /// Increase Contrast) y completo de día (`skyPhase(_:)`, D-081).
     public func onSkySecondary() -> some View {
         modifier(OnSkySecondaryModifier())
     }
@@ -61,9 +62,10 @@ struct GlowModifier: ViewModifier {
 
 struct OnSkySecondaryModifier: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.skyPhase) private var skyPhase
 
     func body(content: Content) -> some View {
-        let opacity = contrast == .increased ? OnSky.secondaryOpacityIncreasedContrast : OnSky.secondaryOpacity
+        let opacity = OnSky.secondaryOpacity(on: skyPhase, increasedContrast: contrast == .increased)
         content.foregroundStyle(.white.opacity(opacity)).shadowOnSky()
     }
 }

@@ -136,20 +136,20 @@ public struct TokenCatalog: View {
                 SkyView(phase: .fasting(progress: progress))
                 ZStack {
                     Circle()
-                        .stroke(.orbita(.fast).opacity(ArcMetrics.pendingOpacity), lineWidth: ArcMetrics.thickness)
+                        .stroke(.white.opacity(ArcMetrics.pendingOpacity), lineWidth: ArcMetrics.thickness)
                     Circle()
                         .trim(from: 0, to: progress)
                         .stroke(
                             // El degradado cubre solo lo recorrido: de `fast` a `fastGlow`.
                             AngularGradient(
-                                colors: [.orbita(.fast), .orbita(.fastGlow)],
+                                colors: [.orbita(.fast.onSky), .orbita(.fastGlow.onSky)],
                                 center: .center,
                                 startAngle: .zero,
                                 endAngle: .degrees(360 * progress)
                             ),
                             style: StrokeStyle(lineWidth: ArcMetrics.thickness, lineCap: .round)
                         )
-                        .glow(Glow.arc, color: .orbita(.fast))
+                        .glow(Glow.arc, color: .orbita(.fastGlow.onSky))
                         .rotationEffect(.degrees(-90))
                     SunMarker()
                         .offset(y: -Self.dialRadius)

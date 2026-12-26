@@ -94,8 +94,9 @@ struct FastingView: View {
 
     @ViewBuilder
     private func content(state: TodayState?, now: Date) -> some View {
+        let sky = state.map { TodayView.sky(for: $0, now: now) } ?? .window
         ZStack {
-            AnimatedSkyView(phase: state.map { TodayView.sky(for: $0, now: now) } ?? .window)
+            AnimatedSkyView(phase: sky)
                 .ignoresSafeArea()
             if let state, let timeline = model.timeline {
                 GeometryReader { geo in
@@ -119,6 +120,7 @@ struct FastingView: View {
                 }
             }
         }
+        .skyPhase(sky)
     }
 
     // MARK: - Panel

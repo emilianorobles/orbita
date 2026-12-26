@@ -41,9 +41,38 @@ struct SkyPaletteTests {
         #expect(Array(a[0...5]) == Array(b[0...5]))
     }
 
-    @Test("La ventana empieza con el azul del brief")
+    /// Arriba del horizonte va el texto chico; se mide otra vez en capturas (D-081).
+    @Test("De día, el blanco cumple 4.5:1 en las dos filas de arriba", arguments: Appearance.allCases)
+    func dayTextContrast(appearance: Appearance) {
+        for color in SkyPalette.colors(for: .window, appearance: appearance).prefix(6) {
+            let ratio = RGB(0xFFFFFF).contrast(with: color)
+            #expect(ratio >= 4.5, "\(color) en \(appearance): \(ratio)")
+        }
+    }
+
+    @Test("De día el horizonte baja; de noche la malla sigue pareja")
+    func middleRow() {
+        #expect(SkyPalette.middleRow(for: .window) > 0.6)
+        #expect(SkyPalette.middleRow(for: .fasting(progress: 1)) == 0.5)
+    }
+
+    @Test("El texto secundario va completo de día y al 75 o 90 % de noche")
+    func secondaryOpacity() {
+        #expect(OnSky.secondaryOpacity(on: .window, increasedContrast: false) == 1)
+        #expect(OnSky.secondaryOpacity(on: .window, increasedContrast: true) == 1)
+        #expect(OnSky.secondaryOpacity(on: .fasting(progress: 1), increasedContrast: false) == 0.75)
+        #expect(OnSky.secondaryOpacity(on: nil, increasedContrast: true) == 0.9)
+    }
+
+    @Test("Sobre el cielo, los colores son siempre los brillantes", arguments: [ColorToken.fast, .fastGlow, .window])
+    func onSkyTokens(token: ColorToken) {
+        #expect(token.onSky.light == token.dark)
+        #expect(token.onSky.dark == token.dark)
+    }
+
+    @Test("La ventana con el azul del brief")
     func windowColors() {
-        #expect(SkyPalette.colors(for: .window, appearance: .light).first == RGB(0x1F6CC8))
+        #expect(SkyPalette.colors(for: .window, appearance: .light).first == RGB(0x174F9C))
         #expect(SkyPalette.colors(for: .window, appearance: .dark).first == RGB(0x0E2445))
     }
 }

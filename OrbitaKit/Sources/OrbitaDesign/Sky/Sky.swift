@@ -4,6 +4,9 @@ public enum SkyPhase: Sendable, Hashable {
     case fasting(progress: Double)
     /// Ventana de comida abierta.
     case window
+
+    /// ¿Es el cielo de día? Ahí el texto secundario va en blanco completo (D-081).
+    public var isDay: Bool { self == .window }
 }
 
 /// Colores del cielo: malla de 3×3, por filas de arriba abajo y de izquierda a
@@ -20,6 +23,13 @@ public enum SkyPalette {
             let bottom = zip(rows.middle, rows.dawn).map { $0.mixed(with: $1, amount: progress) }
             return rows.top + rows.middle + bottom
         }
+    }
+
+    /// Altura de la fila de en medio de la malla (0 arriba, 1 abajo). De día
+    /// el azul baja más antes de aclararse, para que el texto que va debajo
+    /// del dial quede sobre azul y no sobre el horizonte claro (D-081).
+    public static func middleRow(for phase: SkyPhase) -> Double {
+        phase.isDay ? 0.64 : 0.5
     }
 
     struct FastingRows {
@@ -44,9 +54,10 @@ public enum SkyPalette {
         [RGB(0x1D4E86), RGB(0x2A5F98), RGB(0x3A6FA6)],
         [RGB(0x6E6A7A), RGB(0xB5875A), RGB(0xD99A55)],
     ]
+    /// Azul profundo: el blanco pasa 4.5:1 en las dos filas de arriba (D-081).
     static let windowLight: [[RGB]] = [
-        [RGB(0x1F6CC8), RGB(0x2C78D4), RGB(0x3A86DD)],
-        [RGB(0x3F8FE0), RGB(0x4E9BE6), RGB(0x66AAEC)],
-        [RGB(0xD8E9F7), RGB(0xFFE3B0), RGB(0xFFD08A)],
+        [RGB(0x174F9C), RGB(0x1C5CB0), RGB(0x2468BE)],
+        [RGB(0x1F5FB4), RGB(0x2565BA), RGB(0x2D6DC0)],
+        [RGB(0xBFDDF5), RGB(0xFFE3B0), RGB(0xFFD08A)],
     ]
 }

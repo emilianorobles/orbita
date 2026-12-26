@@ -22,6 +22,12 @@ public struct ColorToken: Sendable, Hashable, Identifiable {
         self.init(name, light: both, dark: both)
     }
 
+    /// Para dibujar sobre el cielo, que es oscuro también en modo claro:
+    /// siempre el valor brillante, el de oscuro (D-081).
+    public var onSky: ColorToken {
+        ColorToken("\(name)OnSky", both: dark.hex)
+    }
+
     public func value(in appearance: Appearance) -> RGB {
         appearance == .light ? light : dark
     }
