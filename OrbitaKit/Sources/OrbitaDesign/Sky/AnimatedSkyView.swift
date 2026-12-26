@@ -11,10 +11,13 @@ public struct AnimatedSkyView: View {
     /// Baja el horizonte claro fuera de la pantalla. Es para el texto de
     /// accesibilidad: llena la pantalla y se leería mal sobre esa parte (D-082).
     public var lowersHorizon: Bool
+    /// Con encabezado y panel: dónde amanece (D-084).
+    public var horizon: SkyHorizon?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(phase: SkyPhase, lowersHorizon: Bool = false) {
+    public init(phase: SkyPhase, lowersHorizon: Bool = false, horizon: SkyHorizon? = nil) {
         self.phase = phase
+        self.horizon = horizon
         self.lowersHorizon = lowersHorizon
     }
 
@@ -22,7 +25,7 @@ public struct AnimatedSkyView: View {
 
     public var body: some View {
         ZStack {
-            SkyView(phase: phase)
+            SkyView(phase: phase, horizon: horizon)
                 .id(isWindow)
                 .transition(.opacity)
         }

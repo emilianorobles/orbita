@@ -5,29 +5,39 @@ import SwiftUI
 /// Para el fundido entre noche y día, `AnimatedSkyView`.
 public struct SkyView: View {
     public var phase: SkyPhase
+    /// Con encabezado: dónde amanece (D-084). `nil`: el cielo ocupa la pantalla.
+    public var horizon: SkyHorizon?
     @Environment(\.colorScheme) private var colorScheme
 
-    public init(phase: SkyPhase) {
+    public init(phase: SkyPhase, horizon: SkyHorizon? = nil) {
         self.phase = phase
+        self.horizon = horizon
     }
 
     public var body: some View {
         let appearance = Appearance(colorScheme)
-        return MeshGradient(
-            width: 3,
-            height: 3,
-            points: Self.points(middleRow: Float(SkyPalette.middleRow(for: phase, appearance: appearance))),
-            colors: SkyPalette.colors(for: phase, appearance: appearance).map(\.color)
-        )
+        let colors = SkyPalette.colors(for: phase, appearance: appearance)
+        Group {
+            if let horizon {
+                GeometryReader { geo in
+                    // La última fila se repite: debajo del horizonte el color ya no cambia.
+                    Self.mesh(rows: horizon.rows(in: geo.size.height), colors: colors + colors.suffix(3))
+                        .frame(height: horizon.drawnHeight(in: geo.size.height))
+                }
+            } else {
+                Self.mesh(rows: [0, SkyPalette.middleRow(for: phase, appearance: appearance), 1], colors: colors)
+            }
+        }
         .accessibilityHidden(true)
     }
 
-    private static func points(middleRow y: Float) -> [SIMD2<Float>] {
-        [
-            [0, 0], [0.5, 0], [1, 0],
-            [0, y], [0.5, y], [1, y],
-            [0, 1], [0.5, 1], [1, 1],
-        ]
+    private static func mesh(rows: [Double], colors: [RGB]) -> MeshGradient {
+        MeshGradient(
+            width: 3,
+            height: rows.count,
+            points: rows.flatMap { y in [SIMD2(0, Float(y)), SIMD2(0.5, Float(y)), SIMD2(1, Float(y))] },
+            colors: colors.map(\.color)
+        )
     }
 }
 
