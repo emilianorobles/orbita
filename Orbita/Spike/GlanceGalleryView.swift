@@ -43,11 +43,6 @@ struct GlanceGalleryView: View {
                     if only == nil || only == "live" {
                         LiveActivityGallery()
                     }
-                    // Para comparar: la cuenta con todo del mismo tamaño.
-                    if let only = only.flatMap(TestScenario.init(rawValue:)), let glance = glances[only] {
-                        section("\(only.title) · segundos del mismo tamaño", glance)
-                            .environment(\.glanceSeconds, nil)
-                    }
                 }
                 .padding(OrbitaSpace.margin)
             }

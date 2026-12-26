@@ -369,10 +369,10 @@ public enum FastActivityMetrics {
 
 /// La cuenta de la actividad con el contador del sistema [Docs Apple:
 /// `Text(timerInterval:pauseTime:countsDown:showsHours:)`, iOS 16], que se
-/// detiene en cero (S1). No usa `GlanceTimerStyle` como los widgets: con un
-/// formato propio (`DiscreteFormatStyle`) el sistema no puede reconstruir la
-/// vista de una Live Activity y la dibuja entera como plantilla gris
-/// (probado en device, D-076). Por eso aquí los segundos van del mismo tamaño.
+/// detiene en cero (S1). Sin un formato propio (`DiscreteFormatStyle`), igual
+/// que los widgets (D-080): el sistema no puede reconstruir la vista y la
+/// dibuja entera como plantilla gris (probado en device, D-076). Por eso los
+/// segundos van del mismo tamaño.
 struct ActivityTimerText: View {
     let timer: GlanceTimer
 

@@ -45,8 +45,8 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 
 ## Pruebas (detalle en PLAN §13)
 
-- **`scripts/test.sh`** prueba todo con una sola orden y se detiene en el primer paso que falle: (1) `OrbitaCore` solo importa Foundation, (2) sin rayas largas, (3) `swift test` del paquete, (4) compila los esquemas `Orbita` y `OrbitaWatch` (los 4 targets) en simuladores genéricos. Unos 30 s con caché.
-- **`scripts/test.sh --paquete`** omite el paso 4. Es lo que corre CI.
+- **`scripts/test.sh`** prueba todo con una sola orden y se detiene en el primer paso que falle: (1) `OrbitaCore` solo importa Foundation, (2) sin rayas largas, (3) sin `DiscreteFormatStyle` propio (rompe los widgets, D-080), (4) `swift test` del paquete, (5) compila los esquemas `Orbita` y `OrbitaWatch` (los 4 targets) en simuladores genéricos. Unos 30 s con caché.
+- **`scripts/test.sh --paquete`** omite el paso 5. Es lo que corre CI.
 - **CI** (`.github/workflows/pruebas.yml`, D-054): en cada PR a `main`, imagen `xcode-27`, solo `--paquete`, máximo 10 min, un push nuevo cancela la corrida anterior. Compilar los targets se queda en la Mac por costo.
 - **Pestaña Pruebas** (Debug, D-079): un botón pone la app, los widgets, los controles, la Live Activity y los avisos en un estado. En el simulador, `ORBITA_SCENARIO=<estado>` (los nombres de `TestScenario`) hace lo mismo al abrir.
 - Si `OrbitaCore` necesita otro import, no se relaja la regla: el código va en otra librería.

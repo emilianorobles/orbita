@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prueba todo Órbita con una sola orden (PLAN §13, D-043, D-054).
 #
-#   scripts/test.sh             fronteras, rayas largas, swift test y los 4 targets
+#   scripts/test.sh             fronteras, rayas largas, formatos, swift test y los 4 targets
 #   scripts/test.sh --paquete   todo menos compilar los targets (lo que corre CI)
 #
 # Se detiene en el primer paso que falle y sale con código distinto de 0.
@@ -64,7 +64,18 @@ if rayas=$(grep -rn "$RAYA" --include='*.md' --include='*.swift' --include='*.xc
 fi
 ok "ninguna"
 
-# 3. Pruebas del paquete, en la Mac y sin simulador.
+# 3. Sin formatos de texto propios que corran solos (D-080): iOS dibuja los
+#    widgets y la Live Activity en otro proceso, no puede con ellos y deja el
+#    contenido tapado. Compila y los demás tests pasan, así que se revisa aquí.
+paso "Sin DiscreteFormatStyle propio"
+if formatos=$(grep -rnE '^[^/]*:[^/]*DiscreteFormatStyle' --include='*.swift' \
+    OrbitaKit/Sources Orbita OrbitaWidgets OrbitaWatch OrbitaWatchWidgets); then
+  echo "$formatos" | sed 's/^/    /' >&2
+  falla "usa un formato del sistema (D-080)"
+fi
+ok "ninguno"
+
+# 4. Pruebas del paquete, en la Mac y sin simulador.
 paso "swift test (OrbitaKit)"
 (cd OrbitaKit && swift test)
 ok "pruebas del paquete"
@@ -74,7 +85,7 @@ if [ "$SOLO_PAQUETE" -eq 1 ]; then
   exit 0
 fi
 
-# 4. Los 4 targets. El esquema Orbita compila app y widgets y arrastra el
+# 5. Los 4 targets. El esquema Orbita compila app y widgets y arrastra el
 #    watch con sus complicaciones; OrbitaWatch confirma el watch por separado.
 #    Destinos genéricos para no depender del nombre de un simulador.
 compilar() {
