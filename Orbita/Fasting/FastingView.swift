@@ -67,6 +67,12 @@ struct FastingView: View {
             await openRequestedHistory()
             #endif
         }
+        #if DEBUG
+        // El botón de Pruebas que abre Respira cerca del minuto 10 (#98).
+        .onChange(of: ScenarioCenter.shared.breathStart, initial: true) { _, start in
+            if start != nil { breathes = true }
+        }
+        #endif
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.load() } }
         }

@@ -11,7 +11,14 @@ import UserNotifications
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct ScenariosView: View {
     /// Se llama al terminar de poner un estado (cierra la hoja del onboarding).
-    var onApplied: () -> Void = {}
+    /// `nil` en la pestaña.
+    var onApplied: (() -> Void)?
+
+    /// Lo que pide un botón: un estado y, si acaso, abrir Respira encima.
+    private struct Choice {
+        var scenario: TestScenario
+        var opensBreath = false
+    }
 
     private static let groups: [(title: String, scenarios: [TestScenario])] = [
         ("Ayuno", [.justStarted, .fasting, .lastHour, .extra]),
@@ -23,7 +30,7 @@ struct ScenariosView: View {
     private let center = ScenarioCenter.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var timeline: FastingTimeline?
-    @State private var confirming: TestScenario?
+    @State private var confirming: Choice?
     @State private var reminders: UNAuthorizationStatus?
     @State private var liveActivities = true
 
@@ -40,6 +47,8 @@ struct ScenariosView: View {
                     }
                 }
                 .disabled(center.isApplying)
+                // En el onboarding no hay pestaña Ayuno que la presente.
+                if onApplied == nil { breathSection }
             }
             .navigationTitle(Text(verbatim: "Pruebas"))
             .refreshable { await reload() }
@@ -52,8 +61,8 @@ struct ScenariosView: View {
             Text(verbatim: "¿Reemplazar tus datos?"),
             isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
             presenting: confirming
-        ) { scenario in
-            Button(role: .destructive) { apply(scenario) } label: { Text(verbatim: "Reemplazar") }
+        ) { choice in
+            Button(role: .destructive) { apply(choice) } label: { Text(verbatim: "Reemplazar") }
             Button(role: .cancel) {} label: { Text(verbatim: "Cancelar") }
         } message: { _ in
             Text(verbatim: "Hay un horario que no creó un botón de Pruebas. Se borran todos los horarios y ayunos de la app.")
@@ -118,21 +127,38 @@ struct ScenariosView: View {
         }
     }
 
+    private var breathSection: some View {
+        Section {
+            row(
+                Choice(scenario: .fasting, opensBreath: true),
+                title: "Respira, a 30 s del minuto 10",
+                detail: "Pone «A la mitad del ayuno» y abre Respira en 9:30."
+            )
+        } header: {
+            Text(verbatim: "Pantallas")
+        }
+        .disabled(center.isApplying)
+    }
+
     private func row(_ scenario: TestScenario) -> some View {
+        row(Choice(scenario: scenario), title: scenario.title, detail: scenario.detail)
+    }
+
+    private func row(_ choice: Choice, title: String, detail: String) -> some View {
         Button {
             Task {
-                if await center.hasOwnData() { confirming = scenario } else { apply(scenario) }
+                if await center.hasOwnData() { confirming = choice } else { apply(choice) }
             }
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: OrbitaSpace.xs) {
-                    Text(verbatim: scenario.title)
-                    Text(verbatim: scenario.detail)
+                    Text(verbatim: title)
+                    Text(verbatim: detail)
                         .orbitaText(.footnote)
                         .foregroundStyle(.orbita(.inkSecondary))
                 }
                 Spacer()
-                if center.placed?.scenario == scenario {
+                if !choice.opensBreath, center.placed?.scenario == choice.scenario {
                     Image(systemName: "checkmark").accessibilityLabel(Text(verbatim: "Puesto"))
                 }
             }
@@ -141,10 +167,14 @@ struct ScenariosView: View {
 
     // MARK: - Detalle
 
-    private func apply(_ scenario: TestScenario) {
+    private func apply(_ choice: Choice) {
         Task {
-            await center.apply(scenario)
-            if center.failure == nil { onApplied() }
+            if choice.opensBreath {
+                await center.applyBreath()
+            } else {
+                await center.apply(choice.scenario)
+            }
+            if center.failure == nil { onApplied?() }
         }
     }
 

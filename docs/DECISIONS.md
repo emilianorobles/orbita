@@ -92,6 +92,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-080 | La cuenta de los widgets va en horas y minutos, solo con formatos del sistema | Aceptada (#93, 2026-12-26) |
 | D-081 | Cielo de día más profundo, banda clara en el dial y acento índigo | Aceptada (#96, 2026-12-26) |
 | D-082 | Panel de Hoy con una tarjeta que no repite el dial, y descanso con órbita punteada | Aceptada (#97, 2026-12-26) |
+| D-083 | Respira como "Marea": la luna mueve el mar, las estrellas cuentan y no hay scroll | Aceptada (#98, 2026-12-26) |
 
 ---
 
@@ -710,7 +711,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Consecuencias:** #19 agrega su entrada aquí. #20 (historial) muestra y edita la nota de ayunos pasados. #22 reemplaza la lectura directa por el snapshot. #55 agrega otra entrada a Horarios desde Ajustes.
 
 ### D-071 · Respira con la luna: vibración que respira con Core Haptics, luna 3D que gira y agua como recordatorio
-- **Fecha:** 2026-11-17. **Fuente:** #19. Lleva a código "Momento difícil" de brief I.4, I.8 y II.4 (estilo 2, fases de la luna) y el requisito de háptica del usuario en #19.
+- **Fecha:** 2026-11-17. **Fuente:** #19. *(El acomodo, el texto y el contador cambian en D-083.)* Lleva a código "Momento difícil" de brief I.4, I.8 y II.4 (estilo 2, fases de la luna) y el requisito de háptica del usuario en #19.
 - **Contexto:** la respiración guiada necesita una vibración que suba y baje con el aire, algo que `sensoryFeedback` no hace (solo da toques). El registro de agua todavía no existe (#35) y el XP llega en M3.
 - **Decisión:**
   1. **Vibración con Core Haptics**, la única excepción a `sensoryFeedback` (PLAN §9.2): un `CHHapticEvent` `.hapticContinuous` de 14 s por ciclo y una `CHHapticParameterCurve` de `.hapticIntensityControl` por fase [Docs Apple, iOS 13; el evento continuo dura hasta 30 s y la curva interpola en línea recta]. Sube de 0.12 a 1 al inhalar, baja a 0.85 al sostener y a 0.12 al exhalar, con 9 puntos por fase sobre una curva con entrada y salida suaves y nitidez 0.15.
@@ -931,6 +932,23 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Consecuencias:** el nivel (#28), la racha (#29) y los pilares se suman a la columna de `TodayPanel` sin mover el dial. Fuera del descanso, el cambio de tarjeta no lleva animación propia: es de #101. Los días libres de un plan semanal siguen viéndose como ventana (D-068).
 
 ---
+
+### D-083 · Respira como "Marea": la luna mueve el mar, las estrellas cuentan y no hay scroll
+- **Fecha:** 2026-12-26. **Fuente:** #98. **Cambia:** el acomodo, el texto y el contador de D-071, y reemplaza la variante B aprobada en #91. La vibración, la luna y los ciclos quedan igual.
+- **Contexto:** los botones tapaban texto, y con la letra más grande la luna no se veía. La variante B (contador chico y texto en una línea) lo arreglaba, pero al verla en capturas el usuario notó el problema de fondo: muchos renglones chicos, cada uno de un ancho distinto. Pidió algo más gráfico y sin scroll, y entre cinco maquetas animadas eligió "Marea".
+- **Decisión:**
+  1. **La respiración es el mar:** sube al inhalar y baja al exhalar, con la misma curva que el giro de la luna, y la refleja.
+  2. **El tiempo son dos dibujos:** cada respiración enciende una estrella (42 en 10 minutos) y las olas, picadas al empezar, terminan casi planas. Es una metáfora, no una gráfica: no lleva ejes ni números, y el texto dice "suele".
+  3. **Dos textos:** la fase, en `phase` (Large Title, estilo nuevo), y un renglón que cambia según el momento: la frase del antojo en la primera respiración, "Faltan 5 min", el comentario del agua durante 8 s y, al final, "¿Cómo vas?". Se van el título, el contador con segundos, la barra, "lunas completas" y "Llevas… faltan…", que ya está en Ayuno. VoiceOver sigue diciendo el nombre de la pantalla y las lunas completas.
+  4. **Tres botones iguales** en una fila, con "Ya pasó" al centro y en blanco.
+  5. **Sin scroll con ningún tamaño de letra.** `BreathScene` (puro, con pruebas en tres tamaños de iPhone) reparte el alto. La luna mide siempre 260 pt y ni la ola más alta la toca. Con letra de accesibilidad la luna sube, el mar se acerca y el texto se encoge si hace falta. El nombre de los botones crece hasta el máximo sin accesibilidad y, de ahí en adelante, se ve en grande al dejarlo presionado (`accessibilityShowsLargeContentViewer` [Docs Apple, iOS 15]).
+  6. **El final no salta:** los 10 minutos caen a media exhalación, así que la luna termina su vuelta y el mar sube en 4 s, como una última inhalación.
+  7. **Reduce Motion:** luna llena, mar alto y olas quietas. Las estrellas aparecen sin crecer y el mar se sigue calmando, así que el avance se nota.
+  8. **Dibujo con `Canvas` y `TimelineView`,** sin librerías. Los colores del mar viven en `SeaPalette`.
+  9. **Debug:** el botón "Respira, a 30 s del minuto 10" de Pruebas pone "A la mitad del ayuno" y abre Respira en 9:30. No es un `TestScenario`, porque Respira no guarda nada en la base y esos estados son recetas de comandos (D-079). `ORBITA_BREATH` sigue igual.
+- **Descartado:** las otras maquetas (corona de 42 estrellas alrededor de la luna; dos órbitas, una por fase y otra por minuto; diez lunas chicas; corona sobre el mar); la luna más chica con el contador grande; librerías como Vortex, Inferno o Pow (ninguna declara Swift 6 y nada de esto las necesita); resplandor de las estrellas con sombra (42 desenfoques por cuadro; un degradado radial se ve igual y cuesta menos).
+- **[Por verificar]** en device: que se mueva fluido y el gasto de batería en 10 minutos.
+- **Consecuencias:** el criterio (un dibujo protagonista, pocos textos, pocos anchos) se revisa en las demás pantallas en #105. #35 conecta "Tomar agua" con el registro.
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
 
