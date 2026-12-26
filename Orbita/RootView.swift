@@ -64,6 +64,7 @@ struct RootView: View {
         Button { showsScenarios = true } label: {
             Label { Text(verbatim: "Pruebas") } icon: { Image(systemName: "wrench.and.screwdriver") }
                 .labelStyle(.iconOnly)
+                .foregroundStyle(.white)
                 .padding(OrbitaSpace.m)
         }
         .glassControl(onSky: true)

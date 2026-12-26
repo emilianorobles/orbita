@@ -60,9 +60,7 @@ struct DataDebugView: View {
             .navigationTitle(Text(verbatim: "Datos"))
             .refreshable { await reload() }
         }
-        .task {
-            await reload()
-        }
+        .task(id: ScenarioCenter.shared.revision) { await reload() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await reload() } }
         }

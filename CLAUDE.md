@@ -48,6 +48,7 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 - **`scripts/test.sh`** prueba todo con una sola orden y se detiene en el primer paso que falle: (1) `OrbitaCore` solo importa Foundation, (2) sin rayas largas, (3) `swift test` del paquete, (4) compila los esquemas `Orbita` y `OrbitaWatch` (los 4 targets) en simuladores genéricos. Unos 30 s con caché.
 - **`scripts/test.sh --paquete`** omite el paso 4. Es lo que corre CI.
 - **CI** (`.github/workflows/pruebas.yml`, D-054): en cada PR a `main`, imagen `xcode-27`, solo `--paquete`, máximo 10 min, un push nuevo cancela la corrida anterior. Compilar los targets se queda en la Mac por costo.
+- **Pestaña Pruebas** (Debug, D-079): un botón pone la app, los widgets, los controles, la Live Activity y los avisos en un estado. En el simulador, `ORBITA_SCENARIO=<estado>` (los nombres de `TestScenario`) hace lo mismo al abrir.
 - Si `OrbitaCore` necesita otro import, no se relaja la regla: el código va en otra librería.
 
 ## Tablero y GitHub
@@ -88,7 +89,7 @@ IDs de las opciones de Status: Backlog `4b585497` · Ready `2c20715c` · In Prog
 - **Una rama por issue:** `issue-<N>-<slug-corto>` desde `main` actualizado. Mueve la tarjeta a **In Progress** y pon su **Start date** si no la tiene.
 - **Commits chicos** con mensaje en español que diga qué y por qué. Sin atribución a IA.
 - Compila (BUILD SUCCEEDED) y corre `scripts/test.sh` antes de cada PR.
-- **PR** con `Closes #N`, resumen del cambio, decisiones tomadas y la **lista numerada de pruebas manuales**. Al ligarse al issue, la tarjeta pasa sola a **In Review** (si no, muévela). El usuario mergea, o pide que mergees, después de probar en device.
+- **PR** con `Closes #N`, resumen del cambio, decisiones tomadas y la **lista numerada de pruebas manuales**. Cada paso dice **qué botón de la pestaña Pruebas usar**, y el PR agrega a `TestScenario` los estados que le hagan falta (D-079). Al ligarse al issue, la tarjeta pasa sola a **In Review** (si no, muévela). El usuario mergea, o pide que mergees, después de probar en device.
 - Si una API no está verificada, márcala y dilo; si una decisión cambia, regístrala.
 - **No avances a otro issue** sin confirmación del usuario.
 

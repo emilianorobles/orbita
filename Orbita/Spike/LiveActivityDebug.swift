@@ -92,7 +92,7 @@ struct LiveActivityDebugView: View {
             .navigationTitle(Text(verbatim: "Live Activity"))
             .refreshable { refresh() }
         }
-        .task { refresh() }
+        .task(id: ScenarioCenter.shared.revision) { refresh() }
     }
 
     private func refresh() {
