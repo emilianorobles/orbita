@@ -91,6 +91,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-079 | Estados de prueba: recetas puras, comandos reales, la misma base y una sola pasada | Aceptada (#93, 2026-12-25) |
 | D-080 | La cuenta de los widgets va en horas y minutos, solo con formatos del sistema | Aceptada (#93, 2026-12-26) |
 | D-081 | Cielo de día más profundo, banda clara en el dial y acento índigo | Aceptada (#96, 2026-12-26) |
+| D-082 | Panel de Hoy con una tarjeta que no repite el dial, y descanso con órbita punteada | Aceptada (#97, 2026-12-26) |
 
 ---
 
@@ -669,7 +670,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
   2. **Se recalcula cada segundo** con `TimelineView(.periodic(from:by:))` [Docs Apple, iOS 15]. Así cambia de estado en el segundo exacto sin programar temporizadores. Cuando cambia el tipo de estado, Hoy vuelve a asentar y leer la base, y el ayuno que empieza se fija (D-059).
   3. **"Meta cumplida" es la primera hora de la ventana** (`TodayState.continueOffer`) después de un ayuno que llegó a su meta. En ese rato Hoy ofrece "Sigo ayunando"; después es una ventana normal. Terminar antes (`endedEarly`) no lo ofrece. La pestaña Ayuno (#18) puede seguir ofreciéndolo.
   4. **El cielo:** de noche mientras ayunas, entibiándose con el avance (las horas extra van al máximo); de día en todo lo demás. El cambio entre noche y día es un fundido entre dos cielos con el token `phase` (`AnimatedSkyView`), porque `MeshGradient` no está documentado como animable.
-  5. **`TodayDialView`**, un dial aparte y de solo lectura, comparte con el editable las marcas y el aro (`DialFace`). Dibuja la parte recorrida con `glow.arc` y el resto al 28 % (desde D-081, banda blanca), la ventana del fin del ayuno al siguiente inicio (se llena en ámbar), las horas extra y el sol en la hora actual.
+  5. **`TodayDialView`**, un dial aparte y de solo lectura, comparte con el editable las marcas y el aro (`DialFace`). *(En descanso, órbita punteada desde D-082.)* Dibuja la parte recorrida con `glow.arc` y el resto al 28 % (desde D-081, banda blanca), la ventana del fin del ayuno al siguiente inicio (se llena en ámbar), las horas extra y el sol en la hora actual.
   6. **Cuenta regresiva:** `h:mm` grande y `:ss` más chico, con `numericText`. Redondea hacia arriba, así llega a 0:00:00 justo a la hora. VoiceOver la lee en horas y minutos, sin segundos.
   7. **Acciones:** "Sigo ayunando" (meta cumplida), "Terminar ayuno" (horas extra, "Terminar no quita nada") y "Ayunar hoy de todos modos" en un día de "Hoy no ayuno" (deshace el salto). Hoy lee la base con `TodayModel` y la vuelve a leer después de cada comando hasta que llegue #22; ninguna vista publica.
   8. **Encabezado:** fecha, título del estado, racha en 0 y nivel 1 hasta M3. Con texto de accesibilidad (`isAccessibilitySize` [Docs Apple, iOS 15]) la racha y el nivel bajan (`AnyLayout` [Docs Apple, iOS 16]) y la lectura va antes del dial, porque no cabe en el aro.
@@ -898,6 +899,35 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Por qué:** bajar el horizonte resuelve el texto bajo el dial sin apagar más el azul. La banda no llega a 3:1 en claro y se acepta porque la cuenta del centro dice lo mismo en texto (igual que `window` en D-055).
 - **Descartado:** la luna y el sol del editor en las puntas de los demás diales (el sol dorado ya marca la hora actual y los dos se enciman en la última hora, los discos blancos parecen arrastrables y en la Live Activity no se distinguen); los mismos íconos sin disco (la luna casi no se ve); fundir la línea con las puntas, como en las horas extra (el ámbar se ensucia sobre la banda blanca); de noche en claro, solo subir la opacidad (con blanco completo, "Última hora" y las horas extra se quedaban en 4.1:1); solo oscurecer la malla (con el horizonte al 50 %, la mejor prueba daba 4.7:1 bajo el dial y apagaba el azul); más sombra en el texto (el fondo sigue igual de claro); arco punteado (se reserva para el día de descanso); un `AccentColor` en el catálogo (los colores viven en código, D-055).
 - **Consecuencias:** una pantalla nueva con cielo de día debe llevar `.skyPhase(_:)`. En claro, el texto secundario ya no se distingue del principal por la opacidad, solo por tamaño y peso.
+
+### D-082 · Panel de Hoy con una tarjeta que no repite el dial, y descanso con órbita punteada
+- **Fecha:** 2026-12-26. **Fuente:** #97, variantes C (panel) y B (descanso) aprobadas en #91. **Cambia:** el dibujo del día de descanso de D-068.
+- **Contexto:** la mitad de abajo de Hoy estaba vacía y un día de descanso se veía como un ayuno pendiente. La variante aprobada decía "inicio, meta y siguiente" en todos los estados sin ayuno, pero en algunos el dial ya da una de esas horas.
+- **Decisión:**
+  1. **`TodayCard` en `OrbitaCore`**, regla pura y con pruebas: decide la tarjeta a partir de `TodayState`, la línea de tiempo y la hora. `TodayPanel` solo la dibuja.
+  2. **Qué muestra:**
+
+     | Estado | Tarjeta |
+     |---|---|
+     | Ayunando | El siguiente hito del cuerpo y su hora aproximada. Tocarla abre Ayuno. |
+     | Ayunando sin hitos antes de la meta (incluye la última hora) | El último hito alcanzado y desde cuándo. También abre Ayuno. |
+     | Horas extra | Inicio, meta y siguiente |
+     | Meta cumplida | Inicio, siguiente y siguiente meta |
+     | Ventana | Inicio, fin y siguiente meta |
+     | Primer ayuno | Meta, duración y siguiente |
+     | Descanso, y la ventana que le sigue | Meta y duración del siguiente ayuno |
+     | Sin horario | Una fila que lleva a Ayuno |
+
+  3. **La meta nunca sale como hito:** el dial ya dice "Termina a las". El último hito es a las 12 h, así que en un ayuno de 16 h las últimas 4 h muestran el alcanzado.
+  4. **"Siguiente" en horas extra** es el que habría si terminaras ahora: un ayuno abierto absorbe al siguiente (D-027) y la línea de tiempo no lo tiene. Si ya pasó su hora, no se muestra.
+  5. **Descanso:** `TodayDialStyle.rest`, 72 puntos (uno cada 20 min) donde iría el centro del arco, y el sol en la hora actual, en el mismo lugar que en los demás estados. Solo en Hoy: los widgets siguen igual hasta #95.
+  6. **El dial conserva su tamaño** con `fixedSize` vertical: sin eso, el panel y el dial se repartían el alto y el dial se encogía.
+  7. **Texto de accesibilidad:** el cielo de Hoy se estira 1.6 veces hacia abajo (`lowersHorizon`) y el horizonte claro queda fuera de la pantalla, porque el texto la llena antes de que se vea el panel. El ícono de `CardRowLabel` crece hasta `accessibility1` para caber en su cuadro.
+  8. **Suelo compartido:** `.floorOverscroll()` reemplaza el mismo bloque copiado en Ayuno, Historial y el detalle.
+- **Medido en capturas (iPhone 17, iOS 27.3):** texto de la tarjeta, desde 5.4:1 en claro y 5.9:1 en oscuro; texto bajo el dial, desde 5.8:1 y 6.7:1; puntos de la órbita, 7.4:1 y 11.4:1. Con la letra más grande, en claro, el texto que caía sobre el horizonte da 6.2:1.
+- **Por qué:** el dial cuenta hacia el siguiente cambio; la tarjeta vale el espacio si agrega lo que él no dice.
+- **Descartado:** "inicio, meta y siguiente" también en Ventana y Meta cumplida (mismas columnas siempre, pero repite una hora del dial; se compararon en capturas); la meta como último hito (la repite); órbita chica (el sol cambia de lugar); un "siguiente" en el motor para el ayuno abierto (rompería D-027 en las demás superficies).
+- **Consecuencias:** el nivel (#28), la racha (#29) y los pilares se suman a la columna de `TodayPanel` sin mover el dial. El cambio de tarjeta no lleva animación propia: es de #101. Los días libres de un plan semanal siguen viéndose como ventana (D-068).
 
 ---
 
