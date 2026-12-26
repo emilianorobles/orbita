@@ -21,17 +21,14 @@ public struct FastActivityAttributes: Codable, Hashable, Sendable {
     public var transition: Transition
     /// Hora del cambio (inicio del ayuno o apertura de la ventana).
     public var transitionDate: Date
-    /// Pedida desde Debug para probar en device sin esperar un cambio real.
-    public var isRehearsal: Bool
 
-    public init(transition: Transition, transitionDate: Date, isRehearsal: Bool = false) {
+    public init(transition: Transition, transitionDate: Date) {
         self.transition = transition
         self.transitionDate = transitionDate
-        self.isRehearsal = isRehearsal
     }
 
-    public init(_ cue: LiveActivityCue, isRehearsal: Bool = false) {
-        self.init(transition: cue.kind == .fastStarts ? .fastStart : .windowOpen, transitionDate: cue.date, isRehearsal: isRehearsal)
+    public init(_ cue: LiveActivityCue) {
+        self.init(transition: cue.kind == .fastStarts ? .fastStart : .windowOpen, transitionDate: cue.date)
     }
 }
 

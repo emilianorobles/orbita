@@ -44,8 +44,7 @@ nonisolated enum LiveActivityScheduler {
             LiveActivityPlan.Existing(
                 id: activity.id,
                 cue: LiveActivityCue(activity.attributes, activity.content.state),
-                state: state(activity.activityState),
-                isRehearsal: activity.attributes.isRehearsal
+                state: state(activity.activityState)
             )
         }
         var ledger = Ledger.load()
@@ -111,8 +110,8 @@ nonisolated enum LiveActivityScheduler {
     /// hora aunque la app esté cerrada, con su aviso (iOS 26) [Docs Apple:
     /// `request(attributes:content:pushType:style:alertConfiguration:start:)`].
     /// Sin `start` (ya es hora), inmediata y sin aviso.
-    static func request(_ cue: LiveActivityCue, start: Date?, staleDate: Date, isRehearsal: Bool = false) throws {
-        let attributes = FastActivityAttributes(cue, isRehearsal: isRehearsal)
+    static func request(_ cue: LiveActivityCue, start: Date?, staleDate: Date) throws {
+        let attributes = FastActivityAttributes(cue)
         let content = ActivityContent(state: FastActivityContent(cue), staleDate: staleDate)
         if let start {
             _ = try Activity.request(

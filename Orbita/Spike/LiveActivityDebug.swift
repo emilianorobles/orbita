@@ -30,46 +30,19 @@ enum LiveActivityDebug {
     }
 }
 
-/// Solo Debug: la Live Activity en device sin esperar un cambio real.
-/// Reemplaza la pestaña del spike S1. Herramienta de desarrollo: textos con
+/// Solo Debug: qué Live Activities hay, cuáles ya se pidieron y las últimas
+/// pasadas. Para ver una sin esperar está la pestaña Pruebas (#93). Herramienta de desarrollo: textos con
 /// `verbatim`, sin traducir.
 struct LiveActivityDebugView: View {
-    @State private var kind: FastTransition.Kind = .fastEnds
-    @State private var appearsIn = 2
-    @State private var changeAfter = 3
     @State private var rows: [String] = []
     @State private var ledger: [String] = []
     @State private var passes: [String] = []
     @State private var manual: [String] = []
     @State private var intents: [String] = []
-    @State private var message: String?
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Picker(selection: $kind) {
-                        Text(verbatim: "Abre la ventana").tag(FastTransition.Kind.fastEnds)
-                        Text(verbatim: "Empieza el ayuno").tag(FastTransition.Kind.fastStarts)
-                    } label: {
-                        Text(verbatim: "Cambio")
-                    }
-                    Stepper(value: $appearsIn, in: 1...30) {
-                        Text(verbatim: "Aparece en \(appearsIn) min")
-                    }
-                    Stepper(value: $changeAfter, in: 1...30) {
-                        Text(verbatim: "El cambio llega \(changeAfter) min después")
-                    }
-                    Button { rehearse() } label: { Text(verbatim: "Pedir una de prueba") }
-                    if let message {
-                        Text(verbatim: message).orbitaText(.footnote)
-                    }
-                } header: {
-                    Text(verbatim: "Prueba")
-                } footer: {
-                    Text(verbatim: "Ayuno de 16 h y ventana de 8 h. Bloquea el iPhone antes de que aparezca: llega con aviso y sonido. A la hora del cambio muestra el estado nuevo con «Listo»; la siguiente pasada la termina 15 min después.")
-                }
-
                 Section {
                     LabeledContent {
                         Text(verbatim: ActivityAuthorizationInfo().areActivitiesEnabled ? "Sí" : "No")
@@ -83,18 +56,12 @@ struct LiveActivityDebugView: View {
                         Text(verbatim: row).orbitaText(.footnote).monospacedDigit()
                     }
                     Button { Task { await publish() } } label: { Text(verbatim: "Publicar ahora (reconcilia)") }
-                    Button(role: .destructive) { Task { await endAll() } } label: { Text(verbatim: "Terminar todas") }
                 } header: {
                     Text(verbatim: "Actividades de la app")
                 }
 
                 Section {
                     ForEach(ledger, id: \.self) { Text(verbatim: $0).orbitaText(.footnote).monospacedDigit() }
-                    Button(role: .destructive) {
-                        LiveActivityScheduler.Ledger.save([])
-                        LiveActivityScheduler.Ledger.save([], LiveActivityScheduler.Ledger.manualKey)
-                        refresh()
-                    } label: { Text(verbatim: "Olvidar lo pedido") }
                 } header: {
                     Text(verbatim: "Ya pedidas (no se vuelven a pedir)")
                 } footer: {
@@ -125,23 +92,14 @@ struct LiveActivityDebugView: View {
             .navigationTitle(Text(verbatim: "Live Activity"))
             .refreshable { refresh() }
         }
-        .task {
-            refresh()
-            // En el simulador, `ORBITA_LIVE_REHEARSE=window|fast` pide una de
-            // prueba que aparece ya, para revisarla en capturas sin tocar la pantalla.
-            if let auto = ProcessInfo.processInfo.environment["ORBITA_LIVE_REHEARSE"] {
-                kind = auto == "fast" ? .fastStarts : .fastEnds
-                rehearse(immediately: true)
-            }
-        }
+        .task { refresh() }
     }
 
     private func refresh() {
         rows = Activity<FastActivityAttributes>.activities.map { activity in
             let cue = LiveActivityCue(activity.attributes, activity.content.state)
             let label = cue.kind == .fastEnds ? "ventana" : "ayuno"
-            let test = activity.attributes.isRehearsal ? " · prueba" : ""
-            return "\(activity.id.prefix(4)) · \(label) \(LiveActivityDebug.time(cue.date)) · \(activity.activityState)\(test)"
+            return "\(activity.id.prefix(4)) · \(label) \(LiveActivityDebug.time(cue.date)) · \(activity.activityState)"
         }
         ledger = LiveActivityScheduler.Ledger.load().sorted { $0.date < $1.date }.map {
             "\($0.kind == .fastEnds ? "ventana" : "ayuno") \(LiveActivityDebug.time($0.date))"
@@ -155,36 +113,8 @@ struct LiveActivityDebugView: View {
         }
     }
 
-    /// Una actividad de prueba: aparece en `appearsIn` minutos y el cambio
-    /// llega `changeAfter` minutos después. No toca la bitácora de lo pedido.
-    private func rehearse(immediately: Bool = false) {
-        let now = Date.now
-        let start = immediately ? now : now.addingTimeInterval(Double(appearsIn) * 60)
-        let change = start.addingTimeInterval(Double(changeAfter) * 60)
-        let cue = switch kind {
-        case .fastEnds:
-            LiveActivityCue(kind: .fastEnds, date: change, fastStart: change.addingTimeInterval(-16 * 3600), fastEnd: change, windowEnd: change.addingTimeInterval(8 * 3600))
-        case .fastStarts:
-            LiveActivityCue(kind: .fastStarts, date: change, fastStart: change, fastEnd: change.addingTimeInterval(16 * 3600), windowStart: change.addingTimeInterval(-8 * 3600))
-        }
-        do {
-            try LiveActivityScheduler.request(cue, start: immediately ? nil : start, staleDate: change, isRehearsal: true)
-            message = "Pedida: aparece a las \(start.formatted(date: .omitted, time: .standard)), cambia a las \(change.formatted(date: .omitted, time: .standard))."
-        } catch {
-            message = "No se pudo: \(error)"
-        }
-        refresh()
-    }
-
     private func publish() async {
         await StatePublisher.publish(.command)
-        refresh()
-    }
-
-    private func endAll() async {
-        for activity in Activity<FastActivityAttributes>.activities {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        }
         refresh()
     }
 }

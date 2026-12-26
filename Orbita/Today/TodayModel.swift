@@ -24,12 +24,6 @@ final class TodayModel {
     /// cada cambio de fase: así el ayuno que empieza se fija (D-059).
     func load() async {
         defer { isLoaded = true }
-        #if DEBUG
-        if let name = TodayDemo.requested {
-            timeline = TodayDemo.timeline(for: name)
-            return
-        }
-        #endif
         guard let commands = LocalStore.commands else { return }
         let now = Moment.current()
         _ = try? await commands.settle(now: now)
@@ -42,9 +36,6 @@ final class TodayModel {
     func phaseChanged(isFirstRead: Bool) async {
         await load()
         guard !isFirstRead else { return }
-        #if DEBUG
-        if TodayDemo.requested != nil { return }
-        #endif
         Task { await StatePublisher.publish(.phaseChange) }
     }
 

@@ -194,7 +194,7 @@ struct SurfaceSnapshotTests {
         var full = cue
         full.windowStart = cue.fastStart.addingTimeInterval(-8 * 3600)
         full.windowEnd = cue.fastEnd.addingTimeInterval(8 * 3600)
-        let attributes = FastActivityAttributes(full, isRehearsal: true)
+        let attributes = FastActivityAttributes(full)
         let content = FastActivityContent(full, streak: 1_000)
         // Ida y vuelta: lo que se guarda en la actividad vuelve a dar el mismo cambio.
         #expect(LiveActivityCue(attributes, content) == full)
