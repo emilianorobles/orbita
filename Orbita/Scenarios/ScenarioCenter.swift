@@ -68,7 +68,8 @@ final class ScenarioCenter {
     /// Si la base tiene un horario que no creó un botón: reemplazarlo pide confirmar.
     func hasOwnData() async -> Bool {
         guard let schedules = try? await LocalStore.commands?.schedules() else { return false }
-        return schedules.contains { $0.id != placed?.scheduleID }
+        let mine = placed.map { [$0.scheduleID, TestScenario.secondScheduleID(for: $0.scheduleID)] } ?? []
+        return schedules.contains { !mine.contains($0.id) }
     }
 
     /// Limpia lo del estado anterior y arma el nuevo. Solo lo llama `StatePublisher`.
@@ -135,6 +136,7 @@ extension TestScenario {
         case .first: "Primer ayuno"
         case .lastCallAlert: "«Última llamada» en 2 min"
         case .windowSoonAlert: "«Tu ventana abre pronto» en 2 min"
+        case .twoSchedules: "Dos horarios y ayunos distintos"
         case .monthAway: "Un mes sin abrir la app"
         case .none: "Sin horario"
         }
@@ -155,6 +157,7 @@ extension TestScenario {
         case .first: "Horario recién creado, sin historial. Empieza en 6 h."
         case .lastCallAlert: "La Live Activity programada aparece con aviso y sonido. Bloquea el iPhone."
         case .windowSoonAlert: "Lo mismo, 30 min antes de terminar el ayuno. Bloquea el iPhone."
+        case .twoSchedules: "Entre semana y fin de semana; cumplidos, con horas extra, terminados antes y sin ayunar."
         case .monthAway: "Al volver, la app da por cumplidos unos 30 ayunos (#92)."
         case .none: "Base vacía: aparece el onboarding."
         }
