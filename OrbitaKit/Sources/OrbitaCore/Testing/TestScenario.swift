@@ -69,8 +69,8 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
     /// Ninguno queda en el futuro. Sin pasos, la base queda vacía.
     ///
     /// El horario va por minuto, así que "en 2 min" cae entre 2 y 3 min
-    /// después de `now`. Si `now` cae en la hora que se repite al terminar el
-    /// horario de verano, el estado puede quedar corrido 1 h: el horario usa
+    /// después de `now`. Si el inicio cae en la hora que se repite al terminar
+    /// el horario de verano, el estado puede quedar corrido 1 h: el horario usa
     /// la primera vez de esa hora (`LocalDay.date(atMinute:in:)`).
     public func steps(now: Date, calendar: Calendar, scheduleID: UUID) -> [Step] {
         guard let fast = targetFast(now: now, calendar: calendar) else { return [] }
