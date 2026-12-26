@@ -32,6 +32,17 @@ public enum DialMetrics {
     /// Horas extra en Hoy: la estela dorada mide casi la mitad del arco, para
     /// que el ayuno cumplido siga siendo lo principal (D-068).
     public static let extraLineRatio: Double = 0.45
+    /// Día de descanso en Hoy: un punto cada 20 min y su diámetro (D-082).
+    public static let restDots = 72
+    public static let restDot: Double = 4
+
+    /// Rayas que dibujan `restDots` puntos parejos en un aro de `radius`.
+    public static func restDash(radius: Double) -> [CGFloat] {
+        let step = 2 * .pi * max(radius, 1) / Double(restDots)
+        // Una raya de largo 0 no está garantizada en todos los trazos.
+        let dash = 0.01
+        return [dash, step - dash]
+    }
     /// Parte del hueco del dial compacto (widgets) que usa la cifra del centro.
     public static let compactCenterRatio: Double = 0.94
 

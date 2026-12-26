@@ -115,14 +115,7 @@ struct HistoryView: View {
         .padding(.bottom, OrbitaSpace.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .floorPanel()
-        .background(alignment: .bottom) {
-            // Suelo debajo del panel para el rebote del scroll, igual que Ayuno.
-            Rectangle()
-                .fill(.orbita(.background))
-                .frame(height: FastingMetrics.overscroll)
-                .offset(y: FastingMetrics.overscroll)
-                .accessibilityHidden(true)
-        }
+        .floorOverscroll()
     }
 }
 

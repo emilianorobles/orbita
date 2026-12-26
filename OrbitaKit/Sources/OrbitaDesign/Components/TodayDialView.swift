@@ -3,12 +3,28 @@ import SwiftUI
 // `widgetAccentable` vive en WidgetKit [Docs Apple]; fuera de un widget no hace nada.
 import WidgetKit
 
+/// Cómo se dibuja `TodayDialView` según dónde va.
+public enum TodayDialStyle: Sendable, Equatable {
+    /// Hoy: marcas, números y aro de 22 pt.
+    case full
+    /// Hoy en un día de descanso (D-082): una órbita punteada del mismo
+    /// tamaño, sin arco, marcas ni ventana. El sol no cambia de lugar.
+    case rest
+    /// Widgets: solo el aro, de 14 pt.
+    case compact(glows: Bool)
+    /// Live Activity e isla dinámica (D-076): solo el aro, con grosor en
+    /// proporción al tamaño (`ArcMetrics.miniThicknessRatio`), porque va
+    /// de 22 a 48 pt y un aro fijo de 14 pt taparía el hueco.
+    case mini(glows: Bool)
+}
+
 /// Dial de Hoy (brief I.3): solo se ve, no se arrastra.
 ///
 /// - Ayunando: la parte recorrida del arco brilla con `glow.arc` y el resto
 ///   es una banda blanca (`pendingOpacity`, D-081).
 /// - Ventana: el ayuno completo y la línea ámbar se llena hasta el siguiente.
 /// - Horas extra: una estela dorada después de la meta (D-068).
+/// - Día de descanso (`.rest`): una órbita punteada y el sol, sin arco (D-082).
 /// - El sol marca la hora actual.
 /// - Va sobre el cielo, así que los colores son siempre los brillantes (`onSky`).
 ///
@@ -21,23 +37,14 @@ import WidgetKit
 /// opacidad. Lo hecho del ayuno, la ventana llena y el sol van en el grupo
 /// que iOS tiñe (`widgetAccentable` [Docs Apple]); lo pendiente, en el otro.
 public struct TodayDialView<Center: View>: View {
-    public enum Style: Sendable, Equatable {
-        /// Hoy: marcas, números y aro de 22 pt.
-        case full
-        /// Widgets: solo el aro, de 14 pt.
-        case compact(glows: Bool)
-        /// Live Activity e isla dinámica (D-076): solo el aro, con grosor en
-        /// proporción al tamaño (`ArcMetrics.miniThicknessRatio`), porque va
-        /// de 22 a 48 pt y un aro fijo de 14 pt taparía el hueco.
-        case mini(glows: Bool)
-    }
-
     private let dial: TodayDial
-    private let style: Style
+    private let style: TodayDialStyle
     private let center: Center
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.skyPhase) private var skyPhase
 
-    public init(dial: TodayDial, style: Style = .full, @ViewBuilder center: () -> Center) {
+    public init(dial: TodayDial, style: TodayDialStyle = .full, @ViewBuilder center: () -> Center) {
         self.dial = dial
         self.style = style
         self.center = center()
@@ -45,7 +52,7 @@ public struct TodayDialView<Center: View>: View {
 
     private func thickness(side: Double) -> Double {
         switch style {
-        case .full: ArcMetrics.thickness
+        case .full, .rest: ArcMetrics.thickness
         case .compact: ArcMetrics.compactThickness
         case .mini: side * ArcMetrics.miniThicknessRatio
         }
@@ -53,7 +60,10 @@ public struct TodayDialView<Center: View>: View {
 
     /// En el compacto la cifra usa casi todo el hueco: un widget es chico.
     private var centerRatio: Double {
-        style == .full ? DialMetrics.centerRatio : DialMetrics.compactCenterRatio
+        switch style {
+        case .full, .rest: DialMetrics.centerRatio
+        case .compact, .mini: DialMetrics.compactCenterRatio
+        }
     }
 
     /// En el mini el aro llega casi a la orilla: no hay espacio que perder.
@@ -64,7 +74,7 @@ public struct TodayDialView<Center: View>: View {
 
     private var glows: Bool {
         switch style {
-        case .full: true
+        case .full, .rest: true
         case .compact(let glows), .mini(let glows): glows
         }
     }
@@ -75,18 +85,23 @@ public struct TodayDialView<Center: View>: View {
             let thickness = thickness(side: side)
             let radius = side / 2 - thickness / 2 - edgeInset
             ZStack {
-                if style == .full {
+                switch style {
+                case .full:
                     DialFace(radius: radius)
-                } else {
+                case .rest:
+                    orbit(radius: radius)
+                case .compact, .mini:
                     Circle()
                         .stroke(.white.opacity(DialMetrics.trackOpacity), lineWidth: thickness)
                         .frame(width: radius * 2, height: radius * 2)
                         .accessibilityHidden(true)
                 }
                 Group {
-                    window(radius: radius, thickness: thickness)
-                    fast(radius: radius, thickness: thickness)
-                    extra(radius: radius, thickness: thickness)
+                    if style != .rest {
+                        window(radius: radius, thickness: thickness)
+                        fast(radius: radius, thickness: thickness)
+                        extra(radius: radius, thickness: thickness)
+                    }
                     sun(radius: radius, thickness: thickness)
                 }
                 .accessibilityHidden(true)
@@ -100,6 +115,20 @@ public struct TodayDialView<Center: View>: View {
     }
 
     // MARK: - Capas
+
+    /// Día de descanso: puntos en el centro de donde iría el arco. Cada punto
+    /// es una raya de largo casi cero con puntas redondas, y la separación
+    /// sale de la circunferencia para que la vuelta cierre pareja.
+    private func orbit(radius: Double) -> some View {
+        let opacity = OnSky.secondaryOpacity(on: skyPhase, appearance: Appearance(colorScheme), increasedContrast: contrast == .increased)
+        return Circle()
+            .stroke(
+                .white.opacity(opacity),
+                style: StrokeStyle(lineWidth: DialMetrics.restDot, lineCap: .round, dash: DialMetrics.restDash(radius: radius))
+            )
+            .frame(width: radius * 2, height: radius * 2)
+            .accessibilityHidden(true)
+    }
 
     /// Corte recto: la línea termina justo donde empieza la punta del ayuno, y
     /// el sol tapa el extremo de lo que ya pasó (D-081).

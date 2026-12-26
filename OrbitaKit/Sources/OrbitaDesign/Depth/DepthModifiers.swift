@@ -36,6 +36,18 @@ extension View {
         )
     }
 
+    /// Suelo por debajo del panel: al llegar al final y rebotar, o bajo la
+    /// barra de pestañas, se ve suelo y no cielo. Va después de `floorPanel()`.
+    public func floorOverscroll() -> some View {
+        background(alignment: .bottom) {
+            Rectangle()
+                .fill(.orbita(.background))
+                .frame(height: OrbitaSpace.floorOverscroll)
+                .offset(y: OrbitaSpace.floorOverscroll)
+                .accessibilityHidden(true)
+        }
+    }
+
     /// `glass.control`: Liquid Glass `regular` e interactivo, solo para controles
     /// (D-019). Sobre el cielo se tiñe de índigo al 45 %. Con Reduce Transparency
     /// e Increase Contrast el sistema lo adapta solo [HIG Materials].
