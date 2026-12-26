@@ -103,7 +103,8 @@ struct AdjustmentRow: View {
 }
 
 /// "Qué pasa en tu cuerpo": los hitos del ayuno, con los que ya pasaste
-/// rellenos. Las horas son aproximadas y la tarjeta lo dice.
+/// rellenos y los que faltan con el círculo vacío, sin atenuar el texto
+/// (D-081). Las horas son aproximadas y la tarjeta lo dice.
 struct BodyTimelineCard: View {
     let milestones: [BodyMilestone]
     /// Inicio del ayuno, para decir a qué hora cae cada hito.
@@ -152,7 +153,6 @@ struct BodyTimelineCard: View {
                     .foregroundStyle(.orbita(.inkSecondary))
             }
             .padding(.bottom, isLast ? 0 : OrbitaSpace.m)
-            .opacity(milestone.isReached ? 1 : FastingCardMetrics.pendingOpacity)
             .accessibilityElement(children: .combine)
             .accessibilityHint(milestone.isReached ? Text("Ya llegaste") : Text("Todavía no llegas"))
         }
@@ -187,8 +187,6 @@ struct BodyTimelineCard: View {
 }
 
 enum FastingCardMetrics {
-    /// Un hito al que todavía no llegas.
-    static let pendingOpacity: Double = 0.6
     static let cardMoonInset: CGFloat = 7
 }
 

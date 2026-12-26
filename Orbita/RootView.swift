@@ -45,6 +45,9 @@ struct RootView: View {
                     .orbitaTransition(.reveal)
             }
         }
+        // Pestaña activa, cursor y selectores en índigo, no en el azul del
+        // sistema (D-081). Las hojas lo heredan.
+        .tint(.orbita(.fast))
         .task { await refresh() }
         #if DEBUG
         // Un estado de Pruebas puede quitar o poner el horario (#93).
