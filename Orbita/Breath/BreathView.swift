@@ -7,6 +7,10 @@ import SwiftUI
 /// llena al sostener (4 s) y mengua al exhalar (6 s); cada ciclo enciende una
 /// estrella. El temporizador cuenta 10 minutos, lo que suele durar un antojo.
 ///
+/// La luna es el ejercicio: nada la tapa ni la encoge (#98, D-083). Con letra
+/// normal todo cabe arriba de los botones; con letra de accesibilidad la luna
+/// y la fase van primero y lo demás queda debajo, con scroll.
+///
 /// La vibración la toca `BreathHapticPlayer` con Core Haptics. Si el iPhone
 /// no puede, quedan los toques de `breathInhale` y `breathExhale`.
 struct BreathView: View {
@@ -21,6 +25,7 @@ struct BreathView: View {
     @State private var confirmsBreak = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(HapticsPreference.key) private var hapticsEnabled = HapticsPreference.defaultValue
 
     /// Solo Debug: abre la pantalla al iniciar (ver `onAppear`).
@@ -62,6 +67,10 @@ struct BreathView: View {
             if let seconds = ProcessInfo.processInfo.environment[Self.demoKey].flatMap(Double.init) {
                 startedAt = .now.addingTimeInterval(-seconds)
             }
+            // El botón de Pruebas que la abre cerca del minuto 10 (#98).
+            if let seconds = ScenarioCenter.shared.takeBreathStart() {
+                startedAt = .now.addingTimeInterval(-seconds)
+            }
             #endif
             if hapticsEnabled { player.prepare() }
             usesPlayer = player.isAvailable
@@ -89,29 +98,63 @@ struct BreathView: View {
     private func content(elapsed: TimeInterval, isDone: Bool, state: TodayState?, now: Date) -> some View {
         let breath = BreathCycle.phase(at: elapsed)
         let cycles = BreathCycle.completedCycles(at: elapsed)
+        let sky = SkyPhase.fasting(progress: state?.dial?.fastProgress ?? 0)
         ZStack {
-            SkyView(phase: .fasting(progress: state?.dial?.fastProgress ?? 0))
+            SkyView(phase: sky)
                 .ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: OrbitaSpace.l) {
-                    header
-                    MoonSphere(angle: isDone || reduceMotion ? MoonSphere.full : MoonSphere.angle(for: breath))
-                        .frame(maxWidth: BreathMetrics.moonWidth)
-                        .padding(.vertical, OrbitaSpace.m)
-                    phaseLabel(isDone ? nil : breath.phase)
-                    stars(cycles)
-                    timer(elapsed: elapsed, isDone: isDone)
-                    if let state { FastLine(state: state, now: now) }
+            // En columna y no con `safeAreaBar`, que deja el contenido pasar por
+            // detrás de los botones: así nunca se enciman (#98, D-083).
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: OrbitaSpace.l) {
+                        if !isLargeText { header(isDone: isDone) }
+                        MoonSphere(angle: isDone || reduceMotion ? MoonSphere.full : MoonSphere.angle(for: breath))
+                            .frame(maxWidth: BreathMetrics.moonWidth)
+                            .padding(.vertical, OrbitaSpace.m)
+                        phaseLabel(isDone ? nil : breath.phase)
+                        if isLargeText {
+                            // Con letra grande el aviso no cabe en la barra sin tapar la luna.
+                            if tookWater { waterNote }
+                            timer(elapsed: elapsed, isDone: isDone)
+                            header(isDone: isDone)
+                            stars(cycles)
+                        } else {
+                            stars(cycles)
+                            timer(elapsed: elapsed, isDone: isDone)
+                        }
+                        if let state { FastLine(state: state, now: now) }
+                        if isLargeText { breakButton(state: state) }
+                    }
+                    .padding(.horizontal, OrbitaSpace.marginWide)
+                    .padding(.bottom, OrbitaSpace.l)
+                    // Sin esto el scroll mide lo que el texto y recorta el
+                    // resplandor de la luna a los lados.
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, OrbitaSpace.marginWide)
-                .padding(.bottom, OrbitaSpace.l)
+                .scrollBounceBehavior(.basedOnSize)
+                .mask { fadingEdge }
+                actions(state: state)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .safeAreaBar(edge: .bottom) { actions(state: state, now: now) }
         }
+        .skyPhase(sky)
     }
 
-    private var header: some View {
+    private var isLargeText: Bool { typeSize.isAccessibilitySize }
+
+    /// Lo que se desplaza se desvanece antes de los botones, sin cortar letras
+    /// a la mitad. Mide lo mismo que el margen de abajo del contenido.
+    private var fadingEdge: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: OrbitaSpace.l)
+        }
+        .ignoresSafeArea(edges: .top)
+    }
+
+    /// El renglón de abajo del título cambia al pasar los 10 minutos, en el
+    /// mismo lugar: la pantalla no crece ni se mueve.
+    private func header(isDone: Bool) -> some View {
         VStack(spacing: OrbitaSpace.s) {
             Text("Momento difícil")
                 .orbitaText(.eyebrow)
@@ -120,12 +163,20 @@ struct BreathView: View {
                 .orbitaText(.title)
                 .onSkyPrimary()
                 .accessibilityAddTraits(.isHeader)
-            Text("Un antojo tiene fases como la luna: crece, llega a su punto y mengua en unos 10 minutos. Llena la luna al inhalar y déjala menguar al exhalar.")
-                .orbitaText(.body)
-                .onSkySecondary()
+            Group {
+                if isDone {
+                    Text("El antojo suele haber menguado. ¿Cómo vas?")
+                } else {
+                    Text("Un antojo suele menguar en unos 10 minutos.")
+                }
+            }
+            .orbitaText(.body)
+            .onSkySecondary()
+            .transition(.opacity)
+            .orbitaAnimation(.reveal, value: isDone)
         }
         .multilineTextAlignment(.center)
-        .padding(.top, OrbitaSpace.l)
+        .padding(.top, isLargeText ? 0 : OrbitaSpace.l)
     }
 
     private func phaseLabel(_ phase: BreathCycle.Phase?) -> some View {
@@ -137,7 +188,8 @@ struct BreathView: View {
             case nil: Text("Pasaron 10 minutos")
             }
         }
-        .font(.title2.weight(.semibold))
+        .orbitaText(.title)
+        .multilineTextAlignment(.center)
         .onSkyPrimary()
         // VoiceOver lo lee al pasar, sin anunciar cada cambio de fase.
         .accessibilityAddTraits(.updatesFrequently)
@@ -156,6 +208,7 @@ struct BreathView: View {
             Text("\(cycles) lunas completas")
                 .orbitaText(.footnote)
                 .monospacedDigit()
+                .multilineTextAlignment(.center)
                 .onSkySecondary()
         }
         .accessibilityElement(children: .combine)
@@ -165,79 +218,87 @@ struct BreathView: View {
         let remaining = Self.duration - elapsed
         return VStack(spacing: OrbitaSpace.s) {
             Text(verbatim: Self.clock(remaining))
-                .orbitaText(.display)
+                .orbitaText(.title)
+                .monospacedDigit()
                 .orbitaNumeric(value: remaining.rounded(.up))
                 .onSkyPrimary()
             MinuteBar(progress: elapsed / Self.duration, minutes: Int(Self.duration / 60))
                 .frame(maxWidth: BreathMetrics.moonWidth)
-            if isDone {
-                Text("El antojo suele haber menguado. ¿Cómo vas?")
-                    .orbitaText(.footnote)
-                    .multilineTextAlignment(.center)
-                    .onSkySecondary()
-            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Tiempo"))
         .accessibilityValue(isDone ? Text("Pasaron 10 minutos") : Text("Faltan \(DialFormat.duration(minutes: Int((remaining / 60).rounded(.up))))"))
     }
 
-    @ViewBuilder
-    private func actions(state: TodayState?, now: Date) -> some View {
-        VStack(spacing: OrbitaSpace.s) {
-            if tookWater {
-                Text("Bien. Un vaso de agua ayuda a que el antojo pase.")
-                    .orbitaText(.footnote)
-                    .multilineTextAlignment(.center)
-                    .onSkySecondary()
-                    .orbitaTransition(.reveal)
-            }
-            HStack(spacing: OrbitaSpace.m) {
+    private var waterNote: some View {
+        Text("Bien. Un vaso de agua ayuda a que el antojo pase.")
+            .orbitaText(.footnote)
+            .multilineTextAlignment(.center)
+            .onSkySecondary()
+            .orbitaTransition(.reveal)
+    }
+
+    /// La barra de abajo. Con letra de accesibilidad solo lleva los dos
+    /// botones, uno sobre otro para que su texto no se corte.
+    private func actions(state: TodayState?) -> some View {
+        let layout = isLargeText
+            ? AnyLayout(VStackLayout(spacing: OrbitaSpace.s))
+            : AnyLayout(HStackLayout(spacing: OrbitaSpace.m))
+        return VStack(spacing: OrbitaSpace.s) {
+            if tookWater, !isLargeText { waterNote }
+            layout {
                 SkyActionButton(icon: "drop.fill", title: Text("Tomar agua")) {
                     withOrbitaAnimation(.reveal, reduceMotion: reduceMotion) { tookWater = true }
                 }
                 .orbitaHaptic(.logged, trigger: tookWater)
                 SkyActionButton(icon: "checkmark", title: Text("Ya pasó"), action: onClose)
             }
-            if Self.fastKey(state) != nil {
-                Button {
-                    confirmsBreak = true
-                } label: {
-                    Text("Romper el ayuno ahora")
-                        .orbitaText(.bodyEmphasized)
-                        .underline()
-                        .foregroundStyle(.white)
-                        .frame(minHeight: OrbitaSpace.minControl)
-                }
-                .buttonStyle(.plain)
-                .shadowOnSky()
-                // En el botón: así la burbuja sale junto a él y no al centro.
-                .confirmationDialog(Text("¿Romper el ayuno ahora?"), isPresented: $confirmsBreak, titleVisibility: .visible) {
-                    if let key = Self.fastKey(state) {
-                        Button {
-                            Task {
-                                await model.endFast(key)
-                                onClose()
-                            }
-                        } label: {
-                            Text("Romper el ayuno")
-                        }
-                    }
-                    // Sin `role: .cancel`: en la burbuja el sistema esconde el
-                    // botón de cancelar, y aquí queremos que se vea.
-                    Button {
-                        confirmsBreak = false
-                    } label: {
-                        Text("Seguir respirando")
-                    }
-                } message: {
-                    Text("Está bien. Lo que ayunaste cuenta y nada resta puntos.")
-                }
-            }
+            if !isLargeText { breakButton(state: state) }
         }
         .padding(.horizontal, OrbitaSpace.marginWide)
         .padding(.vertical, OrbitaSpace.m)
         .disabled(model.isWorking)
+    }
+
+    @ViewBuilder
+    private func breakButton(state: TodayState?) -> some View {
+        if Self.fastKey(state) != nil {
+            Button {
+                confirmsBreak = true
+            } label: {
+                Text("Romper el ayuno ahora")
+                    .orbitaText(.bodyEmphasized)
+                    .underline()
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.white)
+                    .frame(minHeight: OrbitaSpace.minControl)
+            }
+            .buttonStyle(.plain)
+            .shadowOnSky()
+            // En el botón: así la burbuja sale junto a él y no al centro.
+            .confirmationDialog(Text("¿Romper el ayuno ahora?"), isPresented: $confirmsBreak, titleVisibility: .visible) {
+                if let key = Self.fastKey(state) {
+                    Button {
+                        Task {
+                            await model.endFast(key)
+                            onClose()
+                        }
+                    } label: {
+                        Text("Romper el ayuno")
+                    }
+                }
+                // Sin `role: .cancel`: en la burbuja el sistema esconde el
+                // botón de cancelar, y aquí queremos que se vea.
+                Button {
+                    confirmsBreak = false
+                } label: {
+                    Text("Seguir respirando")
+                }
+            } message: {
+                Text("Está bien. Lo que ayunaste cuenta y nada resta puntos.")
+            }
+            .disabled(model.isWorking)
+        }
     }
 
     // MARK: - Reglas

@@ -950,7 +950,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The craving has usually waned by now. How are you doing?"
+            "value" : "The craving has usually waned. How's it going?"
           }
         },
         "es" : {
@@ -3488,19 +3488,19 @@
         }
       }
     },
-    "Un antojo tiene fases como la luna: crece, llega a su punto y mengua en unos 10 minutos. Llena la luna al inhalar y déjala menguar al exhalar." : {
+    "Un antojo suele menguar en unos 10 minutos." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A craving has phases like the moon: it grows, peaks and wanes in about 10 minutes. Fill the moon as you breathe in and let it wane as you breathe out."
+            "value" : "A craving usually wanes in about 10 minutes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un antojo tiene fases como la luna: crece, llega a su punto y mengua en unos 10 minutos. Llena la luna al inhalar y déjala menguar al exhalar."
+            "value" : "Un antojo suele menguar en unos 10 minutos."
           }
         }
       }
