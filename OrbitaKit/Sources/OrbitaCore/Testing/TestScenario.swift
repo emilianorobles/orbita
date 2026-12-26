@@ -18,6 +18,8 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
     case justStarted
     /// 8 de 16 h.
     case fasting
+    /// Llega al hito de las 12 h en 2 min; después ya no queda otro antes de la meta.
+    case milestoneSoon
     /// Faltan 25 min para la meta.
     case lastHour
     /// La ventana abre en 2 min.
@@ -124,6 +126,7 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
         case .fastSoon: return starting(in: 3)
         case .justStarted: return starting(in: -2)
         case .fasting: return starting(in: -8 * 60)
+        case .milestoneSoon: return starting(in: -12 * 60 + 3)
         case .lastHour: return ending(in: 25)
         case .windowSoon: return ending(in: 3)
         case .goal: return ending(in: -10)

@@ -23,7 +23,7 @@ struct TestScenarioTests {
 
     /// Hora de inicio de cada estado a las 15:00:30.
     static let expectedStarts: [TestScenario: String] = [
-        .fastSoon: "15:03", .justStarted: "14:58", .fasting: "07:00",
+        .fastSoon: "15:03", .justStarted: "14:58", .fasting: "07:00", .milestoneSoon: "03:03",
         .lastHour: "23:25", .windowSoon: "23:03", .goal: "22:50", .extra: "21:20",
         .rest: "13:00", .window: "19:00", .monthAway: "19:00", .first: "21:00",
         .lastCallAlert: "15:33", .windowSoonAlert: "23:33",

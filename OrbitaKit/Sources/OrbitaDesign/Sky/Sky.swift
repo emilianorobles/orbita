@@ -33,6 +33,10 @@ public enum SkyPalette {
         phase.isDay || appearance == .light ? 0.64 : 0.5
     }
 
+    /// Cuánto se estira el cielo hacia abajo para sacar el horizonte de la
+    /// pantalla: con la fila de en medio al 64 %, 1.6 la deja justo en el borde.
+    public static let loweredHorizonScale: Double = 1.6
+
     struct FastingRows {
         let top: [RGB]
         let middle: [RGB]

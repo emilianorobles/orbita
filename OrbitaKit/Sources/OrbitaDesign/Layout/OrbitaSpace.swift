@@ -4,6 +4,8 @@ import CoreGraphics
 public enum OrbitaSpace {
     /// Esquinas superiores del panel "suelo" que sube sobre el cielo.
     public static let floorRadius: CGFloat = 34
+    /// Cuánto suelo hay debajo del panel para el rebote del scroll.
+    public static let floorOverscroll: CGFloat = 1000
     /// Radio de tarjetas.
     public static let cardRadius: CGFloat = 22
     /// Relleno interior de tarjetas.

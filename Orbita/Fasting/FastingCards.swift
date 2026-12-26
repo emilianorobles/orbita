@@ -40,34 +40,48 @@ struct CardRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: OrbitaSpace.m) {
-                Image(systemName: icon)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.orbita(.ink))
-                    .frame(width: FastingMetrics.iconTile, height: FastingMetrics.iconTile)
-                    .background(.orbita(.surfaceRaised), in: RoundedRectangle(cornerRadius: FastingMetrics.iconRadius, style: .continuous))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: OrbitaSpace.xxs) {
-                    title
-                        .orbitaText(.bodyEmphasized)
-                        .foregroundStyle(.orbita(.ink))
-                    if let detail {
-                        detail
-                            .orbitaText(.footnote)
-                            .foregroundStyle(.orbita(.inkSecondary))
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.orbita(.inkSecondary))
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: OrbitaSpace.minControl)
-            .contentShape(Rectangle())
+            CardRowLabel(icon: icon, title: title, detail: detail)
         }
         .buttonStyle(.orbitaPress)
+    }
+}
+
+/// Lo que se ve en una fila que se toca. Aparte de `CardRow` para cuando el
+/// botón es la tarjeta completa (Hoy).
+struct CardRowLabel: View {
+    let icon: String
+    let title: Text
+    let detail: Text?
+
+    var body: some View {
+        HStack(spacing: OrbitaSpace.m) {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.orbita(.ink))
+                .frame(width: FastingMetrics.iconTile, height: FastingMetrics.iconTile)
+                .background(.orbita(.surfaceRaised), in: RoundedRectangle(cornerRadius: FastingMetrics.iconRadius, style: .continuous))
+                // El cuadro no crece: un ícono más grande se saldría.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: OrbitaSpace.xxs) {
+                title
+                    .orbitaText(.bodyEmphasized)
+                    .foregroundStyle(.orbita(.ink))
+                if let detail {
+                    detail
+                        .orbitaText(.footnote)
+                        .foregroundStyle(.orbita(.inkSecondary))
+                }
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.orbita(.inkSecondary))
+                .accessibilityHidden(true)
+        }
+        .frame(minHeight: OrbitaSpace.minControl)
+        .contentShape(Rectangle())
     }
 }
 

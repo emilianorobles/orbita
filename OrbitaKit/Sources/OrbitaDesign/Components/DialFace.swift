@@ -5,14 +5,18 @@ import SwiftUI
 /// números cada 3 h y el aro vacío (brief I.3). Solo se ve.
 struct DialFace: View {
     let radius: Double
+    /// Opacidad de marcas y números, para cuando aparecen con animación.
+    var marks: Double = 1
+    /// `false` mientras el aro lo dibujan los puntos del descanso (`DialMorph`).
+    var showsTrack = true
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.skyPhase) private var skyPhase
 
     var body: some View {
         ZStack {
-            ticks
-            track
+            ticks.opacity(marks)
+            if showsTrack { track }
         }
     }
 

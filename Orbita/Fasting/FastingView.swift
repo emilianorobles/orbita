@@ -181,15 +181,7 @@ struct FastingView: View {
         // cielo debajo cuando hay pocas tarjetas.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .floorPanel()
-        // El suelo sigue por debajo del panel: al llegar al final y rebotar,
-        // o bajo la barra de pestañas, se ve suelo y no cielo.
-        .background(alignment: .bottom) {
-            Rectangle()
-                .fill(.orbita(.background))
-                .frame(height: FastingMetrics.overscroll)
-                .offset(y: FastingMetrics.overscroll)
-                .accessibilityHidden(true)
-        }
+        .floorOverscroll()
     }
 
     #if DEBUG
@@ -475,8 +467,6 @@ private struct HourBar: View {
 
 /// Medidas de la pestaña Ayuno que no son tokens generales.
 enum FastingMetrics {
-    /// Cuánto suelo hay debajo del panel para el rebote del scroll.
-    static let overscroll: CGFloat = 1000
     /// Alto de la barra de avance.
     static let bar: CGFloat = 10
     /// Marcas de cada hora sobre la barra.

@@ -94,13 +94,7 @@ struct FastDetailView: View {
         .padding(.bottom, OrbitaSpace.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .floorPanel()
-        .background(alignment: .bottom) {
-            Rectangle()
-                .fill(.orbita(.background))
-                .frame(height: FastingMetrics.overscroll)
-                .offset(y: FastingMetrics.overscroll)
-                .accessibilityHidden(true)
-        }
+        .floorOverscroll()
         .disabled(model.isWorking)
     }
 
