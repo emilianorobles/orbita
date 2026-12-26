@@ -7,6 +7,9 @@ public enum OrbitaTextStyle: Sendable, CaseIterable {
     case display
     /// Título de pantalla sobre el cielo: Title 2 semibold.
     case title
+    /// La palabra protagonista de una pantalla inmersiva ("Inhala"): Large
+    /// Title semibold (D-083).
+    case phase
     /// Etiqueta en versalitas: Caption 2 semibold, MAYÚSCULAS, tracking 1.5.
     case eyebrow
     /// Texto de tarjetas: Subheadline.
@@ -49,6 +52,8 @@ struct OrbitaTextModifier: ViewModifier {
                 .minimumScaleFactor(0.5)
         case .title:
             content.font(.title2.weight(.semibold))
+        case .phase:
+            content.font(.largeTitle.weight(.semibold))
         case .eyebrow:
             content
                 .font(.caption2.weight(.semibold))
