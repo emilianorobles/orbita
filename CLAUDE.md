@@ -19,8 +19,8 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 
 ## Entorno
 
-- MacBook M1 Pro, **Xcode 27.2**. iPhone 17 con iOS 27.2. Apple Watch Ultra 1 con watchOS 26.6.
-- Mínimos: **iOS 27.2** y **watchOS 26.0** (el watch no puede pasar de 26.6).
+- MacBook M1 Pro, **Xcode 27.3**. iPhone 17 con iOS 27.3. Apple Watch Ultra 1 con watchOS 26.6.
+- Mínimos: **iOS 27.2** y **watchOS 26.0** (el watch no puede pasar de 26.6). CI compila con Xcode 27.2, así que el código no usa APIs más nuevas.
 - Firma directa con Xcode y **Apple ID gratuito (Personal Team)**: el certificado caduca cada 7 días y se reinstala desde Xcode. Sin push remoto, sin CloudKit. Todo lo que dependa de un entitlement se valida primero en un spike (M0).
 - Capturas del simulador: tras cambiar la apariencia con `xcrun simctl ui <sim> appearance dark|light`, haz una apertura de calentamiento y espera unos 5 s antes de `xcrun simctl io <sim> screenshot`; si no, sale negra.
 
@@ -45,9 +45,10 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 
 ## Pruebas (detalle en PLAN §13)
 
-- **`scripts/test.sh`** prueba todo con una sola orden y se detiene en el primer paso que falle: (1) `OrbitaCore` solo importa Foundation, (2) sin rayas largas, (3) `swift test` del paquete, (4) compila los esquemas `Orbita` y `OrbitaWatch` (los 4 targets) en simuladores genéricos. Unos 30 s con caché.
-- **`scripts/test.sh --paquete`** omite el paso 4. Es lo que corre CI.
+- **`scripts/test.sh`** prueba todo con una sola orden y se detiene en el primer paso que falle: (1) `OrbitaCore` solo importa Foundation, (2) sin rayas largas, (3) sin `DiscreteFormatStyle` propio (rompe los widgets, D-080), (4) `swift test` del paquete, (5) compila los esquemas `Orbita` y `OrbitaWatch` (los 4 targets) en simuladores genéricos. Unos 30 s con caché.
+- **`scripts/test.sh --paquete`** omite el paso 5. Es lo que corre CI.
 - **CI** (`.github/workflows/pruebas.yml`, D-054): en cada PR a `main`, imagen `xcode-27`, solo `--paquete`, máximo 10 min, un push nuevo cancela la corrida anterior. Compilar los targets se queda en la Mac por costo.
+- **Pestaña Pruebas** (Debug, D-079): un botón pone la app, los widgets, los controles, la Live Activity y los avisos en un estado. En el simulador, `ORBITA_SCENARIO=<estado>` (los nombres de `TestScenario`) hace lo mismo al abrir.
 - Si `OrbitaCore` necesita otro import, no se relaja la regla: el código va en otra librería.
 
 ## Tablero y GitHub
@@ -56,7 +57,7 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 - Columnas (campo **Status**): **Backlog** (sin preparar) · **Ready** (dependencias resueltas) · **In Progress** (con rama) · **In Review** (PR abierto o pendiente de probar en device) · **Done** (mergeado y verificado).
 - Campos de fecha: **Start date** y **End date**. El Roadmap los usa y agrupa por milestone.
 - **Workflows automáticos del Project:** un item agregado entra a **Backlog**; un PR ligado a un issue lo pasa a **In Review**; un PR mergeado o un issue cerrado lo pasa a **Done**. Como `Closes #N` cierra el issue al mergear, **no se mergea un PR hasta que el usuario confirme la prueba en device**.
-- Un **milestone por hito** (M0 a M8). Labels de tipo (`feature`, `bug`, `design`, `tech-debt`, `research`) y de área (`core`, `watch`, `live-activity`, `widgets`, `healthkit`, `gamification`, `nutrition`, `exercise`, `body-metrics`).
+- Un **milestone por hito** (M0 a M8, más **M2.5 · Revisión de diseño**: #93, #91 y #92, entre M2 y M3). Labels de tipo (`feature`, `bug`, `design`, `tech-debt`, `research`) y de área (`core`, `watch`, `live-activity`, `widgets`, `healthkit`, `gamification`, `nutrition`, `exercise`, `body-metrics`).
 
 Comandos útiles:
 
@@ -88,7 +89,7 @@ IDs de las opciones de Status: Backlog `4b585497` · Ready `2c20715c` · In Prog
 - **Una rama por issue:** `issue-<N>-<slug-corto>` desde `main` actualizado. Mueve la tarjeta a **In Progress** y pon su **Start date** si no la tiene.
 - **Commits chicos** con mensaje en español que diga qué y por qué. Sin atribución a IA.
 - Compila (BUILD SUCCEEDED) y corre `scripts/test.sh` antes de cada PR.
-- **PR** con `Closes #N`, resumen del cambio, decisiones tomadas y la **lista numerada de pruebas manuales**. Al ligarse al issue, la tarjeta pasa sola a **In Review** (si no, muévela). El usuario mergea, o pide que mergees, después de probar en device.
+- **PR** con `Closes #N`, resumen del cambio, decisiones tomadas y la **lista numerada de pruebas manuales**. Cada paso dice **qué botón de la pestaña Pruebas usar**, y el PR agrega a `TestScenario` los estados que le hagan falta (D-079). Al ligarse al issue, la tarjeta pasa sola a **In Review** (si no, muévela). El usuario mergea, o pide que mergees, después de probar en device.
 - Si una API no está verificada, márcala y dilo; si una decisión cambia, regístrala.
 - **No avances a otro issue** sin confirmación del usuario.
 
@@ -105,4 +106,5 @@ IDs de las opciones de Status: Backlog `4b585497` · Ready `2c20715c` · In Prog
 - Fase 5 (repo, tablero, milestones, labels, 63 issues y este archivo) completa el 2026-11-11.
 - M0 · Fundaciones y spikes (#1 a #13) completo el 2026-11-14.
 - M1 · Ayuno núcleo (#12 a #21) completo el 2026-11-21.
-- En curso: **M2 · Superficies del ayuno** (StatePublisher #22, luego widgets #23, Live Activity #24 e intents #25). El avance al día vive en el tablero; aquí solo se anotan los hitos.
+- M2 · Superficies del ayuno (#22 a #26) completo el 2026-12-25.
+- En curso: **M2.5 · Revisión de diseño** (estados de prueba #93, luego diseño #91 y ausencias #92); después, M3. El avance al día vive en el tablero; aquí solo se anotan los hitos.

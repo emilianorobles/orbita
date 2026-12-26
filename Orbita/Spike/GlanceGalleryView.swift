@@ -1,13 +1,14 @@
 #if DEBUG
 import OrbitaCore
+import OrbitaData
 import OrbitaDesign
 import SwiftUI
 
 /// Solo Debug: los cuatro tamaños del widget del ayuno (#23) en cada estado
-/// de Hoy, con los demos de `TodayDemo`, para revisarlos en el simulador sin
-/// agregarlos a la pantalla de inicio. `ORBITA_TAB=widgets` abre esta pestaña
-/// y `ORBITA_GLANCE=<estado>` deja solo ese estado (los de `TodayDemo`, `app`
-/// o `live` para la Live Activity, #24).
+/// de Hoy, con los estados de Pruebas (#93) armados en una base en memoria,
+/// para revisarlos juntos sin tocar tus datos. `ORBITA_TAB=widgets` abre esta
+/// pestaña y `ORBITA_GLANCE=<estado>` deja solo ese estado (los nombres de
+/// `TestScenario`, `app` o `live` para la Live Activity, #24).
 /// Los modos teñido y "vibrant" solo se ven en un widget de verdad.
 /// Herramienta de desarrollo: textos con `verbatim`, sin traducir.
 struct GlanceGalleryView: View {
@@ -21,19 +22,17 @@ struct GlanceGalleryView: View {
         static let margin: CGFloat = 16
     }
 
-    private static let states: [(name: String, title: String)] = [
-        ("fasting", "Ayunando"), ("lastHour", "Última hora"), ("extra", "Horas extra"), ("goal", "Ayuno cumplido"),
-        ("window", "Ventana"), ("first", "Primer ayuno"), ("rest", "Hoy no ayuno"), ("none", "Sin horario"),
-    ]
+    private static let states: [TestScenario] = [.fasting, .lastHour, .extra, .goal, .window, .first, .rest, .none]
 
     private let only = ProcessInfo.processInfo.environment["ORBITA_GLANCE"]
+    @State private var glances: [TestScenario: FastGlance] = [:]
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: OrbitaSpace.xl) {
-                    ForEach(Self.states.filter { only == nil || only == $0.name }, id: \.name) { state in
-                        if let glance = glance(state.name) {
+                    ForEach(Self.states.filter { only == nil || only == $0.rawValue }) { state in
+                        if let glance = glances[state] {
                             section(state.title, glance)
                         }
                     }
@@ -44,23 +43,21 @@ struct GlanceGalleryView: View {
                     if only == nil || only == "live" {
                         LiveActivityGallery()
                     }
-                    // Para comparar: la cuenta con todo del mismo tamaño.
-                    if let only, only != "live", let glance = glance(only) {
-                        section("\(only) · segundos del mismo tamaño", glance)
-                            .environment(\.glanceSeconds, nil)
-                    }
                 }
                 .padding(OrbitaSpace.margin)
             }
             .background(Color.black.opacity(0.92))
             .navigationTitle(Text(verbatim: "Widgets"))
         }
+        .task { await load() }
     }
 
-    private func glance(_ name: String) -> FastGlance? {
-        let now = Date.now
-        guard let timeline = TodayDemo.timeline(for: name, now: now) else { return nil }
-        return FastGlance(state: TodayState.make(timeline: timeline, now: now), at: now)
+    private func load() async {
+        for state in Self.states {
+            let now = Moment.current()
+            guard let timeline = await ScenarioCenter.preview(state, now: now) else { continue }
+            glances[state] = FastGlance(state: TodayState.make(timeline: timeline, now: now.date), at: now.date)
+        }
     }
 
     private func section(_ title: String, _ glance: FastGlance) -> some View {

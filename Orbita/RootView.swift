@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var forcedStep = ProcessInfo.processInfo.environment[onboardingKey]
         .flatMap(Int.init)
         .flatMap(OnboardingView.Step.init(rawValue:))
+    /// Pruebas (#93) en una hoja: en el onboarding no hay pestañas.
+    @State private var showsScenarios = false
     #endif
 
     var body: some View {
@@ -33,18 +35,42 @@ struct RootView: View {
                     withOrbitaAnimation(.reveal, reduceMotion: reduceMotion) { hasSchedule = true }
                 }
                 .orbitaTransition(.reveal)
+                #if DEBUG
+                .overlay(alignment: .topTrailing) {
+                    if forcedStep == nil { scenariosButton }
+                }
+                #endif
             case true?:
                 MainView()
                     .orbitaTransition(.reveal)
             }
         }
         .task { await refresh() }
-        // Al volver a la app se revisa otra vez: en Debug, si borraste la base
-        // en la pestaña Datos, aparece el onboarding.
+        #if DEBUG
+        // Un estado de Pruebas puede quitar o poner el horario (#93).
+        .onChange(of: ScenarioCenter.shared.revision) { Task { await refresh() } }
+        .sheet(isPresented: $showsScenarios) {
+            ScenariosView { showsScenarios = false }
+        }
+        #endif
+        // Al volver a la app se revisa otra vez.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await refresh() } }
         }
     }
+
+    #if DEBUG
+    private var scenariosButton: some View {
+        Button { showsScenarios = true } label: {
+            Label { Text(verbatim: "Pruebas") } icon: { Image(systemName: "wrench.and.screwdriver") }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(.white)
+                .padding(OrbitaSpace.m)
+        }
+        .glassControl(onSky: true)
+        .padding(.trailing, OrbitaSpace.margin)
+    }
+    #endif
 
     private var startStep: OnboardingView.Step {
         #if DEBUG
@@ -75,7 +101,7 @@ private struct MainView: View {
     private enum MainTab: Hashable {
         case today, fasting
         #if DEBUG
-        case tokens, motion, data, dial, widgets, spike, refresh, health, workouts, notifications
+        case scenarios, tokens, motion, data, dial, widgets, spike, refresh, health, workouts, notifications
         #endif
     }
 
@@ -86,15 +112,16 @@ private struct MainView: View {
 
     /// En el simulador, `ORBITA_TAB=fasting` abre la pestaña Ayuno,
     /// `ORBITA_TAB=live` la de la Live Activity, `ORBITA_SPIKE_S7_AUTORUN` la del S7,
-    /// `ORBITA_DATA_AUTORUN` la de Datos, `ORBITA_DIAL` la del dial y
-    /// `ORBITA_TAB=widgets` la galería de widgets.
+    /// `ORBITA_TAB=tests` la de Pruebas, `ORBITA_TAB=data` la de Datos,
+    /// `ORBITA_DIAL` la del dial y `ORBITA_TAB=widgets` la galería de widgets.
     private static var initialTab: MainTab {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
         if environment["ORBITA_TAB"] == "fasting" || SchedulesDemo.requested != nil || HistoryDemo.requested != nil { return .fasting }
         if environment["ORBITA_TAB"] == "live" { return .spike }
         if environment[NotificationSpikeView.autorunKey] != nil { return .notifications }
-        if environment[DataDebugView.autorunKey] != nil { return .data }
+        if environment["ORBITA_TAB"] == "tests" { return .scenarios }
+        if environment["ORBITA_TAB"] == "data" { return .data }
         if environment["ORBITA_DIAL"] != nil { return .dial }
         if environment["ORBITA_TAB"] == "widgets" { return .widgets }
         #endif
@@ -105,19 +132,34 @@ private struct MainView: View {
         TabView(selection: $tab) {
             Tab(value: MainTab.today) {
                 TodayView(model: model)
+                    #if DEBUG
+                    .id(ScenarioCenter.shared.revision)
+                    #endif
             } label: {
                 Label { Text("Hoy") } icon: { Image(systemName: "sun.and.horizon") }
             }
             Tab(value: MainTab.fasting) {
                 FastingView(model: model)
+                    #if DEBUG
+                    // Un estado nuevo empieza sin historial ni hojas abiertas del anterior.
+                    .id(ScenarioCenter.shared.revision)
+                    #endif
             } label: {
                 Label { Text("Ayuno") } icon: { Image(systemName: "timer") }
             }
             #if DEBUG
+            Tab(value: MainTab.scenarios) {
+                ScenariosView()
+            } label: {
+                Label { Text(verbatim: "Pruebas") } icon: { Image(systemName: "wrench.and.screwdriver") }
+            }
             toolTabs
             spikeTabs
             #endif
         }
+        #if DEBUG
+        .onChange(of: ScenarioCenter.shared.revision) { Task { await model.load() } }
+        #endif
         // El control "Ayuno" del Centro de Control (#26) abre esta pestaña.
         .onChange(of: AppNavigation.shared.pending, initial: true) { _, screen in
             guard let screen else { return }

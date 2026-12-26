@@ -447,6 +447,14 @@ Ves y ajustas el ayuno sin abrir la app.
   - **Intents implementados en #25 (D-077).**
   - **Controles implementados en #26 (D-078):** "Ayuno" (fase y hora fija del siguiente cambio; abre la pestaña Ayuno), "Terminar el ayuno" y "Mostrar el ayuno". `StatePublisher` los recarga en cada pasada porque un control no tiene línea de tiempo.
 
+### M2.5 · Revisión de diseño
+
+Lo que ya existe queda pulido y fácil de probar antes de construir encima. Hito agregado el 2026-12-25, en este orden:
+- Estados de prueba con un botón (#93): la pestaña Pruebas, solo en Debug.
+  - **Implementado en #93 (D-079).**
+- Revisión de diseño de las pantallas de M1 y M2 (#91).
+- Volver después de una ausencia (#92): qué pasa con los ayunos que nadie confirmó. Va antes de #27 porque con M3 darían XP y racha.
+
 ### M3 · Gamificación del ayuno
 
 Motivación diaria desde el primer pilar.
@@ -525,7 +533,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | `OrbitaSurface` | Swift Testing | `Codable`, versiones, tamaño del `ContentState` |
 | Schedulers | Programadores falsos | `reconcile` de Live Activity y notificaciones |
 | UI | Previews con fixtures de cada estado; pocas pruebas de UI (onboarding, ajuste del día) | Estados vacíos, error, datos reales |
-| Device | Checklist por historia | Live Activity, watch, háptica, movimiento |
+| Device | Checklist por historia, con los estados de la pestaña Pruebas (D-079) | Live Activity, watch, háptica, movimiento |
 
 **Reglas:** el reloj, el calendario y la zona horaria siempre se inyectan; ningún test depende de la hora real.
 

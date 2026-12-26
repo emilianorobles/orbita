@@ -26,6 +26,23 @@ nonisolated struct NotificationCenterScheduler: ReminderScheduling {
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
     }
 
+    #if DEBUG
+    /// Pestaña Pruebas (#93, D-079): quita los avisos de Órbita pendientes y
+    /// también los que ya llegaron, que `reconcile` deja a propósito en el
+    /// centro de notificaciones. No toca los del spike S7.
+    ///
+    /// Primero el permiso, como `reconcile`: sin él no hay avisos que quitar.
+    /// En un simulador recién encendido, sin permiso, se vio que
+    /// `pendingNotificationRequests()` no regresaba y la pasada quedaba
+    /// esperando; no se repitió después.
+    func removeAll() async {
+        guard await canSchedule() else { return }
+        await remove(identifiers: pendingIdentifiers().filter { $0.hasPrefix(Reminder.idPrefix) })
+        let delivered = await center.deliveredNotifications().map(\.request.identifier)
+        center.removeDeliveredNotifications(withIdentifiers: delivered.filter { $0.hasPrefix(Reminder.idPrefix) })
+    }
+    #endif
+
     /// El mismo identificador reemplaza al pendiente [Docs Apple:
     /// `UNNotificationRequest.init(identifier:content:trigger:)`].
     func add(_ reminder: Reminder) async throws {

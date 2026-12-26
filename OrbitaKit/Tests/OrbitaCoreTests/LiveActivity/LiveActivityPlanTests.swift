@@ -237,29 +237,17 @@ struct LiveActivityReconcileTests {
         #expect(decision.request.dropFirst().allSatisfy { $0.start != nil })
     }
 
-    @Test("Nunca más de 4 entre pendientes y activas, contando las de prueba")
+    @Test("Nunca más de 4 entre pendientes y activas, contando la que acaba de pasar")
     func capacity() {
-        let cues = cues(at: noon)
-        let rehearsal = LiveActivityPlan.Existing(
-            id: "r", cue: .init(kind: .fastEnds, date: noon.addingTimeInterval(300), fastStart: noon, fastEnd: noon.addingTimeInterval(300)),
-            state: .pending, isRehearsal: true
-        )
+        // 5 min después de empezar: la del inicio sigue en pantalla y ocupa un lugar.
+        let now = Fixture.date(2026, 11, 9, 20, 5)
+        let cues = cues(at: now)
+        #expect(cues.count == 5)
         let decision = LiveActivityPlan.reconcile(
-            cues: cues, existing: [rehearsal, existing(cues[0], .pending)], requested: [cues[0].key], now: noon, canRequest: true
+            cues: cues, existing: [existing(cues[0], .stale)], requested: [cues[0].key], now: now, canRequest: true
         )
         #expect(decision.end.isEmpty)
-        #expect(decision.request.map(\.cue) == [cues[1], cues[2]])
-    }
-
-    @Test("La de prueba se termina 15 min después de su cambio")
-    func rehearsalEnds() {
-        let rehearsal = LiveActivityPlan.Existing(
-            id: "r", cue: .init(kind: .fastEnds, date: noon, fastStart: noon.addingTimeInterval(-3600), fastEnd: noon),
-            state: .stale, isRehearsal: true
-        )
-        let now = noon.addingTimeInterval(16 * 60)
-        let decision = LiveActivityPlan.reconcile(cues: cues(at: now), existing: [rehearsal], requested: [], now: now, canRequest: false)
-        #expect(decision.end == ["r"])
+        #expect(decision.request.map(\.cue) == [cues[1], cues[2], cues[3]])
     }
 
     @Test("Si cambia lo que muestra: la pendiente se pide de nuevo y la activa se actualiza")
@@ -361,23 +349,22 @@ struct LiveActivityShowTests {
     @Test("Puede usar el lugar libre; con las 5 ocupadas no cabe")
     func room() {
         let cues = cues(at: noon)
-        let rehearsals = (0..<4).map { index in
-            LiveActivityPlan.Existing(
-                id: "r\(index)",
-                cue: .init(kind: .fastEnds, date: noon.addingTimeInterval(Double(300 + index)), fastStart: noon, fastEnd: noon.addingTimeInterval(300)),
-                state: .active, isRehearsal: true
+        // Otras que siguen en pantalla: su cambio pasó hace 5 min.
+        let others = (0..<5).map { index in
+            LiveActivityCue(
+                kind: .fastEnds, date: noon.addingTimeInterval(Double(index - 300)), fastStart: noon.addingTimeInterval(-3600), fastEnd: noon.addingTimeInterval(Double(index - 300))
             )
         }
-        let fits = LiveActivityPlan.reconcile(cues: cues, existing: rehearsals, requested: [], now: noon, canRequest: true, showNow: true)
+        func show(_ busy: [LiveActivityCue]) -> LiveActivityPlan.Decision {
+            LiveActivityPlan.reconcile(
+                cues: busy + cues, existing: busy.enumerated().map { existing($1, .active, id: "x\($0)") }, requested: [], now: noon, canRequest: true, showNow: true
+            )
+        }
+        let fits = show(Array(others.prefix(4)))
         #expect(fits.shown == .requested(cues[0]))
         #expect(fits.request.count == 1)
 
-        var full = rehearsals
-        full.append(.init(
-            id: "r4", cue: .init(kind: .fastEnds, date: noon.addingTimeInterval(310), fastStart: noon, fastEnd: noon.addingTimeInterval(310)),
-            state: .active, isRehearsal: true
-        ))
-        let noRoom = LiveActivityPlan.reconcile(cues: cues, existing: full, requested: [], now: noon, canRequest: true, showNow: true)
+        let noRoom = show(others)
         #expect(noRoom.shown == .noRoom)
         #expect(noRoom.request.isEmpty)
     }

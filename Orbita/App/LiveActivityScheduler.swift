@@ -44,8 +44,7 @@ nonisolated enum LiveActivityScheduler {
             LiveActivityPlan.Existing(
                 id: activity.id,
                 cue: LiveActivityCue(activity.attributes, activity.content.state),
-                state: state(activity.activityState),
-                isRehearsal: activity.attributes.isRehearsal
+                state: state(activity.activityState)
             )
         }
         var ledger = Ledger.load()
@@ -85,14 +84,34 @@ nonisolated enum LiveActivityScheduler {
         return outcome
     }
 
+    #if DEBUG
+    /// Pestaña Pruebas (#93, D-079): termina todas, también las programadas,
+    /// y olvida lo pedido, para que el estado nuevo empiece de cero.
+    ///
+    /// Espera a que el sistema las marque terminadas (2 s como mucho): si se
+    /// pone el mismo estado dos veces seguidas, la vieja tiene el mismo
+    /// cambio que la nueva y parecería que ya está pedida.
+    @concurrent
+    static func endAllAndForget() async {
+        for activity in Activity<FastActivityAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+        for _ in 0..<20 where Activity<FastActivityAttributes>.activities.contains(where: { state($0.activityState) != .ended }) {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        Ledger.save([])
+        Ledger.save([], Ledger.manualKey)
+    }
+    #endif
+
     // MARK: - Pedir
 
     /// Pide la actividad de `cue`. Con `start`, programada: aparece sola a esa
     /// hora aunque la app esté cerrada, con su aviso (iOS 26) [Docs Apple:
     /// `request(attributes:content:pushType:style:alertConfiguration:start:)`].
     /// Sin `start` (ya es hora), inmediata y sin aviso.
-    static func request(_ cue: LiveActivityCue, start: Date?, staleDate: Date, isRehearsal: Bool = false) throws {
-        let attributes = FastActivityAttributes(cue, isRehearsal: isRehearsal)
+    static func request(_ cue: LiveActivityCue, start: Date?, staleDate: Date) throws {
+        let attributes = FastActivityAttributes(cue)
         let content = ActivityContent(state: FastActivityContent(cue), staleDate: staleDate)
         if let start {
             _ = try Activity.request(

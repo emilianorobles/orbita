@@ -69,14 +69,11 @@ public enum LiveActivityPlan {
         public var id: String
         public var cue: LiveActivityCue
         public var state: State
-        /// Pedida desde Debug para probar: no corresponde a ningún cambio real.
-        public var isRehearsal: Bool
 
-        public init(id: String, cue: LiveActivityCue, state: State, isRehearsal: Bool = false) {
+        public init(id: String, cue: LiveActivityCue, state: State) {
             self.id = id
             self.cue = cue
             self.state = state
-            self.isRehearsal = isRehearsal
         }
     }
 
@@ -183,10 +180,6 @@ public enum LiveActivityPlan {
                 decision.end.append(activity.id)
                 continue
             }
-            if activity.isRehearsal {
-                slots += 1
-                continue
-            }
             // Ya no corresponde (un ajuste del día) o es un duplicado.
             guard let cue = wanted[key], !decision.kept.contains(key) else {
                 decision.end.append(activity.id)
@@ -212,7 +205,7 @@ public enum LiveActivityPlan {
         if showNow {
             if let target = cues.first(where: { $0.date > now }) {
                 let key = target.key
-                let live = existing.filter { $0.cue.key == key && $0.state != .ended && !$0.isRehearsal && !decision.end.contains($0.id) }
+                let live = existing.filter { $0.cue.key == key && $0.state != .ended && !decision.end.contains($0.id) }
                 if decision.kept.contains(key), live.contains(where: { $0.state == .active || $0.state == .stale }) {
                     decision.shown = .alreadyShowing(target)
                 } else {

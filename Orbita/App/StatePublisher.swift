@@ -21,15 +21,23 @@ enum StatePublisher {
         var canRequestActivities = false
         /// "Mostrar la Live Activity" (#25, D-077).
         var showActivity = false
+        #if DEBUG
+        /// Pestaña Pruebas (#93, D-079): antes de publicar, limpia y arma este estado.
+        var scenario: TestScenario?
+        #endif
 
         /// Dos pedidos que esperan se vuelven uno: el motivo más nuevo y
         /// lo que pidió cualquiera de los dos, para no perder un "mostrar".
         func merged(with new: Request) -> Request {
-            Request(
+            var merged = Request(
                 reason: new.reason,
                 canRequestActivities: canRequestActivities || new.canRequestActivities,
                 showActivity: showActivity || new.showActivity
             )
+            #if DEBUG
+            merged.scenario = new.scenario ?? scenario
+            #endif
+            return merged
         }
     }
 
@@ -54,9 +62,23 @@ enum StatePublisher {
         return lastLiveActivity
     }
 
+    #if DEBUG
+    /// Desde la pestaña Pruebas: vuelve cuando el estado ya está en todas las superficies.
+    static func publishScenario(_ scenario: TestScenario) async {
+        var request = Request(reason: .command)
+        request.scenario = scenario
+        await queue.publish(request)
+    }
+    #endif
+
     private static func pass(_ request: Request) async {
         let reason = request.reason
         guard let commands = LocalStore.commands else { return }
+        #if DEBUG
+        if let scenario = request.scenario {
+            await ScenarioCenter.shared.arrange(scenario, using: commands)
+        }
+        #endif
         let now = Moment.current()
         // Asentar primero: el ayuno en curso queda fijado (D-059) y lo que
         // terminó ya es historia (D-023).

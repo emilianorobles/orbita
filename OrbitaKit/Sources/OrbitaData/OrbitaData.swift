@@ -70,8 +70,8 @@ public enum OrbitaStore {
     }
 
     /// Borra todos los datos sin cerrar la base: queda vacía, abierta y lista,
-    /// y los comandos que ya la usan siguen funcionando. Para "Borrar la base"
-    /// en Debug y, más adelante, "Borrar mis datos" en Ajustes.
+    /// y los comandos que ya la usan siguen funcionando. Para la pestaña
+    /// Pruebas en Debug y, más adelante, "Borrar mis datos" en Ajustes.
     ///
     /// No usa `erase()`: ese borra los archivos y obliga a abrir otra base
     /// sobre el mismo archivo mientras la anterior sigue viva. En el iPhone,
