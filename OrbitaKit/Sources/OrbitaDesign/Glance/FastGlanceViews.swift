@@ -289,16 +289,7 @@ struct GlanceTitle: View {
     let glance: FastGlance
 
     var body: some View {
-        switch glance.kind {
-        case .fasting: Text("Ayunando", bundle: .module)
-        case .extraHours: Text("Horas extra", bundle: .module)
-        case .goalReached: Text("Ayuno cumplido", bundle: .module)
-        case .window: Text("Ventana abierta", bundle: .module)
-        case .firstFast: Text("Tu primer ayuno", bundle: .module)
-        case .restDay: Text("Hoy no ayunas", bundle: .module)
-        case .noSchedule: Text("Sin horario activo", bundle: .module)
-        case .needsApp: Text("Órbita", bundle: .module)
-        }
+        Text(verbatim: glance.title)
     }
 }
 
@@ -308,17 +299,8 @@ struct GlanceDetail: View {
     let now: Date
 
     var body: some View {
-        let when = glance.target.map { GlanceFormat.when($0, now: now) }
-        switch (glance.kind, when) {
-        case (.fasting, let when?): Text("Ventana \(when)", bundle: .module)
-        case (.extraHours, _):
-            Text("Meta de \(GlanceFormat.duration(glance.plannedDuration ?? 0)) cumplida", bundle: .module)
-        case (.goalReached, let when?), (.window, let when?): Text("Ayuno \(when)", bundle: .module)
-        case (.firstFast, let when?): Text("Empieza \(when)", bundle: .module)
-        case (.restDay, let when?): Text("Siguiente ayuno \(when)", bundle: .module)
-        case (.noSchedule, _): Text("Activa un horario en Órbita", bundle: .module)
-        case (.needsApp, _): Text("Abre Órbita para empezar", bundle: .module)
-        default: EmptyView()
+        if let detail = glance.detail(now: now) {
+            Text(verbatim: detail)
         }
     }
 }
@@ -372,14 +354,7 @@ struct GlanceMessage: View {
 
 enum GlanceSymbol {
     static func name(_ glance: FastGlance) -> String {
-        switch glance.kind {
-        case .fasting: "moon.fill"
-        case .extraHours: "moon.stars.fill"
-        case .goalReached, .window, .firstFast: "sun.max.fill"
-        case .restDay: "moon.zzz.fill"
-        case .noSchedule: "calendar.badge.plus"
-        case .needsApp: "circle.dotted"
-        }
+        glance.symbolName
     }
 }
 

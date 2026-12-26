@@ -248,6 +248,24 @@
         }
       }
     },
+    "Abrir el ayuno" : {
+      "comment" : "Intent que abre la pestaña Ayuno (#26)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el ayuno"
+          }
+        }
+      }
+    },
     "Activa un horario para volver a ayunar." : {
       "comment" : "Hoy sin horario activo",
       "extractionState" : "manual",
@@ -2211,6 +2229,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuevo horario"
+          }
+        }
+      }
+    },
+    "Pantalla" : {
+      "comment" : "Parámetro del intent que abre una pantalla (#26)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla"
+          }
+        }
+      }
+    },
+    "Pantalla de Órbita" : {
+      "comment" : "Tipo del parámetro del intent que abre una pantalla (#26)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit screen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla de Órbita"
           }
         }
       }

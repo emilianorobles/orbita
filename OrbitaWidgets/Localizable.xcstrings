@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "es",
   "strings" : {
+    "Abrir el ayuno" : {
+      "comment" : "Control del Centro de Control (#26): intent que abre la pestaña Ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el ayuno"
+          }
+        }
+      }
+    },
     "Ayuno" : {
       "comment" : "Nombre del widget del ayuno en la galería de widgets.",
       "extractionState" : "manual",
@@ -33,6 +51,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuánto falta para que cambie tu ayuno o tu ventana."
+          }
+        }
+      }
+    },
+    "Empecé más tarde" : {
+      "comment" : "Título del intent (#25), por si el sistema lo muestra desde la extensión",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I started later"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empecé más tarde"
+          }
+        }
+      }
+    },
+    "Hoy no ayuno" : {
+      "comment" : "Título del intent (#25), por si el sistema lo muestra desde la extensión",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not fasting today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy no ayuno"
+          }
+        }
+      }
+    },
+    "Mostrar el ayuno" : {
+      "comment" : "Control del Centro de Control (#26)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el ayuno"
+          }
+        }
+      }
+    },
+    "Mostrar la Live Activity del ayuno" : {
+      "comment" : "Título del intent (#25), por si el sistema lo muestra desde la extensión",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show fast Live Activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la Live Activity del ayuno"
+          }
+        }
+      }
+    },
+    "Pantalla" : {
+      "comment" : "Parámetro del intent que abre una pantalla",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla"
+          }
+        }
+      }
+    },
+    "Pantalla de Órbita" : {
+      "comment" : "Tipo del parámetro del intent que abre una pantalla",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orbit screen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla de Órbita"
+          }
+        }
+      }
+    },
+    "Pone en tu pantalla de bloqueo cuánto falta para tu siguiente cambio." : {
+      "comment" : "Control del Centro de Control (#26)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puts how long until your next change on your Lock Screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pone en tu pantalla de bloqueo cuánto falta para tu siguiente cambio."
+          }
+        }
+      }
+    },
+    "Termina tu ayuno a esta hora sin abrir la app. Lo corriges en Historial." : {
+      "comment" : "Control del Centro de Control (#26)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends your fast now without opening the app. Fix it in History."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina tu ayuno a esta hora sin abrir la app. Lo corriges en Historial."
+          }
+        }
+      }
+    },
+    "Terminar el ayuno" : {
+      "comment" : "Control del Centro de Control (#26) y título del intent",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End fast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar el ayuno"
+          }
+        }
+      }
+    },
+    "Tu fase y cuándo cambia. Al tocarlo abre la pestaña Ayuno." : {
+      "comment" : "Control del Centro de Control (#26): descripción de Ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your phase and when it changes. Tap to open the Fast tab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu fase y cuándo cambia. Al tocarlo abre la pestaña Ayuno."
           }
         }
       }

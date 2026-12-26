@@ -21,6 +21,10 @@ nonisolated struct AppIntentHost: IntentHost {
         await IntentRunner.showLiveActivity()
     }
 
+    func open(_ screen: OrbitaScreen) async {
+        await AppNavigation.shared.open(screen)
+    }
+
     /// Llamar una sola vez, al arrancar la app.
     static func register() {
         AppDependencyManager.shared.add(dependency: AppIntentHost() as any IntentHost)

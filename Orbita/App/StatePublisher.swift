@@ -72,6 +72,11 @@ enum StatePublisher {
         if changed {
             WidgetCenter.shared.reloadAllTimelines()
         }
+        // El control "Ayuno" (#26, D-078) no tiene línea de tiempo: solo cambia
+        // si se recarga [Docs Apple: `ControlCenter`]. Se recarga en cada
+        // pasada, no solo si cambió el snapshot, porque la fase cambia con la
+        // hora aunque los datos sigan iguales.
+        ControlCenter.shared.reloadControls(ofKind: ControlKind.fast)
 
         // 2. Live Activity (#24, D-076): pide las de los próximos cambios si
         //    la app está en primer plano y termina las que sobran o ya se

@@ -122,8 +122,12 @@ public enum LiveActivityPlan {
     // MARK: - Qué cambios
 
     /// Los cambios que pueden llevar actividad desde `now`: los próximos
-    /// `maxActivities` y los que pasaron hace menos de `linger` (para no
-    /// terminar antes de tiempo la que muestra el estado nuevo).
+    /// `maxActivities` y el último que pasó, si fue hace menos de `linger`
+    /// (para no terminar antes de tiempo la que muestra el estado nuevo).
+    ///
+    /// De los que pasaron solo cuenta el último: si empezaste y terminaste un
+    /// ayuno en menos de `linger`, "Ayunando" ya no es cierto y la actividad
+    /// del inicio sobra.
     public static func cues(for timeline: FastingTimeline, now: Date, options: Options = Options()) -> [LiveActivityCue] {
         let since = now.addingTimeInterval(-options.linger)
         let transitions = timeline.transitions(after: since, limit: options.maxActivities * 2)
@@ -135,6 +139,9 @@ public enum LiveActivityPlan {
                 upcoming += 1
             }
             if let cue = LiveActivityCue(transition, in: timeline) {
+                // Las que pasaron van primero y en orden: cada una reemplaza
+                // a la anterior.
+                if transition.date <= now { result.removeAll() }
                 result.append(cue)
             }
         }

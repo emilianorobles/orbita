@@ -444,7 +444,8 @@ Ves y ajustas el ayuno sin abrir la app.
 - Live Activity programada (o el respaldo, según S1); isla dinámica compacta, mínima y expandida.
   - **Implementado en #24 (D-076):** programada con `start:`, desactualizada a la hora del cambio con "Listo", vistas de bloqueo, isla y watch en `OrbitaDesign`.
 - App Intents y control del Centro de Control.
-  - **Intents implementados en #25 (D-077).** El control llega con #26.
+  - **Intents implementados en #25 (D-077).**
+  - **Controles implementados en #26 (D-078):** "Ayuno" (fase y hora fija del siguiente cambio; abre la pestaña Ayuno), "Terminar el ayuno" y "Mostrar el ayuno". `StatePublisher` los recarga en cada pasada porque un control no tiene línea de tiempo.
 
 ### M3 · Gamificación del ayuno
 
@@ -555,7 +556,7 @@ Lo que Órbita deja listo, sin construir el módulo:
 | ~~Metadatos reales de Fitness+~~ | Resuelto en S6 (D-063) |
 | ~~Límite de notificaciones locales pendientes~~ | Resuelto en S7 (D-064) |
 | ~~Proceso en el que corre cada App Intent~~ | Resuelto en #25 (D-077) |
-| Nombre exacto de los tipos de controles de WidgetKit | M2 |
+| ~~Nombre exacto de los tipos de controles de WidgetKit~~ | Resuelto en #26 (D-078) |
 | Haiku 5.5 con imágenes (API de modelos) | M4 |
 | Factor `α` del peso de tendencia | M6 |
 | Constantes de la fórmula de la Marina; protocolo de cintura (ombligo u OMS) y de pecho | M6 |

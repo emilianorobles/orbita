@@ -19,6 +19,10 @@ public protocol IntentHost: Sendable {
     func adjust(_ action: FastIntentPlan.Action) async -> String
     /// Pide a mano la Live Activity del siguiente cambio y devuelve qué pasó.
     func showLiveActivity() async -> String
+    #if os(iOS)
+    /// Lleva la app a `screen` (#26). La app ya está abierta: es un `OpenIntent`.
+    func open(_ screen: OrbitaScreen) async
+    #endif
 }
 
 /// El que responde si la app no registró a nadie: el intent corrió en un
@@ -28,6 +32,9 @@ public protocol IntentHost: Sendable {
 struct UnregisteredIntentHost: IntentHost {
     func adjust(_ action: FastIntentPlan.Action) async -> String { Self.reply }
     func showLiveActivity() async -> String { Self.reply }
+    #if os(iOS)
+    func open(_ screen: OrbitaScreen) async {}
+    #endif
 
     static var reply: String {
         String(localized: "Abre Órbita para hacer este ajuste.", comment: "Respuesta de un intent si corre fuera de la app")
