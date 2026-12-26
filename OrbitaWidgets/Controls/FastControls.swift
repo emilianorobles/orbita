@@ -17,6 +17,10 @@ import WidgetKit
 
 /// "Ayuno": qué fase va y cuándo cambia; al tocarlo abre la pestaña Ayuno,
 /// donde están los ajustes del día con su confirmación.
+///
+/// En el Centro de Control el símbolo sale blanco: el sistema solo pinta el
+/// tinte en los interruptores encendidos y en la isla, al usar el botón de
+/// Acción [HIG: Controls]. La fase la dicen la luna o el sol y el texto.
 struct FastControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: ControlKind.fast, provider: FastControlProvider()) { glance in
@@ -82,26 +86,3 @@ struct ShowFastControl: ControlWidget {
         .description("Pone en tu pantalla de bloqueo cuánto falta para tu siguiente cambio.")
     }
 }
-
-#if DEBUG
-/// Solo Debug: si el contador del sistema cuenta dentro de un control. La
-/// documentación no lo dice; en una Live Activity sí cuenta (D-076). Si
-/// funciona en device, "Ayuno" puede mostrar la cuenta (D-078).
-struct FastTimerProbeControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.emilianorobles.orbita.control.timerProbe", provider: FastControlProvider()) { glance in
-            ControlWidgetButton(action: OpenFastingIntent()) {
-                Label {
-                    Text(verbatim: glance.title)
-                    if let timer = glance.timer {
-                        Text(timerInterval: timer.range.lowerBound...timer.range.upperBound, countsDown: timer.countsDown)
-                    }
-                } icon: {
-                    Image(systemName: glance.symbolName)
-                }
-            }
-        }
-        .displayName(LocalizedStringResource(stringLiteral: "Prueba: cuenta"))
-    }
-}
-#endif

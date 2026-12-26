@@ -14,8 +14,5 @@ struct OrbitaWidgetsBundle: WidgetBundle {
         FastControl()
         EndFastControl()
         ShowFastControl()
-        #if DEBUG
-        FastTimerProbeControl()
-        #endif
     }
 }
