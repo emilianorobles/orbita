@@ -60,6 +60,8 @@ struct CardRowLabel: View {
                 .foregroundStyle(.orbita(.ink))
                 .frame(width: FastingMetrics.iconTile, height: FastingMetrics.iconTile)
                 .background(.orbita(.surfaceRaised), in: RoundedRectangle(cornerRadius: FastingMetrics.iconRadius, style: .continuous))
+                // El cuadro no crece: un ícono más grande se saldría.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: OrbitaSpace.xxs) {
                 title

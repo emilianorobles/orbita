@@ -42,7 +42,7 @@ struct TodayView: View {
     private func content(state: TodayState?, now: Date) -> some View {
         let sky = state.map { Self.sky(for: $0, now: now) } ?? .window
         ZStack {
-            AnimatedSkyView(phase: sky)
+            AnimatedSkyView(phase: sky, lowersHorizon: typeSize.isAccessibilitySize)
                 .ignoresSafeArea()
             if let state, let timeline = model.timeline {
                 GeometryReader { geo in
@@ -50,6 +50,10 @@ struct TodayView: View {
                         VStack(spacing: OrbitaSpace.l) {
                             sections(state: state, now: now)
                                 .padding(.horizontal, OrbitaSpace.marginWide)
+                                // El alto sale del ancho: sin esto, el panel
+                                // y el dial se reparten la pantalla y el dial
+                                // se encoge.
+                                .fixedSize(horizontal: false, vertical: true)
                             TodayPanel(card: TodayCard.make(state: state, timeline: timeline, now: now), openFasting: openFasting)
                         }
                         // El panel llega al fondo aunque su tarjeta sea corta.

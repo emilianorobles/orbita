@@ -175,3 +175,9 @@ private struct HoursCard: View {
         }
     }
 }
+
+/// "Sin horario activo" no tiene botón en Pruebas: la app siempre deja al
+/// menos un horario (D-004).
+#Preview("Sin horario") {
+    TodayPanel(card: .schedules) {}
+}

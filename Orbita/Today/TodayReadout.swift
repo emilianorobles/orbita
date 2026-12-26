@@ -201,7 +201,8 @@ struct TodayActions: View {
         case .goalReached:
             return String(localized: "¿Sigues sin comer? Las horas extra también cuentan.")
         case .window:
-            guard let duration = occurrence?.duration else { return nil }
+            // Un "Hoy no ayuno" ocupa sus horas en la línea de tiempo, pero no se ayunó.
+            guard let occurrence, !occurrence.isSkipped, let duration = occurrence.duration else { return nil }
             return String(localized: "Tu último ayuno: \(DialFormat.duration(minutes: Int(duration / 60), width: .abbreviated)).")
         case .firstFast:
             return String(localized: "Cuando empiece, el arco se irá llenando.")
