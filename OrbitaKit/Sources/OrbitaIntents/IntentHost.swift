@@ -43,12 +43,15 @@ struct UnregisteredIntentHost: IntentHost {
 
 /// Anota cada intent en la bitácora del App Group (`intents.json`): cuál,
 /// en qué proceso y modo, y qué contestó. Es lo que cierra el pendiente de
-/// D-029 con pruebas en device. Se ve en la pestaña Live Activity (Debug).
+/// D-029 con pruebas en device. Se ve en la pestaña Live Activity (Debug). En
+/// Release no hace nada: la bitácora solo existe en Debug.
 enum IntentLog {
     static func record(_ intent: String, mode: String, reply: String) {
+        #if DEBUG
         guard let container = AppGroup.containerURL() else { return }
         let process = Bundle.main.bundleIdentifier ?? "?"
         let detail = "\(intent) · \(process) · \(mode) · \(reply)"
         try? SpikeLog.intents.append(SpikeLogEntry(date: .now, kind: .ran, detail: detail), in: container)
+        #endif
     }
 }
