@@ -34,6 +34,13 @@ final class ScenarioCenter {
     /// Sube con cada estado puesto: las pantallas vuelven a leer la base.
     private(set) var revision = 0
 
+    /// Los segundos con los que se abre Respira tras tocar su botón (#98).
+    /// `MainView` pasa a Ayuno, `FastingView` la presenta y `BreathView` lo toma.
+    private(set) var breathStart: TimeInterval?
+
+    /// 30 s antes de los 10 minutos: alcanza para ver un par de ciclos.
+    static let nearEndBreath = BreathView.duration - 30
+
     private static let defaultsKey = "scenario.placed"
 
     private init() {}
@@ -44,6 +51,18 @@ final class ScenarioCenter {
         await StatePublisher.publishScenario(scenario)
         isApplying = false
         revision += 1
+    }
+
+    /// Respira no guarda nada en la base, así que no es un `TestScenario`:
+    /// pone un ayuno a la mitad y la abre ya avanzada.
+    func applyBreath() async {
+        await apply(.fasting)
+        if failure == nil { breathStart = Self.nearEndBreath }
+    }
+
+    func takeBreathStart() -> TimeInterval? {
+        defer { breathStart = nil }
+        return breathStart
     }
 
     /// Si la base tiene un horario que no creó un botón: reemplazarlo pide confirmar.

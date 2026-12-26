@@ -162,6 +162,9 @@ private struct MainView: View {
         }
         #if DEBUG
         .onChange(of: ScenarioCenter.shared.revision) { Task { await model.load() } }
+        .onChange(of: ScenarioCenter.shared.breathStart) { _, start in
+            if start != nil { tab = .fasting }
+        }
         #endif
         // El control "Ayuno" del Centro de Control (#26) abre esta pestaña.
         .onChange(of: AppNavigation.shared.pending, initial: true) { _, screen in
