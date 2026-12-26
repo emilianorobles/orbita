@@ -40,6 +40,14 @@ struct OrbitaApp: App {
             switch phase {
             case .active:
                 let reason: PublishReason = hasLaunched ? .foreground : .launch
+                #if DEBUG
+                // `ORBITA_SCENARIO=<estado>`: la primera publicación ya es la del estado.
+                if !hasLaunched, let scenario = ScenarioCenter.requested {
+                    hasLaunched = true
+                    Task { await ScenarioCenter.shared.apply(scenario) }
+                    return
+                }
+                #endif
                 hasLaunched = true
                 Task { await StatePublisher.publish(reason) }
             case .background:
