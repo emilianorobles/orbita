@@ -12,11 +12,12 @@ public struct SkyView: View {
     }
 
     public var body: some View {
-        MeshGradient(
+        let appearance = Appearance(colorScheme)
+        return MeshGradient(
             width: 3,
             height: 3,
-            points: Self.points(middleRow: Float(SkyPalette.middleRow(for: phase))),
-            colors: SkyPalette.colors(for: phase, appearance: colorScheme == .dark ? .dark : .light).map(\.color)
+            points: Self.points(middleRow: Float(SkyPalette.middleRow(for: phase, appearance: appearance))),
+            colors: SkyPalette.colors(for: phase, appearance: appearance).map(\.color)
         )
         .accessibilityHidden(true)
     }
@@ -27,6 +28,12 @@ public struct SkyView: View {
             [0, y], [0.5, y], [1, y],
             [0, 1], [0.5, 1], [1, 1],
         ]
+    }
+}
+
+extension Appearance {
+    init(_ colorScheme: ColorScheme) {
+        self = colorScheme == .dark ? .dark : .light
     }
 }
 

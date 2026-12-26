@@ -75,16 +75,17 @@ public enum OnSky {
     public static let shadowOpacity: Double = 0.12
     public static let shadowRadius: Double = 8
     public static let shadowY: Double = 1
-    /// Texto secundario blanco sobre el cielo de noche.
+    /// Texto secundario blanco sobre el cielo de noche en oscuro.
     public static let secondaryOpacity: Double = 0.75
     /// Con Increase Contrast (D-055).
     public static let secondaryOpacityIncreasedContrast: Double = 0.9
-    /// Sobre el cielo de día, más claro: blanco completo (D-081).
-    public static let secondaryOpacityDay: Double = 1
+    /// Sobre un cielo más claro (de día, o en apariencia clara): blanco
+    /// completo (D-081).
+    public static let secondaryOpacityBrightSky: Double = 1
 
     /// La opacidad del texto secundario según el cielo que tiene detrás.
-    public static func secondaryOpacity(on phase: SkyPhase?, increasedContrast: Bool) -> Double {
-        if phase?.isDay == true { return secondaryOpacityDay }
+    public static func secondaryOpacity(on phase: SkyPhase?, appearance: Appearance, increasedContrast: Bool) -> Double {
+        if phase?.isDay == true || appearance == .light { return secondaryOpacityBrightSky }
         return increasedContrast ? secondaryOpacityIncreasedContrast : secondaryOpacity
     }
     /// `glass.control` sobre el cielo: tinte índigo al 45 %.

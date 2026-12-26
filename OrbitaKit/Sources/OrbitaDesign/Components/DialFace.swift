@@ -6,6 +6,7 @@ import SwiftUI
 struct DialFace: View {
     let radius: Double
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.skyPhase) private var skyPhase
 
     var body: some View {
@@ -16,7 +17,7 @@ struct DialFace: View {
     }
 
     private var ticks: some View {
-        let secondary = OnSky.secondaryOpacity(on: skyPhase, increasedContrast: contrast == .increased)
+        let secondary = OnSky.secondaryOpacity(on: skyPhase, appearance: Appearance(colorScheme), increasedContrast: contrast == .increased)
         return Canvas { context, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
             let outer = radius - ArcMetrics.thickness / 2 - DialMetrics.tickGap

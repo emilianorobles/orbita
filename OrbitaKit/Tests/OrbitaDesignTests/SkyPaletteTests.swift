@@ -50,18 +50,33 @@ struct SkyPaletteTests {
         }
     }
 
-    @Test("De día el horizonte baja; de noche la malla sigue pareja")
-    func middleRow() {
-        #expect(SkyPalette.middleRow(for: .window) > 0.6)
-        #expect(SkyPalette.middleRow(for: .fasting(progress: 1)) == 0.5)
+    /// La fila de abajo (amanecer) es clara: ahí no va texto chico.
+    @Test("De noche, el blanco cumple 4.5:1 en las dos filas de arriba", arguments: Appearance.allCases)
+    func nightTextContrast(appearance: Appearance) {
+        for color in SkyPalette.colors(for: .fasting(progress: 1), appearance: appearance).prefix(6) {
+            let ratio = RGB(0xFFFFFF).contrast(with: color)
+            #expect(ratio >= 4.5, "\(color) en \(appearance): \(ratio)")
+        }
     }
 
-    @Test("El texto secundario va completo de día y al 75 o 90 % de noche")
+    @Test("El horizonte baja de día y en claro; de noche en oscuro la malla sigue pareja")
+    func middleRow() {
+        #expect(SkyPalette.middleRow(for: .window, appearance: .light) > 0.6)
+        #expect(SkyPalette.middleRow(for: .window, appearance: .dark) > 0.6)
+        #expect(SkyPalette.middleRow(for: .fasting(progress: 1), appearance: .light) > 0.6)
+        #expect(SkyPalette.middleRow(for: .fasting(progress: 1), appearance: .dark) == 0.5)
+    }
+
+    @Test("El texto secundario va completo, y al 75 o 90 % solo de noche en oscuro")
     func secondaryOpacity() {
-        #expect(OnSky.secondaryOpacity(on: .window, increasedContrast: false) == 1)
-        #expect(OnSky.secondaryOpacity(on: .window, increasedContrast: true) == 1)
-        #expect(OnSky.secondaryOpacity(on: .fasting(progress: 1), increasedContrast: false) == 0.75)
-        #expect(OnSky.secondaryOpacity(on: nil, increasedContrast: true) == 0.9)
+        for contrast in [false, true] {
+            #expect(OnSky.secondaryOpacity(on: .window, appearance: .light, increasedContrast: contrast) == 1)
+            #expect(OnSky.secondaryOpacity(on: .window, appearance: .dark, increasedContrast: contrast) == 1)
+            #expect(OnSky.secondaryOpacity(on: .fasting(progress: 1), appearance: .light, increasedContrast: contrast) == 1)
+            #expect(OnSky.secondaryOpacity(on: nil, appearance: .light, increasedContrast: contrast) == 1)
+        }
+        #expect(OnSky.secondaryOpacity(on: .fasting(progress: 1), appearance: .dark, increasedContrast: false) == 0.75)
+        #expect(OnSky.secondaryOpacity(on: nil, appearance: .dark, increasedContrast: true) == 0.9)
     }
 
     @Test("Sobre el cielo, los colores son siempre los brillantes", arguments: [ColorToken.fast, .fastGlow, .window])

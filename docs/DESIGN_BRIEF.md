@@ -53,8 +53,8 @@ Prototipo de referencia: `prototypes/DesignLab/DesignLab.xcodeproj` (SwiftUI, iO
 - **Ayunando, claro:** `#1E2A6B` `#2B3384` `#3C3F9E` / `#3C3F9E` `#5A4CB8` `#6E5BC7` / hacia `#C97FA0` `#F2A08A` `#FFC48A`.
 - **Ventana, oscuro:** `#0E2445` `#123058` `#1A3D6E` / `#1D4E86` `#2A5F98` `#3A6FA6` / `#6E6A7A` `#B5875A` `#D99A55`.
 - **Ventana, claro:** `#174F9C` `#1C5CB0` `#2468BE` / `#1F5FB4` `#2565BA` `#2D6DC0` / `#BFDDF5` `#FFE3B0` `#FFD08A` (D-081).
-- En la ventana, la fila de en medio va al 64% de la altura (no al 50%), para que el texto bajo el dial quede sobre azul (D-081).
-- Sobre el cielo, el texto es blanco (secundario al 75% de noche y completo de día, D-081) con sombra suave (negro 12%, radio 8).
+- En la ventana, y de noche en claro, la fila de en medio va al 64% de la altura (no al 50%), para que el texto bajo el dial no quede sobre el horizonte (D-081).
+- Sobre el cielo, el texto es blanco (secundario completo de día y en claro, y al 75% de noche en oscuro, D-081) con sombra suave (negro 12%, radio 8).
 
 ### Tipografía (SF Pro; cifras siempre tabulares)
 

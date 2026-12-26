@@ -5,7 +5,7 @@ public enum SkyPhase: Sendable, Hashable {
     /// Ventana de comida abierta.
     case window
 
-    /// ¿Es el cielo de día? Ahí el texto secundario va en blanco completo (D-081).
+    /// ¿Es el cielo de día?
     public var isDay: Bool { self == .window }
 }
 
@@ -25,11 +25,12 @@ public enum SkyPalette {
         }
     }
 
-    /// Altura de la fila de en medio de la malla (0 arriba, 1 abajo). De día
-    /// el azul baja más antes de aclararse, para que el texto que va debajo
-    /// del dial quede sobre azul y no sobre el horizonte claro (D-081).
-    public static func middleRow(for phase: SkyPhase) -> Double {
-        phase.isDay ? 0.64 : 0.5
+    /// Altura de la fila de en medio de la malla (0 arriba, 1 abajo). Donde el
+    /// horizonte es claro, el azul baja más antes de aclararse, para que el
+    /// texto que va debajo del dial no quede sobre el horizonte. Solo la noche
+    /// en oscuro sigue pareja: ahí el texto ya se lee (D-081).
+    public static func middleRow(for phase: SkyPhase, appearance: Appearance) -> Double {
+        phase.isDay || appearance == .light ? 0.64 : 0.5
     }
 
     struct FastingRows {
