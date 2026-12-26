@@ -1768,40 +1768,6 @@
         }
       }
     },
-    "Llevas %@ · faltan %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ in · %2$@ to go"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Llevas %1$@ · faltan %2$@"
-          }
-        }
-      }
-    },
-    "Llevas %@ · ya pasaste tu meta" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ in · you've passed your goal"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Llevas %@ · ya pasaste tu meta"
-          }
-        }
-      }
-    },
     "Los dos tienen %@. Un día solo puede tener un horario: quítalo de uno de los dos." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1971,23 +1937,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My Schedule"
-          }
-        }
-      }
-    },
-    "Momento difícil" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hard moment"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Momento difícil"
           }
         }
       }
@@ -2371,7 +2320,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10 minutes have passed"
+            "value" : "10 minutes are up"
           }
         },
         "es" : {
@@ -2616,19 +2565,19 @@
         }
       }
     },
-    "Romper el ayuno ahora" : {
+    "Romper ayuno" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Break the fast now"
+            "value" : "Break fast"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Romper el ayuno ahora"
+            "value" : "Romper ayuno"
           }
         }
       }
@@ -3054,23 +3003,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminaste tus horas extra: %@ después de tu meta."
-          }
-        }
-      }
-    },
-    "Tiempo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiempo"
           }
         }
       }
