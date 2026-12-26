@@ -19,22 +19,7 @@ struct HistoryView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        ZStack {
-            AnimatedSkyView(phase: .window)
-                .ignoresSafeArea()
-            GeometryReader { geo in
-                ScrollView {
-                    VStack(spacing: OrbitaSpace.l) {
-                        header
-                            .padding(.horizontal, OrbitaSpace.marginWide)
-                        panel
-                    }
-                    .frame(minHeight: geo.size.height, alignment: .top)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-            }
-        }
-        .skyPhase(.window)
+        SkyHeaderScreen(sky: .window) { header } panel: { panel }
         .navigationTitle(Text("Historial"))
         // El título ya está sobre el cielo; en la barra solo queda el botón
         // de regresar [Docs Apple: `toolbar(removing: .title)`, iOS 18].
@@ -110,12 +95,6 @@ struct HistoryView: View {
                 WeekSection(week: week)
             }
         }
-        .padding(.horizontal, OrbitaSpace.margin)
-        .padding(.top, OrbitaSpace.l)
-        .padding(.bottom, OrbitaSpace.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .floorPanel()
-        .floorOverscroll()
     }
 }
 
