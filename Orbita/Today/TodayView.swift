@@ -7,6 +7,8 @@ import SwiftUI
 struct TodayView: View {
     /// Compartido con la pestaña Ayuno: lo que cambias allá se ve aquí al instante.
     let model: TodayModel
+    /// Cambia a la pestaña Ayuno.
+    let openFasting: () -> Void
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -42,36 +44,53 @@ struct TodayView: View {
         ZStack {
             AnimatedSkyView(phase: sky)
                 .ignoresSafeArea()
-            if let state {
-                ScrollView {
-                    VStack(spacing: OrbitaSpace.l) {
-                        TodayHeader(title: Self.title(for: state.status), now: now)
-                        if let dial = state.dial, typeSize.isAccessibilitySize {
-                            // Con texto de accesibilidad la lectura no cabe en
-                            // el aro: va antes, para verla sin hacer scroll, y
-                            // el dial queda solo como dibujo.
-                            TodayReadout(state: state, now: now)
-                            TodayDialView(dial: dial) { EmptyView() }
-                        } else if let dial = state.dial {
-                            TodayDialView(dial: dial) {
-                                TodayReadout(state: state, now: now)
-                            }
-                        } else {
-                            TodayReadout(state: state, now: now)
-                                .padding(.vertical, OrbitaSpace.xl)
+            if let state, let timeline = model.timeline {
+                GeometryReader { geo in
+                    ScrollView {
+                        VStack(spacing: OrbitaSpace.l) {
+                            sections(state: state, now: now)
+                                .padding(.horizontal, OrbitaSpace.marginWide)
+                            TodayPanel(card: TodayCard.make(state: state, timeline: timeline, now: now), openFasting: openFasting)
                         }
-                        TodayActions(state: state, model: model, now: now)
+                        // El panel llega al fondo aunque su tarjeta sea corta.
+                        .frame(minHeight: geo.size.height, alignment: .top)
                     }
-                    .padding(.horizontal, OrbitaSpace.marginWide)
-                    .padding(.bottom, OrbitaSpace.xl)
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .scrollBounceBehavior(.basedOnSize)
             }
         }
         .skyPhase(sky)
     }
 
+    /// Lo que va sobre el cielo: encabezado, dial y acción.
+    private func sections(state: TodayState, now: Date) -> some View {
+        VStack(spacing: OrbitaSpace.l) {
+            TodayHeader(title: Self.title(for: state.status), now: now)
+            if let dial = state.dial, typeSize.isAccessibilitySize {
+                // Con texto de accesibilidad la lectura no cabe en el aro: va
+                // antes, para verla sin hacer scroll, y el dial queda solo
+                // como dibujo.
+                TodayReadout(state: state, now: now)
+                TodayDialView(dial: dial, style: Self.dialStyle(for: state.status)) { EmptyView() }
+            } else if let dial = state.dial {
+                TodayDialView(dial: dial, style: Self.dialStyle(for: state.status)) {
+                    TodayReadout(state: state, now: now)
+                }
+            } else {
+                TodayReadout(state: state, now: now)
+                    .padding(.vertical, OrbitaSpace.xl)
+            }
+            TodayActions(state: state, model: model, now: now)
+        }
+    }
+
     // MARK: - Reglas de la pantalla
+
+    /// En descanso no hay ayuno que dibujar: solo la órbita y el sol (D-082).
+    static func dialStyle(for status: TodayState.Status) -> TodayDialStyle {
+        if case .restDay = status { return .rest }
+        return .full
+    }
 
     /// El cielo es información (D-019): de noche mientras ayunas, entibiándose
     /// con el avance; de día en todo lo demás.
@@ -195,4 +214,6 @@ enum TodayMetrics {
     static let planet: CGFloat = 28
     /// Segundos de la cuenta regresiva respecto al número grande.
     static let secondsRatio: CGFloat = 0.4
+    /// Cuánto se encoge una hora del panel antes de cortarse ("10:45 p. m.").
+    static let hoursMinimumScale: CGFloat = 0.7
 }

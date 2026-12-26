@@ -134,7 +134,7 @@ private struct MainView: View {
     var body: some View {
         TabView(selection: $tab) {
             Tab(value: MainTab.today) {
-                TodayView(model: model)
+                TodayView(model: model) { tab = .fasting }
                     #if DEBUG
                     .id(ScenarioCenter.shared.revision)
                     #endif

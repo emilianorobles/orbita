@@ -78,6 +78,30 @@
         }
       }
     },
+    "%@ · a las %@" : {
+      "comment" : "Hoy: horas de ayuno del hito y a qué hora cae",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · at %2$@"
+          }
+        }
+      }
+    },
+    "%@. %@" : {
+      "comment" : "VoiceOver: título y detalle de una tarjeta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        }
+      }
+    },
     "%lld de %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -230,6 +254,18 @@
         }
       }
     },
+    "Abre la pestaña Ayuno" : {
+      "comment" : "VoiceOver: qué hace la tarjeta de Hoy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Fast tab"
+          }
+        }
+      }
+    },
     "Abre Órbita para hacer este ajuste." : {
       "comment" : "Respuesta de un intent si corre fuera de la app",
       "extractionState" : "manual",
@@ -320,6 +356,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar una nota"
+          }
+        }
+      }
+    },
+    "Ahora en tu cuerpo · aproximado" : {
+      "comment" : "Hoy ayunando sin hitos pendientes: título de la tarjeta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now in your body · approximate"
           }
         }
       }
@@ -762,6 +810,18 @@
         }
       }
     },
+    "Desde las %@" : {
+      "comment" : "Hoy: desde qué hora vas en este hito",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since %@"
+          }
+        }
+      }
+    },
     "Deshace el día de descanso." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -792,6 +852,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desliza un horario hacia la izquierda para borrarlo."
+          }
+        }
+      }
+    },
+    "Duración" : {
+      "comment" : "Hoy: cuánto dura el ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Length"
           }
         }
       }
@@ -1097,6 +1169,18 @@
         }
       }
     },
+    "Este ayuno" : {
+      "comment" : "Hoy, horas extra: título de la tarjeta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This fast"
+          }
+        }
+      }
+    },
     "Este ayuno todavía no termina cuando toca el del %@ de %@: ese empieza %@ más tarde." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1127,6 +1211,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Está bien. Lo que ayunaste cuenta y nada resta puntos."
+          }
+        }
+      }
+    },
+    "Están en la pestaña Ayuno." : {
+      "comment" : "Hoy sin horario activo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They're in the Fast tab."
           }
         }
       }
@@ -2491,6 +2587,18 @@
         }
       }
     },
+    "Revisa tus horarios" : {
+      "comment" : "Hoy sin horario activo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review your schedules"
+          }
+        }
+      }
+    },
     "Romper el ayuno" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2624,6 +2732,30 @@
         }
       }
     },
+    "Sigue en tu cuerpo · aproximado" : {
+      "comment" : "Hoy ayunando: título de la tarjeta con el siguiente hito",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next in your body · approximate"
+          }
+        }
+      }
+    },
+    "Siguiente" : {
+      "comment" : "Hoy: cuándo empieza el siguiente ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
     "Siguiente ayuno" : {
       "comment" : "Hoy en día de descanso: encima de la hora del siguiente ayuno",
       "extractionState" : "manual",
@@ -2632,6 +2764,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next fast"
+          }
+        }
+      }
+    },
+    "Siguiente meta" : {
+      "comment" : "Hoy: a qué hora se cumple el siguiente ayuno",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next goal"
           }
         }
       }
@@ -3178,6 +3322,18 @@
         }
       }
     },
+    "Tu primer ayuno" : {
+      "comment" : "Hoy, primer día: título de la tarjeta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first fast"
+          }
+        }
+      }
+    },
     "Tu primer ayuno empieza hoy a las %@. Aplica todos los días; después puedes poner horarios distintos por día en Horarios." : {
       "comment" : "Onboarding: el primer ayuno es hoy; %@ es la hora",
       "extractionState" : "manual",
@@ -3222,6 +3378,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your first day"
+          }
+        }
+      }
+    },
+    "Tu siguiente ayuno" : {
+      "comment" : "Hoy, descanso: título de la tarjeta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next fast"
           }
         }
       }
@@ -3304,6 +3472,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus ayunos pasados se quedan en tu historial."
+          }
+        }
+      }
+    },
+    "Tus horas" : {
+      "comment" : "Hoy, meta cumplida y ventana: título de la tarjeta",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your times"
           }
         }
       }
