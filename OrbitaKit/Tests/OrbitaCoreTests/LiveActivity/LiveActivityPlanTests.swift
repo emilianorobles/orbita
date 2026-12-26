@@ -168,6 +168,37 @@ struct LiveActivityReconcileTests {
         #expect(decision.request.first?.cue == after[0])
     }
 
+    @Test("Terminar a los 5 min de empezar quita la actividad de \"empezó tu ayuno\"")
+    func endedRightAfterStart() {
+        let start = Fixture.date(2026, 11, 9, 20)
+        let end = Fixture.date(2026, 11, 9, 20, 5)
+        let ended = RecordSpec(
+            slotKey: SlotKey.schedule(Fixture.scheduleID, day: Fixture.monday),
+            origin: .schedule(Fixture.scheduleID),
+            plannedStart: start,
+            plannedEnd: Fixture.date(2026, 11, 10, 12),
+            actualEnd: end,
+            status: .endedEarly,
+            timeZoneID: Fixture.mexico.identifier
+        )
+        // Lo que había en pantalla: la del inicio, que ya muestra el ayuno en
+        // curso, y la del fin del plan, pedida a mano.
+        let before = cues(at: end)
+        let started = existing(before[0], .stale, id: "inicio")
+        let planned = existing(before[1], .active, id: "fin")
+
+        for seconds in [0.0, 1, 600] {
+            let now = end.addingTimeInterval(seconds)
+            let after = LiveActivityPlan.cues(for: Fixture.timeline([schedule], records: [ended]), now: now)
+            let decision = LiveActivityPlan.reconcile(
+                cues: after, existing: [started, planned], requested: [started.cue.key, planned.cue.key], now: now, canRequest: true
+            )
+            #expect(Set(decision.end) == ["inicio", "fin"])
+            #expect(decision.update.isEmpty)
+            #expect(!decision.kept.contains(started.cue.key))
+        }
+    }
+
     @Test("Se termina 15 min después del cambio, no antes")
     func endsAfterLinger() {
         let change = Fixture.date(2026, 11, 9, 20)
