@@ -19,8 +19,8 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 
 ## Entorno
 
-- MacBook M1 Pro, **Xcode 27.2**. iPhone 17 con iOS 27.2. Apple Watch Ultra 1 con watchOS 26.6.
-- Mínimos: **iOS 27.2** y **watchOS 26.0** (el watch no puede pasar de 26.6).
+- MacBook M1 Pro, **Xcode 27.3**. iPhone 17 con iOS 27.3. Apple Watch Ultra 1 con watchOS 26.6.
+- Mínimos: **iOS 27.2** y **watchOS 26.0** (el watch no puede pasar de 26.6). CI compila con Xcode 27.2, así que el código no usa APIs más nuevas.
 - Firma directa con Xcode y **Apple ID gratuito (Personal Team)**: el certificado caduca cada 7 días y se reinstala desde Xcode. Sin push remoto, sin CloudKit. Todo lo que dependa de un entitlement se valida primero en un spike (M0).
 - Capturas del simulador: tras cambiar la apariencia con `xcrun simctl ui <sim> appearance dark|light`, haz una apertura de calentamiento y espera unos 5 s antes de `xcrun simctl io <sim> screenshot`; si no, sale negra.
 
@@ -56,7 +56,7 @@ Este archivo se carga en cada sesión. **Qué se construye** vive en `docs/PLAN.
 - Columnas (campo **Status**): **Backlog** (sin preparar) · **Ready** (dependencias resueltas) · **In Progress** (con rama) · **In Review** (PR abierto o pendiente de probar en device) · **Done** (mergeado y verificado).
 - Campos de fecha: **Start date** y **End date**. El Roadmap los usa y agrupa por milestone.
 - **Workflows automáticos del Project:** un item agregado entra a **Backlog**; un PR ligado a un issue lo pasa a **In Review**; un PR mergeado o un issue cerrado lo pasa a **Done**. Como `Closes #N` cierra el issue al mergear, **no se mergea un PR hasta que el usuario confirme la prueba en device**.
-- Un **milestone por hito** (M0 a M8). Labels de tipo (`feature`, `bug`, `design`, `tech-debt`, `research`) y de área (`core`, `watch`, `live-activity`, `widgets`, `healthkit`, `gamification`, `nutrition`, `exercise`, `body-metrics`).
+- Un **milestone por hito** (M0 a M8, más **M2.5 · Revisión de diseño**: #93, #91 y #92, entre M2 y M3). Labels de tipo (`feature`, `bug`, `design`, `tech-debt`, `research`) y de área (`core`, `watch`, `live-activity`, `widgets`, `healthkit`, `gamification`, `nutrition`, `exercise`, `body-metrics`).
 
 Comandos útiles:
 
@@ -105,4 +105,5 @@ IDs de las opciones de Status: Backlog `4b585497` · Ready `2c20715c` · In Prog
 - Fase 5 (repo, tablero, milestones, labels, 63 issues y este archivo) completa el 2026-11-11.
 - M0 · Fundaciones y spikes (#1 a #13) completo el 2026-11-14.
 - M1 · Ayuno núcleo (#12 a #21) completo el 2026-11-21.
-- En curso: **M2 · Superficies del ayuno** (StatePublisher #22, luego widgets #23, Live Activity #24 e intents #25). El avance al día vive en el tablero; aquí solo se anotan los hitos.
+- M2 · Superficies del ayuno (#22 a #26) completo el 2026-12-25.
+- En curso: **M2.5 · Revisión de diseño** (estados de prueba #93, luego diseño #91 y ausencias #92); después, M3. El avance al día vive en el tablero; aquí solo se anotan los hitos.
