@@ -100,10 +100,16 @@ struct FastGlanceTests {
         #expect(shown.timer == nil)
     }
 
-    @Test("Las horas fijas se escriben como reloj")
-    func clock() {
-        #expect(GlanceFormat.clock(16 * 3600) == "16:00")
-        #expect(GlanceFormat.clock(17 * 3600 + 5 * 60 + 40) == "17:05")
-        #expect(GlanceFormat.clock(-30) == "0:00")
+    /// Segundos que faltan y los números que se escriben. Fuera de `@Test`
+    /// para que el compilador no tarde en resolver los tipos.
+    static let counts: [Int: [Int]] = [28_721: [7, 58], 63_600: [17, 40], 2_720: [45]]
+
+    @Test("La cuenta va en horas y minutos, sin segundos", arguments: Self.counts)
+    func countWithoutSeconds(seconds: Int, expected: [Int]) {
+        let start = at(10, 8)
+        let range: Range<Date> = start..<start.addingTimeInterval(TimeInterval(seconds))
+        let format = GlanceTimerText.format([.hour, .minute]).locale(Locale(identifier: "es_MX"))
+        let numbers: [Int] = format.format(range).split { !$0.isNumber }.compactMap { Int($0) }
+        #expect(numbers == expected)
     }
 }

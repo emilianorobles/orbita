@@ -21,7 +21,7 @@ public struct FastGlance: Equatable, Sendable {
     public var kind: Kind
     /// La cifra que cuenta sola; `nil` si la cifra es fija o no hay.
     public var timer: GlanceTimer?
-    /// Duración fija en horas y minutos ("16:00" al cumplir).
+    /// Duración fija en horas y minutos ("16 h" al cumplir).
     public var fixedDuration: TimeInterval?
     /// La hora de la que habla el detalle: fin del ayuno, inicio del siguiente...
     public var target: Date?
@@ -130,7 +130,7 @@ public struct FastGlance: Equatable, Sendable {
 }
 
 /// Una cifra que el sistema cuenta solo, sin recargar el widget
-/// [Docs Apple: `SystemFormatStyle.Timer`, iOS 18, watchOS 11].
+/// (`GlanceTimerText`).
 public struct GlanceTimer: Hashable, Sendable {
     public var range: Range<Date>
     public var countsDown: Bool

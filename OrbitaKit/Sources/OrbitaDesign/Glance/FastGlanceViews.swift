@@ -120,9 +120,10 @@ public struct FastGlanceMedium: View {
 
 // MARK: - Pantalla de bloqueo
 
-/// Circular de la pantalla de bloqueo: un medidor con la cuenta en el
-/// centro. Avanza con las pantallas de cada 10 minutos, igual que el dial;
-/// la cuenta corre sola. Sin medidor, el símbolo y la cifra.
+/// Circular de la pantalla de bloqueo: un medidor con la hora del cambio en
+/// el centro ("8:14"), porque "7 h 58 min" no cabe (D-080). Avanza con las
+/// pantallas de cada 10 minutos, igual que el dial. Sin medidor, el símbolo
+/// y la cifra corta.
 public struct FastGlanceCircular: View {
     private let glance: FastGlance
     private let now: Date
@@ -138,8 +139,8 @@ public struct FastGlanceCircular: View {
                 Gauge(value: fraction) {
                     GlanceTitle(glance: glance)
                 } currentValueLabel: {
-                    GlanceNumber(glance: glance)
-                        .font(.caption2.weight(.semibold))
+                    GlanceShortNumber(glance: glance)
+                        .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -154,9 +155,10 @@ public struct FastGlanceCircular: View {
                         Image(systemName: GlanceSymbol.name(glance))
                             .font(.footnote.weight(.semibold))
                             .widgetAccentable()
-                        GlanceNumber(glance: glance)
-                            .font(.caption2.weight(.semibold))
+                        GlanceShortNumber(glance: glance)
+                            .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
+                            .lineLimit(1)
                             .minimumScaleFactor(0.5)
                             .multilineTextAlignment(.center)
                     }
@@ -165,7 +167,9 @@ public struct FastGlanceCircular: View {
             }
         }
         .dynamicTypeSize(...GlanceText.largestSize)
-        .accessibilityElement(children: .combine)
+        // La hora sola no dice de qué es: VoiceOver lee qué pasa y cuándo cambia.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [glance.title, glance.detail(now: now)].compactMap(\.self).joined(separator: ", ")))
     }
 }
 
@@ -189,14 +193,11 @@ public struct FastGlanceRectangular: View {
             .font(.footnote.weight(.semibold))
             .widgetAccentable()
             if glance.timer != nil || glance.fixedDuration != nil {
-                HStack(alignment: .firstTextBaseline, spacing: OrbitaSpace.xs) {
-                    GlanceNumber(glance: glance)
-                        .font(.headline)
-                        .monospacedDigit()
-                        .fixedSize()
-                    GlanceLabel(glance: glance)
-                        .font(.footnote)
-                }
+                // Sin `fixedSize`: con una cuenta que corre sola, iOS 27.3 deja
+                // el widget vacío (D-080). La cuenta ocupa todo el renglón.
+                GlanceNumber(glance: glance)
+                    .font(.headline)
+                    .monospacedDigit()
             }
             GlanceDetail(glance: glance, now: now)
                 .font(.footnote)
@@ -219,29 +220,48 @@ struct GlanceNumber: View {
         if let timer = glance.timer {
             GlanceTimerText(timer: timer)
         } else if let duration = glance.fixedDuration {
-            Text(verbatim: GlanceFormat.clock(duration))
+            Text(verbatim: GlanceFormat.duration(duration))
         } else if glance.kind == .restDay, let target = glance.target {
             Text(verbatim: GlanceFormat.time(target))
         }
     }
 }
 
-/// La cuenta que corre sola, como reloj ("2:19:08"), igual que Hoy. Con
-/// menos campos o sin segundos el sistema la escribe en palabras ("2 horas
-/// y 19 minutos"), probado con el SDK 27.2.
-///
-/// Siempre con el formato del sistema, sin uno propio
-/// (`DiscreteFormatStyle`): el widget lo dibuja otro proceso de iOS, y en
-/// 27.3 no puede con un formato nuestro y deja el ejemplo tapado (D-080).
-/// Por eso los segundos van del mismo tamaño.
-struct GlanceTimerText: View {
-    let timer: GlanceTimer
+/// La cifra del circular, donde solo cabe algo corto: la hora del cambio o,
+/// en horas extra, las horas que llevas ("17 h").
+struct GlanceShortNumber: View {
+    let glance: FastGlance
 
     var body: some View {
-        let format: SystemFormatStyle.Timer = timer.countsDown
-            ? .timer(countingDownIn: timer.range)
-            : .timer(countingUpIn: timer.range)
-        Text(.currentDate, format: format)
+        if glance.kind == .extraHours, let timer = glance.timer {
+            GlanceTimerText(timer: timer, fields: [.hour])
+        } else if let target = glance.target {
+            Text(target, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
+        }
+    }
+}
+
+/// La cuenta que corre sola en horas y minutos ("7 h 58 min"), sin segundos
+/// (D-080). El sistema la actualiza con `TimeDataSource.dateRange` y su
+/// propio formato, `Date.ComponentsFormatStyle` [SDK 27.3].
+///
+/// Siempre con un formato del sistema, sin uno propio
+/// (`DiscreteFormatStyle`): el widget lo dibuja otro proceso de iOS, y en
+/// 27.3 no puede con un formato nuestro y deja el ejemplo tapado.
+struct GlanceTimerText: View {
+    let timer: GlanceTimer
+    var fields: Set<Date.ComponentsFormatStyle.Field> = [.hour, .minute]
+
+    static func format(_ fields: Set<Date.ComponentsFormatStyle.Field>) -> Date.ComponentsFormatStyle {
+        .components(style: .narrow, fields: fields)
+    }
+
+    var body: some View {
+        if timer.countsDown {
+            Text(.dateRange(endingAt: timer.range.upperBound), format: Self.format(fields))
+        } else {
+            Text(.dateRange(startingAt: timer.range.lowerBound), format: Self.format(fields))
+        }
     }
 }
 
@@ -353,13 +373,6 @@ public enum GlanceFormat {
             return String(localized: "mañana a las \(time)", bundle: .module)
         }
         return String(localized: "el \(date.formatted(.dateTime.weekday(.wide))) a las \(time)", bundle: .module)
-    }
-
-    /// "16:00": horas y minutos como reloj.
-    static func clock(_ interval: TimeInterval) -> String {
-        let minutes = max(0, Int(interval / 60))
-        let rest = minutes % 60
-        return "\(minutes / 60):" + (rest < 10 ? "0\(rest)" : "\(rest)")
     }
 
     /// "16 h" o "16 h 30 min".
