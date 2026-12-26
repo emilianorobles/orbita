@@ -92,6 +92,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-080 | La cuenta de los widgets va en horas y minutos, solo con formatos del sistema | Aceptada (#93, 2026-12-26) |
 | D-081 | Cielo de día más profundo, banda clara en el dial y acento índigo | Aceptada (#96, 2026-12-26) |
 | D-082 | Panel de Hoy con una tarjeta que no repite el dial, y descanso con órbita punteada | Aceptada (#97, 2026-12-26) |
+| D-083 | Respira: la luna manda, los botones van aparte del scroll y el contador baja a título | Aceptada (#98, 2026-12-26) |
 
 ---
 
@@ -710,7 +711,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Consecuencias:** #19 agrega su entrada aquí. #20 (historial) muestra y edita la nota de ayunos pasados. #22 reemplaza la lectura directa por el snapshot. #55 agrega otra entrada a Horarios desde Ajustes.
 
 ### D-071 · Respira con la luna: vibración que respira con Core Haptics, luna 3D que gira y agua como recordatorio
-- **Fecha:** 2026-11-17. **Fuente:** #19. Lleva a código "Momento difícil" de brief I.4, I.8 y II.4 (estilo 2, fases de la luna) y el requisito de háptica del usuario en #19.
+- **Fecha:** 2026-11-17. **Fuente:** #19. *(El texto, el contador y el acomodo cambian en D-083.)* Lleva a código "Momento difícil" de brief I.4, I.8 y II.4 (estilo 2, fases de la luna) y el requisito de háptica del usuario en #19.
 - **Contexto:** la respiración guiada necesita una vibración que suba y baje con el aire, algo que `sensoryFeedback` no hace (solo da toques). El registro de agua todavía no existe (#35) y el XP llega en M3.
 - **Decisión:**
   1. **Vibración con Core Haptics**, la única excepción a `sensoryFeedback` (PLAN §9.2): un `CHHapticEvent` `.hapticContinuous` de 14 s por ciclo y una `CHHapticParameterCurve` de `.hapticIntensityControl` por fase [Docs Apple, iOS 13; el evento continuo dura hasta 30 s y la curva interpola en línea recta]. Sube de 0.12 a 1 al inhalar, baja a 0.85 al sostener y a 0.12 al exhalar, con 9 puntos por fase sobre una curva con entrada y salida suaves y nitidez 0.15.
@@ -931,6 +932,18 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Consecuencias:** el nivel (#28), la racha (#29) y los pilares se suman a la columna de `TodayPanel` sin mover el dial. Fuera del descanso, el cambio de tarjeta no lleva animación propia: es de #101. Los días libres de un plan semanal siguen viéndose como ventana (D-068).
 
 ---
+
+### D-083 · Respira: la luna manda, los botones van aparte del scroll y el contador baja a título
+- **Fecha:** 2026-12-26. **Fuente:** #98, variante B aprobada en #91. **Cambia:** el texto, el contador y el acomodo de D-071; la vibración, la luna y los ciclos quedan igual.
+- **Contexto:** los botones tapaban "Llevas… faltan…" y, al terminar, "El antojo suele haber menguado". Con la letra más grande la luna no se veía y los botones decían "To-m…" y "Ya pa…".
+- **Decisión:**
+  1. **La luna conserva sus 260 pt.** El contador pasa de `display` (64 pt) a `title`, y el texto de arriba queda en una línea: "Un antojo suele menguar en unos 10 minutos." La instrucción de respirar vive en la fase ("Inhala", "Sostén", "Exhala").
+  2. **Al pasar los 10 minutos** el mismo renglón cambia a "El antojo suele haber menguado. ¿Cómo vas?" con un fundido (`reveal`). Antes salía bajo el contador y empujaba el contenido.
+  3. **Los botones van debajo del scroll, en columna,** no en `safeAreaBar`: nada puede pasar por detrás. Lo que se desplaza se desvanece en los últimos 20 pt.
+  4. **Con letra de accesibilidad** el orden es luna, fase, contador y lo demás, con scroll. "Tomar agua" y "Ya pasó" se apilan a todo el ancho y siguen fijos; "Romper el ayuno ahora" y el aviso del agua pasan al scroll, porque en la barra taparían la luna.
+  5. **Debug:** el botón "Respira, a 30 s del minuto 10" de Pruebas pone "A la mitad del ayuno" y abre Respira en 9:30. No es un `TestScenario`, porque Respira no guarda nada en la base y esos estados son recetas de comandos (D-079). `ORBITA_BREATH` sigue igual.
+- **Descartado:** la luna más chica con el contador grande (le quita peso al ejercicio); "En unos 10 minutos mengua, como la luna." (no dice qué mengua, y el título ya menciona la luna); dejar los tres botones fijos con letra grande (ocupan casi media pantalla); conservar `safeAreaBar` (con letra grande el texto se veía entre los botones).
+- **Consecuencias:** un `ScrollView` vertical mide lo que su contenido: sin `maxWidth: .infinity` recortaba el resplandor de la luna a los lados. En un iPhone más bajo que el 17, o con letra grande sin llegar a accesibilidad, lo que no quepa se desplaza.
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
 
