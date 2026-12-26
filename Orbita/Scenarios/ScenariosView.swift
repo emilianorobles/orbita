@@ -16,7 +16,7 @@ struct ScenariosView: View {
     private static let groups: [(title: String, scenarios: [TestScenario])] = [
         ("Ayuno", [.justStarted, .fasting, .lastHour, .extra]),
         ("Ventana", [.goal, .window, .first, .rest]),
-        ("Cambios en 2 min", [.fastSoon, .windowSoon, .lastCallAlert, .windowSoonAlert]),
+        ("Cambios en 2 min", [.fastSoon, .milestoneSoon, .windowSoon, .lastCallAlert, .windowSoonAlert]),
         ("Casos raros", [.monthAway, .none]),
     ]
 

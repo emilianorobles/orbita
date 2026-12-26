@@ -64,6 +64,13 @@ struct ScenarioCommandsTests {
             #expect((-3 ... -2).contains(minutes(try #require(state.occurrence).start)))
         case (.fasting, .fasting(_, false, false)):
             #expect((-481 ... -480).contains(minutes(try #require(state.occurrence).start)))
+        case (.milestoneSoon, .fasting(_, false, false)):
+            guard case .nextMilestone(let milestone, let date) = TodayCard.make(state: state, timeline: timeline, now: now.date) else {
+                Issue.record("No queda ningún hito por llegar")
+                return
+            }
+            #expect(milestone.kind == .fat)
+            #expect((2...3).contains(minutes(date)))
         case (.lastHour, .fasting(let goal, true, false)): #expect((24...25).contains(minutes(goal)))
         case (.windowSoon, .fasting(let goal, true, false)): #expect((2...3).contains(minutes(goal)))
         case (.windowSoonAlert, .fasting(let goal, true, false)): #expect((32...33).contains(minutes(goal)))
