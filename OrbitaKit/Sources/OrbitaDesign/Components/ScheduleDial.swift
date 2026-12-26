@@ -35,16 +35,18 @@ public enum DialMetrics {
     /// Parte del hueco del dial compacto (widgets) que usa la cifra del centro.
     public static let compactCenterRatio: Double = 0.94
 
-    /// Aire entre la línea de la ventana y las puntas del ayuno, respecto al
-    /// grosor del arco (D-081).
-    public static let windowGapRatio: Double = 0.12
-
     /// Cuántos minutos del dial se recorta la línea de la ventana en cada
-    /// lado para no encimarse con las puntas redondas del ayuno. Una ventana
-    /// muy corta queda como un punto en su centro.
+    /// lado para que toque las puntas redondas del ayuno sin encimarse: lo
+    /// pendiente es translúcido y la línea se vería por debajo (D-081).
+    ///
+    /// La punta es medio círculo del grosor del arco. A media línea de altura,
+    /// su borde está a √(r² - h²) del centro (Pitágoras), y ahí se corta la
+    /// línea. Si la ventana es tan corta que las puntas se tocan, no hay línea.
     public static func windowInset(windowMinutes: Double, radius: Double, thickness: Double) -> Double {
         guard radius > 0 else { return 0 }
-        let points = thickness * (0.5 + windowLineRatio / 2 + windowGapRatio)
+        let tip = thickness / 2
+        let halfLine = thickness * windowLineRatio / 2
+        let points = (tip * tip - halfLine * halfLine).squareRoot()
         let minutes = points / (2 * .pi * radius) * Double(DialGeometry.minutesPerDay)
         return min(minutes, max(0, windowMinutes) / 2)
     }

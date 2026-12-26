@@ -101,8 +101,10 @@ public struct TodayDialView<Center: View>: View {
 
     // MARK: - Capas
 
+    /// Corte recto: la línea termina justo donde empieza la punta del ayuno, y
+    /// el sol tapa el extremo de lo que ya pasó (D-081).
     private func windowLine(_ thickness: Double) -> StrokeStyle {
-        StrokeStyle(lineWidth: thickness * DialMetrics.windowLineRatio, lineCap: .round)
+        StrokeStyle(lineWidth: thickness * DialMetrics.windowLineRatio, lineCap: .butt)
     }
 
     @ViewBuilder
