@@ -93,6 +93,7 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 | D-081 | Cielo de día más profundo, banda clara en el dial y acento índigo | Aceptada (#96, 2026-12-26) |
 | D-082 | Panel de Hoy con una tarjeta que no repite el dial, y descanso con órbita punteada | Aceptada (#97, 2026-12-26) |
 | D-083 | Respira como "Marea": la luna mueve el mar, las estrellas cuentan y no hay scroll | Aceptada (#98, 2026-12-26) |
+| D-084 | El cielo completo cabe en cada encabezado, horarios con mini dial y hojas a la medida | Aceptada (#99, 2026-12-26) |
 
 ---
 
@@ -681,14 +682,14 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Consecuencias:** #16 verá sus cambios en Hoy al volver a la pestaña. #18 (Ayuno) reusa `TodayState` y `TodayModel`. #22 reemplaza la lectura directa de `TodayModel` por el snapshot. Los días sin horario de un plan semanal (#16) hoy se ven como una ventana larga; si hace falta, se agrega un estado propio.
 
 ### D-069 · Editor de horarios: conflicto que no se guarda, recorte que solo avisa y cambios desde ahora
-- **Fecha:** 2026-11-17. **Fuente:** #16. Lleva a código "Horarios" de brief I.8 y la regla de D-027.
+- **Fecha:** 2026-11-17. **Fuente:** #16. *(El fondo plano de la lista cambia en D-084.)* Lleva a código "Horarios" de brief I.8 y la regla de D-027.
 - **Contexto:** con varios horarios hay que decidir qué pasa cuando comparten días, cuando un ayuno pisa el del día siguiente y cuando se edita un horario con un ayuno corriendo. Tampoco existen todavía la pestaña Ayuno (#18) ni Ajustes (#55), donde el brief pone los horarios.
 - **Decisión:**
   1. **`ScheduleRules` en `OrbitaCore`**, puro y con pruebas: `conflicts` (dos horarios activos comparten días) y `overlaps` (el ayuno de un día todavía no termina cuando empieza el del siguiente, de otro horario).
   2. **El conflicto no se guarda** (D-027): el editor lo explica con un aviso y desactiva "Guardar", y los comandos lo rechazan con `scheduleConflict`. **El recorte sí se guarda:** el editor solo avisa cuál ayuno empieza más tarde y cuánto.
   3. **Editar horas o días hace que el horario cuente desde ese momento** (`createdAt = now`), igual que uno nuevo. Así el cambio no inventa un ayuno que "ya empezó". El ayuno en curso y los pasados no cambian: están fijados o asentados (D-023, D-059). Cambiar solo el nombre no mueve nada.
   4. **Borrar:** el último horario no se puede borrar (D-004, `lastSchedule`). Los ayunos del horario borrado se quedan en la historia. Pide confirmación.
-  5. **Interfaz:** una lista sobre fondo plano (nombre, horas y los siete días) y el editor sobre el cielo (nombre, `ScheduleDialEditor`, días y avisos). Se abre a pantalla completa (`fullScreenCover` [Docs Apple, iOS 14]) y la lista y el editor se intercambian en la misma vista. Un horario nuevo empieza con los días libres; si no quedan, no se ofrece agregar. En el editor, un día elegido lleva contorno blanco, como los presets, y uno apagado se ve tenue (tras probar en device: el relleno blanco se leía como "sin elegir"). En la lista, deslizar un horario hacia la izquierda ofrece borrarlo, con confirmación; por eso la lista es un `List` (`swipeActions` [Docs Apple, iOS 15]).
+  5. **Interfaz:** una lista sobre fondo plano *(con cielo y mini dial desde D-084)* (nombre, horas y los siete días) y el editor sobre el cielo (nombre, `ScheduleDialEditor`, días y avisos). Se abre a pantalla completa (`fullScreenCover` [Docs Apple, iOS 14]) y la lista y el editor se intercambian en la misma vista. Un horario nuevo empieza con los días libres; si no quedan, no se ofrece agregar. En el editor, un día elegido lleva contorno blanco, como los presets, y uno apagado se ve tenue (tras probar en device: el relleno blanco se leía como "sin elegir"). En la lista, deslizar un horario hacia la izquierda ofrece borrarlo, con confirmación; por eso la lista es un `List` (`swipeActions` [Docs Apple, iOS 15]).
   6. **Entrada temporal:** un botón "Horarios" en Hoy, hasta que existan #18 y #55. Al cerrar, Hoy vuelve a leer la base.
   7. **Días de la semana:** letras y nombres vienen de `Calendar` (`veryShortStandaloneWeekdaySymbols`, `standaloneWeekdaySymbols` [Docs Apple]) en el orden de `firstWeekday`, no del String Catalog.
   8. **Debug:** `ORBITA_SCHEDULES=<list|new|edit|conflict>` abre Horarios al iniciar y `ORBITA_SCHEDULES_DEMO` usa dos horarios falsos sin tocar la base.
@@ -949,6 +950,23 @@ Fuentes: `AUDIT` = `docs/AUDIT.md`; `P#` = pregunta de `docs/QUESTIONS.md`; `Bri
 - **Descartado:** las otras maquetas (corona de 42 estrellas alrededor de la luna; dos órbitas, una por fase y otra por minuto; diez lunas chicas; corona sobre el mar); la luna más chica con el contador grande; librerías como Vortex, Inferno o Pow (ninguna declara Swift 6 y nada de esto las necesita); resplandor de las estrellas con sombra (42 desenfoques por cuadro; un degradado radial se ve igual y cuesta menos).
 - **[Por verificar]** en device: que se mueva fluido y el gasto de batería en 10 minutos.
 - **Consecuencias:** el criterio (un dibujo protagonista, pocos textos, pocos anchos) se revisa en las demás pantallas en #105. #35 conecta "Tomar agua" con el registro.
+
+### D-084 · El cielo completo cabe en cada encabezado, horarios con mini dial y hojas a la medida
+- **Fecha:** 2026-12-26. **Fuente:** #99, con las variantes aprobadas en #91. **Cambia:** el fondo plano de la lista de horarios de D-069.
+- **Contexto:** en Ayuno, Historial y el detalle, el cielo se dibujaba del alto de la pantalla y el panel tapaba la mitad de abajo, así que nunca se veía amanecer. Además, "17 h y 40 min" ocupaba todo el ancho del detalle, la lista de horarios no se parecía al resto, la barra de "Guardar horario" cortaba el aviso, la cifra de un ayuno terminado antes se encimaba con la línea de meta y las hojas dejaban un vacío a media pantalla.
+- **Decisión:**
+  1. **El cielo se mide con el encabezado.** `SkyHorizon` pone la parte cálida justo debajo del texto, en una franja de 40 pt (`OrbitaSpace.dawn`) más el radio del panel. Así el texto blanco nunca queda sobre lo más claro: el peor contraste medido en capturas fue 5.1:1, y se piden 4.5:1.
+  2. **`SkyHeaderScreen`** junta cielo, encabezado y panel, y lo usan Ayuno, Historial y el detalle.
+  3. **`DurationNumber`** escribe la duración con cifras grandes y unidades chicas. Usa `Duration.UnitsFormatStyle.attributed` [Docs Apple, iOS 16], que marca qué parte es número en cada idioma, y VoiceOver dice la duración completa.
+  4. **Lista de horarios** con encabezado de cielo y un `ScheduleMiniDial` de 46 pt por renglón, que VoiceOver ignora porque el renglón ya dice las horas. El cielo es fijo, una noche que empieza a aclarar: la lista no habla del ayuno de ahora. Queda un solo texto de ayuda, el que cambia según el caso. Con letra de accesibilidad el mini dial va arriba de las horas, y "Listo" crece hasta el máximo sin accesibilidad y se ve en grande al dejarlo presionado.
+  5. **`fadesAboveBottomBar()`** desvanece lo que pasa por debajo de la barra de abajo, en el editor y en las hojas.
+  6. **`BarValue.lift`** (`OrbitaCore`, con pruebas) sube la cifra de la gráfica hasta apoyarla en la línea de meta solo cuando se cruzan.
+  7. **`FittedSheet`** mide su contenido y abre a esa altura (`presentationDetents(.height)`). Crece con la letra y, si no cabe, hace scroll.
+  8. **Accesibilidad:** con Reducir transparencia o Aumentar contraste, los botones de vidrio sobre el cielo van en índigo sólido en toda la app; el sistema los dejaba casi blancos con texto blanco (2.6:1). Con Reducir transparencia, además, hay un suelo detrás de la barra de pestañas y la barra de arriba se pide oscura.
+  9. **Debug:** el estado "Dos horarios y ayunos distintos" de Pruebas, y `ORBITA_SHEET=<late|edit>` para abrir las hojas al iniciar.
+- **Descartado:** un alto fijo para el cielo (con letra grande el texto caía sobre el amanecer); `.medium` en las hojas (deja vacío con letra normal y corta con letra grande); `scrollEdgeEffectStyle(.soft)` para la barra de abajo (el texto se veía a través de "Guardar" desactivado); la cifra dentro de la barra (no cabe en la gráfica de 30 días); el encabezado dentro del `List` (se iría al desplazar); los dos textos de ayuda de la lista (decían casi lo mismo).
+- **[Por verificar]** en device: el movimiento, VoiceOver y deslizar para borrar.
+- **Consecuencias:** una pantalla nueva cuyo cielo sea solo el encabezado usa `SkyHeaderScreen`. El detalle repite inicio, fin y meta, y se revisa en #105.
 
 ## Parte 4 · Registro de verificaciones (2026-11-09)
 

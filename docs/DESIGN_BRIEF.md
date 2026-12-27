@@ -99,7 +99,8 @@ El relieve de Órbita viene de **luz** (degradados, resplandores y vidrio), no d
 | Componente | Descripción | Estados |
 |---|---|---|
 | **Dial de 24 h** | Aro con medianoche arriba, sentido horario. Marcas cada 15 min, números cada 3 h (tabulares, 11 pt). Arco de ayuno según `glow.arc`; línea fina `window` para la ventana (`glow.window`); **sol** en la hora actual según `glow.sun`. | **Editable**: luna = inicio, sol = fin; arrastrar extremo cambia duración, arrastrar el arco lo mueve completo; snap 5 min; háptica en cada paso; VoiceOver ajustable. **Hoy · ayunando**: parte recorrida brillante, resto como banda blanca al 26% (D-081). **Hoy · ventana**: ayuno completo y la ventana se llena en ámbar. **Compacto** (widgets): sin números ni marcas, aro de 14 pt. |
-| **Encabezado de cielo** | Etiqueta + título en blanco; a la derecha el indicador de racha y el de nivel. | |
+| **Encabezado de cielo** | Etiqueta + título en blanco; a la derecha el indicador de racha y el de nivel. El cielo completo cabe en el encabezado: el amanecer queda en una franja de 40 pt debajo del texto, nunca detrás (D-084). | |
+| **Mini dial** | Aro de 46 pt con el arco del ayuno, sin números, uno por horario en la lista. Adorno: VoiceOver lo ignora (D-084). | |
 | **Indicador de racha** | Destello de 4 puntas dorado + número + "NOCHES". | |
 | **Indicador de nivel** | Planeta (degradado índigo) con el número; órbita elíptica inclinada −18°; **luna** dorada en la posición del XP (pasa por detrás y por delante). | Normal; vuelta completa = subida de nivel. |
 | **Estrellas de racha** | Una estrella por noche de racha en el cielo, rodeando el dial sin taparlo; las recientes más brillantes. Solo de noche. | |
@@ -205,7 +206,7 @@ Tabs: **Hoy · Ayuno · Comida · Progreso**. Ajustes desde Hoy (barra superior)
 |---|---|
 | Hoy · día de descanso | Cielo de día con una órbita punteada y el sol, sin arco de ayuno (D-082); "Hoy descansas, tu racha sigue". |
 | Hoy · ayuno cumplido y sigues | Al llegar a la meta el ayuno queda completo (arco lleno). Las horas extra solo cuentan si la persona toca **"Sigo ayunando"**; después el arco sigue como una estela dorada de horas extra (+10 XP por hora, tope 40; D-068). |
-| Horarios (varios) | Lista de horarios con días; aviso de conflicto si dos se enciman. |
+| Horarios (varios) | Encabezado de cielo y lista de horarios con mini dial, horas y días (D-084); aviso de conflicto si dos se enciman. |
 | Historial de ayunos | Semana a semana, detalle con nota, gráfica de 7 y 30 días. Vacío. |
 | Resultado de la IA | Platillo, porción, kcal, macros, ingredientes con emoji, editar y reanalizar. Estados: analizando, error de red, rechazo, foto ilegible. |
 | Agua | Hoja rápida con tipos de bebida y presets; deshacer; historial. |
