@@ -6,6 +6,9 @@ public enum OrbitaSpace {
     public static let floorRadius: CGFloat = 34
     /// Cuánto suelo hay debajo del panel para el rebote del scroll.
     public static let floorOverscroll: CGFloat = 1000
+    /// Franja de cielo entre el texto del encabezado y el panel, donde se ve
+    /// amanecer (D-084).
+    public static let dawn: CGFloat = 40
     /// Radio de tarjetas.
     public static let cardRadius: CGFloat = 22
     /// Relleno interior de tarjetas.

@@ -39,6 +39,11 @@ struct FastDetailView: View {
                 }
             }
         }
+        #if DEBUG
+        .task {
+            if SheetDemo.requested == "edit" { await openEditor() }
+        }
+        #endif
         .sheet(item: $editing) { request in
             EditFastSheet(request: request) { start, end in
                 Task { await model.edit(slotKey, start: start, end: end) }
@@ -53,22 +58,11 @@ struct FastDetailView: View {
 
     private func content(_ fast: PastFast) -> some View {
         let sky: SkyPhase = fast.isFast ? .fasting(progress: min(1, fast.completion ?? 0)) : .window
-        return ZStack {
-            AnimatedSkyView(phase: sky)
-                .ignoresSafeArea()
-            GeometryReader { geo in
-                ScrollView {
-                    VStack(spacing: OrbitaSpace.l) {
-                        DetailHeader(fast: fast, scheduleName: scheduleName(fast))
-                            .padding(.horizontal, OrbitaSpace.marginWide)
-                        panel(fast)
-                    }
-                    .frame(minHeight: geo.size.height, alignment: .top)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-            }
+        return SkyHeaderScreen(sky: sky) {
+            DetailHeader(fast: fast, scheduleName: scheduleName(fast))
+        } panel: {
+            panel(fast)
         }
-        .skyPhase(sky)
     }
 
     private func scheduleName(_ fast: PastFast) -> String? {
@@ -89,12 +83,6 @@ struct FastDetailView: View {
             noteCard
             actionCard(fast)
         }
-        .padding(.horizontal, OrbitaSpace.margin)
-        .padding(.top, OrbitaSpace.l)
-        .padding(.bottom, OrbitaSpace.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .floorPanel()
-        .floorOverscroll()
         .disabled(model.isWorking)
     }
 
@@ -174,10 +162,7 @@ private struct DetailHeader: View {
                 .onSkySecondary()
 
                 if fast.isFast {
-                    Text(verbatim: HistoryFormat.duration(fast.duration))
-                        .orbitaText(.display)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                    DurationNumber(minutes: Int(fast.duration / 60))
                         .onSkyPrimary()
                         .accessibilityAddTraits(.isHeader)
                 } else {

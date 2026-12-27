@@ -38,6 +38,9 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
     case lastCallAlert
     /// "Tu ventana abre pronto" en 2 min.
     case windowSoonAlert
+    /// Entre semana y fin de semana, con ayunos que terminaron de todas las
+    /// formas: cumplidos, con horas extra, antes de la meta y sin ayunar.
+    case twoSchedules
     /// Un mes sin abrir la app.
     case monthAway
     /// Base vacía: aparece el onboarding.
@@ -48,7 +51,9 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
     /// Un comando y la hora en que corre.
     public struct Step: Hashable, Sendable {
         public enum Action: Hashable, Sendable {
-            case createSchedule(id: UUID, selection: DialSelection)
+            case createSchedule(id: UUID, selection: DialSelection, name: String = "Pruebas", weekdays: Weekdays = .everyDay)
+            /// Termina a la hora del paso.
+            case endFast(slotKey: String)
             case continuePastPlan(slotKey: String)
             case skip(slotKey: String)
         }
@@ -66,6 +71,8 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
     /// Días de historial antes del ayuno de la prueba.
     public static let historyDays = 7
     public static let monthAwayDays = 29
+    /// Con dos horarios: alcanza para llenar la gráfica de 7 días y ver más de una semana.
+    public static let twoSchedulesDays = 12
 
     /// Los comandos que dejan la app en este estado a las `now`, en orden.
     /// Ninguno queda en el futuro. Sin pasos, la base queda vacía.
@@ -76,6 +83,7 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
     /// la primera vez de esa hora (`LocalDay.date(atMinute:in:)`).
     public func steps(now: Date, calendar: Calendar, scheduleID: UUID) -> [Step] {
         guard let fast = targetFast(now: now, calendar: calendar) else { return [] }
+        if self == .twoSchedules { return twoSchedulesSteps(last: fast, calendar: calendar, scheduleID: scheduleID) }
         let selection = DialSelection(startMinute: fast.startMinute, durationMinutes: Self.fastingMinutes)
         let created: Date
         switch self {
@@ -98,6 +106,56 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
         default:
             break
         }
+        return steps
+    }
+
+    /// El id del segundo horario de `twoSchedules`: sale del primero, para
+    /// que quien arma el estado sepa cuáles son los dos.
+    public static func secondScheduleID(for id: UUID) -> UUID {
+        var bytes = id.uuid
+        bytes.15 ^= 1
+        return UUID(uuid: bytes)
+    }
+
+    /// Entre semana 16 h; en fin de semana 14 h, una hora más tarde. El último
+    /// ayuno (`last`) terminó hace 4 o 5 h según el día: siempre es ventana.
+    private func twoSchedulesSteps(last: (day: LocalDay, startMinute: Int), calendar: Calendar, scheduleID: UUID) -> [Step] {
+        let calendar = Calendar.gregorian(in: calendar.timeZone)
+        let week = DialSelection(startMinute: last.startMinute, durationMinutes: Self.fastingMinutes)
+        let weekend = DialSelection(startMinute: DialGeometry.normalized(last.startMinute + 60), durationMinutes: 14 * 60)
+        let secondID = Self.secondScheduleID(for: scheduleID)
+        let created = last.day.adding(days: -Self.twoSchedulesDays).date(atMinute: 0, in: calendar)
+        var steps = [
+            Step(.createSchedule(id: scheduleID, selection: week, name: "Entre semana", weekdays: .weekdays), at: created),
+            Step(.createSchedule(id: secondID, selection: weekend, name: "Fin de semana", weekdays: .weekend), at: created),
+        ]
+        /// El ayuno que empezó `days` días antes del último: su llave y su meta.
+        func fast(_ days: Int) -> (slotKey: String, goal: Date) {
+            let day = last.day.adding(days: -days)
+            let isWeekend = Weekdays.weekend.contains(weekday: day.weekday)
+            let selection = isWeekend ? weekend : week
+            let end = selection.startMinute + selection.durationMinutes
+            let goal = day.adding(days: end / DialGeometry.minutesPerDay).date(atMinute: end % DialGeometry.minutesPerDay, in: calendar)
+            return (SlotKey.schedule(isWeekend ? secondID : scheduleID, day: day), goal)
+        }
+        func extra(_ days: Int, minutes: Double) {
+            let fast = fast(days)
+            steps.append(Step(.continuePastPlan(slotKey: fast.slotKey), at: fast.goal.addingTimeInterval(-600)))
+            steps.append(Step(.endFast(slotKey: fast.slotKey), at: fast.goal.addingTimeInterval(minutes * 60)))
+        }
+        func early(_ days: Int, minutes: Double) {
+            let fast = fast(days)
+            steps.append(Step(.endFast(slotKey: fast.slotKey), at: fast.goal.addingTimeInterval(-minutes * 60)))
+        }
+        // Del más viejo al más nuevo. Hay dos terminados antes a tres días de
+        // distancia: al menos uno cae entre semana, cerca de la línea de meta.
+        early(9, minutes: 60)
+        extra(7, minutes: 24)
+        early(5, minutes: 100)
+        let skipped = fast(3)
+        steps.append(Step(.skip(slotKey: skipped.slotKey), at: skipped.goal.addingTimeInterval(-3600)))
+        early(2, minutes: 138)
+        extra(1, minutes: 100)
         return steps
     }
 
@@ -132,7 +190,7 @@ public enum TestScenario: String, CaseIterable, Codable, Identifiable, Sendable 
         case .goal: return ending(in: -10)
         case .extra: return ending(in: -100)
         case .rest: return starting(in: -2 * 60)
-        case .window, .monthAway: return ending(in: -4 * 60)
+        case .window, .monthAway, .twoSchedules: return ending(in: -4 * 60)
         case .first: return starting(in: 6 * 60)
         case .lastCallAlert: return starting(in: 33)
         case .windowSoonAlert: return ending(in: 33)

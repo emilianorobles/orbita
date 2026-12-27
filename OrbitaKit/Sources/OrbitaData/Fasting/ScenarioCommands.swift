@@ -14,8 +14,10 @@ extension FastingCommands {
         for step in steps {
             let moment = Moment(date: step.date, timeZone: timeZone)
             switch step.action {
-            case .createSchedule(let id, let selection):
-                try createSchedule(id: id, name: "Pruebas", selection: selection, now: moment)
+            case .createSchedule(let id, let selection, let name, let weekdays):
+                try createSchedule(id: id, name: name, selection: selection, weekdays: weekdays, now: moment)
+            case .endFast(let slotKey):
+                try endFast(slotKey: slotKey, at: step.date, now: moment)
             case .continuePastPlan(let slotKey):
                 try continuePastPlan(slotKey: slotKey, now: moment)
             case .skip(let slotKey):

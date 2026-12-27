@@ -43,6 +43,9 @@ public enum DialMetrics {
         let dash = 0.01
         return [dash, step - dash]
     }
+    /// Dial de un horario en su tarjeta (`ScheduleMiniDial`): tamaño y grosor.
+    public static let scheduleMiniSize: Double = 46
+    public static let scheduleMiniThickness: Double = 6
     /// Parte del hueco del dial compacto (widgets) que usa la cifra del centro.
     public static let compactCenterRatio: Double = 0.94
 
@@ -370,6 +373,21 @@ public enum DialFormat {
         let rest = Duration.seconds(minutes % 60 * 60)
             .formatted(.units(allowed: [.minutes], width: .abbreviated, zeroValueUnits: .show(length: 2), valueLength: 2))
         return "\(hours) \(rest)"
+    }
+
+    /// "17 h 40 min" en partes: cada tramo dice si es cifra o unidad
+    /// (`measurement` [Docs Apple]), para darles tamaños distintos. Las horas y
+    /// los minutos se formatean aparte porque juntos el español agrega una
+    /// "y" ("17 h y 40 min"); los separa un espacio más ancho que el de la
+    /// unidad. Lo que vale cero no se escribe.
+    public static func durationParts(minutes: Int, locale: Locale = .autoupdatingCurrent) -> AttributedString {
+        func part(_ seconds: Int, _ unit: Duration.UnitsFormatStyle.Unit) -> AttributedString {
+            Duration.seconds(seconds).formatted(.units(allowed: [unit], width: .abbreviated).locale(locale).attributed)
+        }
+        let hours = minutes / 60, rest = minutes % 60
+        if hours == 0 { return part(rest * 60, .minutes) }
+        if rest == 0 { return part(hours * 3600, .hours) }
+        return part(hours * 3600, .hours) + AttributedString("\u{2002}") + part(rest * 60, .minutes)
     }
 
     /// "16 horas, 30 minutos" (o "16 h 30 min" con `width: .abbreviated`).

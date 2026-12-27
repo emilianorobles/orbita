@@ -24,6 +24,7 @@ struct ScenariosView: View {
         ("Ayuno", [.justStarted, .fasting, .lastHour, .extra]),
         ("Ventana", [.goal, .window, .first, .rest]),
         ("Cambios en 2 min", [.fastSoon, .milestoneSoon, .windowSoon, .lastCallAlert, .windowSoonAlert]),
+        ("Horarios e historial", [.twoSchedules]),
         ("Casos raros", [.monthAway, .none]),
     ]
 

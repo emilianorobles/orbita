@@ -33,68 +33,45 @@ struct EditFastSheet: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: OrbitaSpace.l) {
-                VStack(alignment: .leading, spacing: OrbitaSpace.s) {
-                    Text("Editar horas")
-                        .orbitaText(.title)
-                        .foregroundStyle(.orbita(.ink))
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Puedes haber empezado más tarde que tu horario, nunca antes. Si terminaste después de tu meta, las horas extra cuentan.")
-                        .orbitaText(.body)
-                        .foregroundStyle(.orbita(.inkSecondary))
-                }
-
-                VStack(spacing: 0) {
-                    DatePicker(selection: $start, in: request.limits.start, displayedComponents: [.date, .hourAndMinute]) {
-                        Text("Inicio")
-                            .orbitaText(.bodyEmphasized)
-                            .foregroundStyle(.orbita(.ink))
-                    }
-                    .frame(minHeight: OrbitaSpace.minControl)
-                    CardDivider()
-                        .padding(.vertical, OrbitaSpace.s)
-                    DatePicker(selection: $end, in: endRange, displayedComponents: [.date, .hourAndMinute]) {
-                        Text("Fin")
-                            .orbitaText(.bodyEmphasized)
-                            .foregroundStyle(.orbita(.ink))
-                    }
-                    .frame(minHeight: OrbitaSpace.minControl)
-                }
-                .padding(OrbitaSpace.cardPadding)
-                .surfaceFlat()
-                // Las horas se eligen en la zona donde pasó el ayuno.
-                .environment(\.timeZone, request.timeZone)
-
-                result
+        FittedSheet {
+            onSave(start, clampedEnd)
+            dismiss()
+        } content: {
+            VStack(alignment: .leading, spacing: OrbitaSpace.s) {
+                Text("Editar horas")
+                    .orbitaText(.title)
+                    .foregroundStyle(.orbita(.ink))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Puedes haber empezado más tarde que tu horario, nunca antes. Si terminaste después de tu meta, las horas extra cuentan.")
+                    .orbitaText(.body)
+                    .foregroundStyle(.orbita(.inkSecondary))
             }
-            .padding(OrbitaSpace.marginWide)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .background(.orbita(.background))
-        .safeAreaBar(edge: .bottom) {
-            VStack(spacing: OrbitaSpace.s) {
-                PrimaryButton(Text("Guardar")) {
-                    onSave(start, clampedEnd)
-                    dismiss()
-                }
-                Button {
-                    dismiss()
-                } label: {
-                    Text("Cancelar")
+
+            VStack(spacing: 0) {
+                DatePicker(selection: $start, in: request.limits.start, displayedComponents: [.date, .hourAndMinute]) {
+                    Text("Inicio")
                         .orbitaText(.bodyEmphasized)
                         .foregroundStyle(.orbita(.ink))
-                        .frame(maxWidth: .infinity, minHeight: OrbitaSpace.minControl)
                 }
-                .glassControl(in: RoundedRectangle(cornerRadius: OrbitaSpace.controlRadius, style: .continuous))
-                .buttonStyle(.orbitaPress)
+                .frame(minHeight: OrbitaSpace.minControl)
+                CardDivider()
+                    .padding(.vertical, OrbitaSpace.s)
+                DatePicker(selection: $end, in: endRange, displayedComponents: [.date, .hourAndMinute]) {
+                    Text("Fin")
+                        .orbitaText(.bodyEmphasized)
+                        .foregroundStyle(.orbita(.ink))
+                }
+                .frame(minHeight: OrbitaSpace.minControl)
             }
-            .padding(.horizontal, OrbitaSpace.marginWide)
-            .padding(.vertical, OrbitaSpace.m)
+            .padding(OrbitaSpace.cardPadding)
+            .surfaceFlat()
+            // Las horas se eligen en la zona donde pasó el ayuno.
+            .environment(\.timeZone, request.timeZone)
+
+            result
         }
         // Al mover el inicio, el fin se queda donde estaba si todavía cabe.
         .onChange(of: start) { _, _ in end = clampedEnd }
-        .presentationDetents([.large])
     }
 
     private var endRange: ClosedRange<Date> {

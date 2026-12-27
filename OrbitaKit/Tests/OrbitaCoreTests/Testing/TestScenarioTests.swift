@@ -16,7 +16,7 @@ struct TestScenarioTests {
     }
 
     private func startMinute(_ scenario: TestScenario, at date: Date? = nil) -> Int? {
-        guard case .createSchedule(_, let selection)? = steps(scenario, at: date).first?.action else { return nil }
+        guard case .createSchedule(_, let selection, _, _)? = steps(scenario, at: date).first?.action else { return nil }
         #expect(selection.durationMinutes == 16 * 60)
         return selection.startMinute
     }
@@ -25,7 +25,7 @@ struct TestScenarioTests {
     static let expectedStarts: [TestScenario: String] = [
         .fastSoon: "15:03", .justStarted: "14:58", .fasting: "07:00", .milestoneSoon: "03:03",
         .lastHour: "23:25", .windowSoon: "23:03", .goal: "22:50", .extra: "21:20",
-        .rest: "13:00", .window: "19:00", .monthAway: "19:00", .first: "21:00",
+        .rest: "13:00", .window: "19:00", .monthAway: "19:00", .twoSchedules: "19:00", .first: "21:00",
         .lastCallAlert: "15:33", .windowSoonAlert: "23:33",
     ]
 

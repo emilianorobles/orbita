@@ -587,23 +587,6 @@
         }
       }
     },
-    "Cada día de la semana puede tener un horario. Toca uno para cambiarlo." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each day of the week can have one schedule. Tap one to change it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada día de la semana puede tener un horario. Toca uno para cambiarlo."
-          }
-        }
-      }
-    },
     "Cada hora extra cuenta. Terminar no quita nada." : {
       "comment" : "Hoy, horas extra",
       "extractionState" : "manual",

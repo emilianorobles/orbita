@@ -79,7 +79,7 @@ struct ScenarioCommandsTests {
             #expect((-101 ... -100).contains(minutes(goal)))
             #expect(state.nextChange == nil)
         case (.rest, .restDay): break
-        case (.window, .window(let until)), (.monthAway, .window(let until)):
+        case (.window, .window(let until)), (.monthAway, .window(let until)), (.twoSchedules, .window(let until)):
             #expect(minutes(until) > 60)
         case (.first, .firstFast(let start)): #expect((359...360).contains(minutes(start)))
         case (.none, .noSchedule): break
@@ -97,6 +97,17 @@ struct ScenarioCommandsTests {
         #expect(try records().isEmpty)
     }
 
+    @Test("Dos horarios: hay ayunos que terminaron de todas las formas, a cualquier hora y día", arguments: moments, 0..<7)
+    func twoSchedules(now: Moment, shift: Int) async throws {
+        let now = Moment(date: now.date.addingTimeInterval(Double(shift) * 86400), timeZone: now.timeZone)
+        _ = try await put(.twoSchedules, at: now)
+        let recent = FastHistory.pastFasts(try await commands.history(now: now).map(\.spec)).prefix(7)
+        for outcome in [PastFast.Outcome.completed, .extra, .endedEarly, .notFasted] {
+            #expect(recent.contains { $0.outcome == outcome }, "falta \(outcome)")
+        }
+        #expect(Set(recent.map(\.occurrence.origin)).count == 2)
+    }
+
     @Test("Pasar de uno a otro no deja nada del anterior")
     func noLeftovers() async throws {
         let now = Self.moments[0]
@@ -105,8 +116,13 @@ struct ScenarioCommandsTests {
                 _ = try await put(previous, at: now)
                 let id = UUID()
                 let timeline = try await put(next, at: now, id: id)
-                #expect(timeline.schedules.map(\.id) == (next == .none ? [] : [id]))
-                #expect(try records().allSatisfy { $0.slotKey.contains(id.uuidString) || $0.slotKey.contains(id.uuidString.lowercased()) })
+                let ids: Set<UUID> = switch next {
+                case .none: []
+                case .twoSchedules: [id, TestScenario.secondScheduleID(for: id)]
+                default: [id]
+                }
+                #expect(Set(timeline.schedules.map(\.id)) == ids)
+                #expect(try records().allSatisfy { record in ids.contains { record.slotKey.lowercased().contains($0.uuidString.lowercased()) } })
                 #expect(try await commands.hasSchedule() == (next != .none))
             }
         }

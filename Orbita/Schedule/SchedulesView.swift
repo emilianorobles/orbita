@@ -25,7 +25,12 @@ struct SchedulesView: View {
     @State private var draft: ScheduleDraft?
     /// El horario que se deslizó para borrar, mientras se confirma.
     @State private var pendingDelete: ScheduleSummary?
+    @State private var headerHeight: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// De noche como el editor, pero ya entibiándose: así se ve el amanecer.
+    /// Aquí el cielo no dice en qué va tu ayuno.
+    private static let sky: SkyPhase = .fasting(progress: 0.6)
 
     var body: some View {
         ZStack {
@@ -55,12 +60,31 @@ struct SchedulesView: View {
     /// Es un `List` y no un `ScrollView` porque deslizar una fila para borrar
     /// (`swipeActions` [Docs Apple, iOS 15]) solo existe en las listas. Se le
     /// quitan el fondo y los separadores para que se vean las tarjetas.
+    ///
+    /// Por eso el encabezado se queda fijo y no se va con el scroll, como en
+    /// Ayuno: la lista ya trae el suyo, dentro del panel (D-084).
     private var list: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                SkyView(
+                    phase: Self.sky,
+                    horizon: headerHeight.map { SkyHorizon(textBottom: geo.safeAreaInsets.top + $0) }
+                )
+                .ignoresSafeArea()
+                VStack(spacing: OrbitaSpace.dawn) {
+                    listBar
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                    rows
+                        .floorPanelClipped()
+                }
+            }
+        }
+        .skyPhase(Self.sky)
+    }
+
+    private var rows: some View {
         List {
             Group {
-                Text("Cada día de la semana puede tener un horario. Toca uno para cambiarlo.")
-                    .orbitaText(.body)
-                    .foregroundStyle(.orbita(.inkSecondary))
                 ForEach(model.schedules) { schedule in
                     Button {
                         show(ScheduleDraft(id: schedule.id, name: schedule.name, selection: schedule.selection, weekdays: schedule.spec.weekdays))
@@ -127,8 +151,7 @@ struct SchedulesView: View {
             Text("Tus ayunos pasados se quedan en tu historial.")
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(.orbita(.background))
-        .safeAreaBar(edge: .top) { listBar }
+        .contentMargins(.top, OrbitaSpace.l - OrbitaSpace.cardGap / 2, for: .scrollContent)
         .safeAreaBar(edge: .bottom) {
             if model.isLoaded, !freeDays.isEmpty {
                 PrimaryButton(Text("Agregar horario")) {
@@ -147,23 +170,33 @@ struct SchedulesView: View {
 
     private var listBar: some View {
         HStack(spacing: OrbitaSpace.m) {
-            Text("Horarios")
-                .orbitaText(.title)
-                .foregroundStyle(.orbita(.ink))
-                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: OrbitaSpace.xs) {
+                Text("Ayuno")
+                    .orbitaText(.eyebrow)
+                    .onSkySecondary()
+                Text("Horarios")
+                    .orbitaText(.title)
+                    .onSkyPrimary()
+                    .accessibilityAddTraits(.isHeader)
+            }
             Spacer()
             Button(action: onClose) {
                 Text("Listo")
                     .orbitaText(.bodyEmphasized)
-                    .foregroundStyle(.orbita(.ink))
+                    // Como los botones de barra del sistema: no crece con el
+                    // texto grande, para que "Horarios" quepa entero, y se ve
+                    // en grande al mantenerlo presionado.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(.white)
                     .padding(.horizontal, OrbitaSpace.l)
                     .frame(minHeight: OrbitaSpace.minControl)
             }
-            .glassControl(in: RoundedRectangle(cornerRadius: OrbitaSpace.controlRadius, style: .continuous))
+            .glassControl(onSky: true, in: RoundedRectangle(cornerRadius: OrbitaSpace.controlRadius, style: .continuous))
             .buttonStyle(.orbitaPress)
+            .accessibilityShowsLargeContentViewer()
         }
         .padding(.horizontal, OrbitaSpace.marginWide)
-        .padding(.vertical, OrbitaSpace.s)
+        .padding(.top, OrbitaSpace.s)
     }
 
     /// Los días que todavía no tienen horario: con esos empieza uno nuevo.
@@ -195,25 +228,35 @@ struct SchedulesView: View {
     #endif
 }
 
-/// Un horario en la lista: nombre, horas y los días en que aplica.
+/// Un horario en la lista: su dial en chico, nombre, horas y los días en que
+/// aplica. El dial no agrega nada a VoiceOver: la fila ya dice las horas.
 private struct ScheduleRow: View {
     let schedule: ScheduleSummary
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: OrbitaSpace.m) {
             VStack(alignment: .leading, spacing: OrbitaSpace.s) {
-                VStack(alignment: .leading, spacing: OrbitaSpace.xxs) {
-                    Text(verbatim: schedule.name)
-                        .orbitaText(.bodyEmphasized)
-                        .foregroundStyle(.orbita(.ink))
-                    Text(verbatim: "\(DialFormat.time(minute: schedule.selection.startMinute)) → \(DialFormat.time(minute: schedule.selection.endMinute)) · \(DialFormat.duration(minutes: schedule.selection.durationMinutes, width: .abbreviated))")
-                        .orbitaText(.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(.orbita(.inkSecondary))
+                // Con letra de accesibilidad el dial va arriba: al lado le
+                // quitaba ancho a las horas y las partía en tres renglones.
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: OrbitaSpace.s))
+                    : AnyLayout(HStackLayout(spacing: OrbitaSpace.m))
+                layout {
+                    ScheduleMiniDial(selection: schedule.selection)
+                    VStack(alignment: .leading, spacing: OrbitaSpace.xxs) {
+                        Text(verbatim: schedule.name)
+                            .orbitaText(.bodyEmphasized)
+                            .foregroundStyle(.orbita(.ink))
+                        Text(verbatim: "\(DialFormat.time(minute: schedule.selection.startMinute)) → \(DialFormat.time(minute: schedule.selection.endMinute)) · \(DialFormat.duration(minutes: schedule.selection.durationMinutes, width: .abbreviated))")
+                            .orbitaText(.footnote)
+                            .monospacedDigit()
+                            .foregroundStyle(.orbita(.inkSecondary))
+                    }
                 }
                 WeekdayDots(days: schedule.spec.weekdays)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.orbita(.inkSecondary))

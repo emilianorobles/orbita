@@ -56,6 +56,7 @@ struct ScheduleEditorView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
+            .fadesAboveBottomBar()
             .safeAreaBar(edge: .top) { topBar }
             .safeAreaBar(edge: .bottom) {
                 PrimaryButton(Text("Guardar horario")) { save() }

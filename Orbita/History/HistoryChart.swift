@@ -143,6 +143,8 @@ struct HistoryBars: View {
     let period: HistoryModel.Period
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Alto de una cifra de arriba de las barras.
+    @ScaledMetric(relativeTo: .footnote) private var valueHeight = HistoryMetrics.valueHeight
 
     var body: some View {
         let scale = Self.scale(summary)
@@ -213,6 +215,13 @@ struct HistoryBars: View {
                     .foregroundStyle(.orbita(.inkSecondary))
                     .lineLimit(1)
                     .fixedSize()
+                    // Si la línea de meta le pasaría por encima, sube hasta
+                    // quedar arriba de ella, a la altura de los cumplidos.
+                    .padding(.bottom, BarValue.lift(
+                        bar: barHeight(day, scale: scale),
+                        line: summary.goalHours.map { HistoryMetrics.chartHeight * $0 / scale },
+                        value: valueHeight + OrbitaSpace.xxs
+                    ))
             }
             shape(day, scale: scale)
                 .frame(maxWidth: .infinity)
@@ -223,6 +232,11 @@ struct HistoryBars: View {
         .accessibilityValue(value(day))
     }
 
+    private func barHeight(_ day: HistoryDay, scale: Double) -> Double {
+        let height = HistoryMetrics.chartHeight * day.hours / scale
+        return day.outcome == .endedEarly ? max(HistoryMetrics.emptyBar, height) : height
+    }
+
     @ViewBuilder
     private func shape(_ day: HistoryDay, scale: Double) -> some View {
         let height = HistoryMetrics.chartHeight
@@ -231,7 +245,7 @@ struct HistoryBars: View {
         case .completed?:
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(.orbita(.fast))
-                .frame(height: height * day.hours / scale)
+                .frame(height: barHeight(day, scale: scale))
         case .extra?:
             let goal = min(day.goalHours, day.hours)
             VStack(spacing: 0) {
@@ -245,7 +259,7 @@ struct HistoryBars: View {
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(.orbita(.surfaceRaised))
                 .strokeBorder(.orbita(.fast), lineWidth: period == .week ? OrbitaSpace.selectedBorder : OrbitaSpace.hairline)
-                .frame(height: max(HistoryMetrics.emptyBar, height * day.hours / scale))
+                .frame(height: barHeight(day, scale: scale))
         case .notFasted?, nil:
             // Sin ayuno: una marca baja, para que el día no parezca faltante.
             RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -286,6 +300,8 @@ struct DashedLine: Shape {
 enum HistoryMetrics {
     /// Alto del área de barras.
     static let chartHeight: CGFloat = 140
+    /// Alto de un número de arriba de las barras (Footnote, tamaño normal).
+    static let valueHeight: CGFloat = 18
     /// Espacio extra para los números de arriba de las barras.
     static let valueSpace: CGFloat = 22
     /// Aire arriba de la barra más alta.

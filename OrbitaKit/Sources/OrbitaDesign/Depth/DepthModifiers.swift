@@ -30,10 +30,43 @@ extension View {
     /// Panel "suelo": fondo `background` con esquinas superiores de 34 pt.
     public func floorPanel() -> some View {
         background(
-            UnevenRoundedRectangle(topLeadingRadius: OrbitaSpace.floorRadius, topTrailingRadius: OrbitaSpace.floorRadius)
+            floorShape
                 .fill(.orbita(.background))
                 .ignoresSafeArea(edges: .bottom)
         )
+    }
+
+    /// Un panel "suelo" que no se mueve y tiene el scroll adentro, como la
+    /// lista de horarios: además del fondo, recorta lo que pasa por arriba
+    /// con las mismas esquinas (D-084).
+    public func floorPanelClipped() -> some View {
+        floorPanel()
+            // `mask` y no `clipShape`: la forma sí llega hasta el borde de abajo.
+            .mask { floorShape.ignoresSafeArea(edges: .bottom) }
+    }
+
+    /// Un scroll con botones fijos abajo: el contenido se
+    /// desvanece justo arriba de la barra, en vez de cortarse en una línea
+    /// recta (D-084). Va antes del `safeAreaBar` de abajo.
+    ///
+    /// No usa el efecto de borde del sistema: el automático marca la línea y
+    /// el suave (`scrollEdgeEffectStyle(.soft)` [Docs Apple, iOS 26]) deja ver
+    /// el texto detrás de "Guardar" cuando está desactivado y es translúcido.
+    @available(watchOS, unavailable)
+    public func fadesAboveBottomBar() -> some View {
+        scrollEdgeEffectHidden(true, for: .bottom)
+            .mask {
+                VStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: OrbitaSpace.l)
+                }
+                .ignoresSafeArea(edges: .top)
+            }
+    }
+
+    private var floorShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: OrbitaSpace.floorRadius, topTrailingRadius: OrbitaSpace.floorRadius)
     }
 
     /// Suelo por debajo del panel: al llegar al final y rebotar, o bajo la
@@ -50,14 +83,32 @@ extension View {
 
     /// `glass.control`: Liquid Glass `regular` e interactivo, solo para controles
     /// (D-019). Sobre el cielo se tiñe de índigo al 45 %. Con Reduce Transparency
-    /// e Increase Contrast el sistema lo adapta solo [HIG Materials].
+    /// o Increase Contrast el sistema lo adapta solo [HIG Materials], pero en
+    /// claro lo deja casi blanco y el texto sobre el cielo también es blanco:
+    /// ahí el índigo va sólido (D-084).
     public func glassControl(onSky: Bool = false, in shape: some Shape = .capsule) -> some View {
-        glassEffect(
-            onSky
-                ? .regular.tint(.orbita(.glassTint).opacity(OnSky.glassTintOpacity)).interactive()
-                : .regular.interactive(),
-            in: shape
-        )
+        modifier(GlassControlModifier(onSky: onSky, shape: shape))
+    }
+}
+
+struct GlassControlModifier<S: Shape>: ViewModifier {
+    let onSky: Bool
+    let shape: S
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        let solid = onSky && (reduceTransparency || contrast == .increased)
+        content
+            .background(.orbita(.glassTint).opacity(solid ? 1 : 0), in: shape)
+            .glassEffect(glass(solid: solid), in: shape)
+    }
+
+    private func glass(solid: Bool) -> Glass {
+        if solid { return .identity }
+        return onSky
+            ? .regular.tint(.orbita(.glassTint).opacity(OnSky.glassTintOpacity)).interactive()
+            : .regular.interactive()
     }
 }
 

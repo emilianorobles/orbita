@@ -65,6 +65,7 @@ struct FastingView: View {
             if SchedulesDemo.requested != nil { showsSchedules = true }
             if ProcessInfo.processInfo.environment[BreathView.demoKey] != nil { breathes = true }
             await openRequestedHistory()
+            openRequestedSheet()
             #endif
         }
         #if DEBUG
@@ -101,32 +102,22 @@ struct FastingView: View {
     @ViewBuilder
     private func content(state: TodayState?, now: Date) -> some View {
         let sky = state.map { TodayView.sky(for: $0, now: now) } ?? .window
-        ZStack {
-            AnimatedSkyView(phase: sky)
-                .ignoresSafeArea()
-            if let state, let timeline = model.timeline {
-                GeometryReader { geo in
-                    ScrollView {
-                        VStack(spacing: OrbitaSpace.l) {
-                            FastingHeader(state: state, now: now) { showsSchedules = true }
-                                .padding(.horizontal, OrbitaSpace.marginWide)
-                            panel(state: state, timeline: timeline, now: now)
-                        }
-                        // El panel llega al fondo aunque haya pocas tarjetas.
-                        .frame(minHeight: geo.size.height, alignment: .top)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                }
-                .sheet(isPresented: $editsNote) {
-                    if let key = Self.noteKey(state) {
-                        NoteSheet(note: model.note ?? "") { text in
-                            Task { await model.setNote(key, text) }
-                        }
+        if let state, let timeline = model.timeline {
+            SkyHeaderScreen(sky: sky) {
+                FastingHeader(state: state, now: now) { showsSchedules = true }
+            } panel: {
+                panel(state: state, timeline: timeline, now: now)
+            }
+            .sheet(isPresented: $editsNote) {
+                if let key = Self.noteKey(state) {
+                    NoteSheet(note: model.note ?? "") { text in
+                        Task { await model.setNote(key, text) }
                     }
                 }
             }
+        } else {
+            AnimatedSkyView(phase: sky).ignoresSafeArea()
         }
-        .skyPhase(sky)
     }
 
     // MARK: - Panel
@@ -180,14 +171,6 @@ struct FastingView: View {
                 ) { path.append(.list) }
             }
         }
-        .padding(.horizontal, OrbitaSpace.margin)
-        .padding(.top, OrbitaSpace.l)
-        .padding(.bottom, OrbitaSpace.xl)
-        // Crece hasta el fondo antes de pintar el panel: así no se ve el
-        // cielo debajo cuando hay pocas tarjetas.
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .floorPanel()
-        .floorOverscroll()
     }
 
     #if DEBUG
@@ -199,6 +182,16 @@ struct FastingView: View {
         guard requested == "detail" else { return }
         await history.load()
         if let fast = history.fasts.first(where: \.isFast) { path.append(.fast(fast.id)) }
+    }
+
+    /// `ORBITA_SHEET=late` abre "Empecé más tarde" si se puede en este momento.
+    private func openRequestedSheet() {
+        guard SheetDemo.requested == "late", let timeline = model.timeline else { return }
+        let now = Date.now
+        let state = TodayState.make(timeline: timeline, now: now)
+        for adjustment in FastAdjustment.available(for: state, timeline: timeline, now: now) {
+            if case .startedLate = adjustment { perform(adjustment) }
+        }
     }
     #endif
 
